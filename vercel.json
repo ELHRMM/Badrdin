@@ -1,4 +1,0 @@
-{
-  "functions": { "api/index.py": { "includeFiles": "{static/**,templates/**,*.py}", "maxDuration": 30 } },
-  "rewrites": [ { "source": "/(.*)", "destination": "/api/index" } ]
-}
