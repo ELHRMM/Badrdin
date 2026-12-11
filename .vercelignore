@@ -1,0 +1,7 @@
+test_*.py
+qa_checks
+__pycache__
+*.db
+Dockerfile
+TEST-RESULTS.txt
+wasm

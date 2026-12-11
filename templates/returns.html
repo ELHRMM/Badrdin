@@ -1,0 +1,14 @@
+<h1>المرتجعات والاستردادات — {{branches[b]}}</h1>
+{% if session.role=='owner' %}<a href="?b=1">التجمع</a> · <a href="?b=2">المعادي</a>{% endif %}
+<form><input type="hidden" name="b" value="{{b}}"><label>رقم الطلب أو فاتورة الكاشير <input name="oid" type="number" min="1" required value="{{order.id if order else ''}}"></label><button>بحث</button></form>
+{% if order %}<h2>طلب {{order.id}} — {{order.status}} — {{money(order.total)}}</h2>
+{% if order.status=='تم التسليم' %}<p>المبلغ حسب سعر البيع بعد الخصم. تُرد رسوم التوصيل مع آخر جزء من المرتجع الكامل. سجّل تحصيل الطلب النقدي أولاً.</p>
+{% for item in items if item.grams>item.returned %}<form class="card" method="post">
+<input type="hidden" name="csrf" value="{{token()}}"><input type="hidden" name="action" value="accept"><input type="hidden" name="b" value="{{b}}"><input type="hidden" name="oid" value="{{order.id}}"><input type="hidden" name="pid" value="{{item.pid}}"><input type="hidden" name="key" value="{{new_key(24)}}">
+<h2>{{item.name}}</h2><label>وزن المرتجع بالجرام (متبقي {{item.grams-item.returned}}) <input type="number" name="grams" min="1" max="{{item.grams-item.returned}}" required></label>
+<label>سبب المرتجع <input name="reason" maxlength="250" required></label><label><input type="checkbox" name="restock" value="1"> صالح لإعادة البيع ويعود للمخزون</label><button>تسجيل المرتجع</button></form>{% endfor %}{% endif %}{% endif %}
+{% for q in pending %}<form method="post" class="card"><h2>طلب مرتجع #{{q.oid}}</h2><p>{{q.name}} · {{q.grams}} جم · {{q.reason}}</p>
+<input type="hidden" name="csrf" value="{{token()}}"><input type="hidden" name="qid" value="{{q.id}}"><input type="hidden" name="oid" value="{{q.oid}}"><input type="hidden" name="b" value="{{b}}">
+<label><input type="checkbox" name="restock" value="1"> صالح لإعادة البيع</label><button name="action" value="approve">استلام وقبول المرتجع</button><button name="action" value="reject">رفض الطلب</button></form>{% endfor %}
+<h2>سجل الاستردادات</h2>{% for r in history %}<div class="card">طلب {{r.oid}} · {{r.reason}} · {{money(r.amount)}} · {{methods[r.method]}}{% if r.pid %} · {{r.grams}} جم · {{'أُعيد للمخزون' if r.restocked else 'خارج المخزون'}}{% endif %}
+{% if r.paid %}<p>تم الصرف · {{r.reference}}</p>{% elif r.amount %}<form method="post"><input type="hidden" name="csrf" value="{{token()}}"><input type="hidden" name="action" value="pay"><input type="hidden" name="rid" value="{{r.id}}"><input type="hidden" name="oid" value="{{r.oid}}"><input type="hidden" name="b" value="{{b}}"><label>مرجع التحويل أو إيصال الصرف <input name="reference" maxlength="120" required></label><button>تأكيد صرف المبلغ للعميل</button></form>{% else %}<p>لا يوجد مبلغ نقدي مستحق</p>{% endif %}</div>{% else %}<p>لا توجد استردادات مسجلة.</p>{% endfor %}

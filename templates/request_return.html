@@ -1,0 +1,4 @@
+{% for item in items if item.grams>item.returned %}<details class="card"><summary>طلب إرجاع {{item.name}}</summary>
+<form method="post" action="/track/{{key}}/return"><input type="hidden" name="csrf" value="{{token()}}"><input type="hidden" name="pid" value="{{item.pid}}">
+<label>وزن المرتجع بالجرام <input name="grams" type="number" min="1" max="{{item.grams-item.returned}}" required></label><label>سبب الإرجاع <input name="reason" required maxlength="250"></label><button>إرسال طلب المرتجع</button></form></details>{% endfor %}
+{% for q in requests %}<p>{{q.name}} · {{q.grams}} جم · {{q.state}}</p>{% endfor %}

@@ -1,0 +1,9 @@
+.env
+*.db*
+__pycache__
+.git
+*.zip
+.venv
+instance
+qa_checks
+test_*.py
