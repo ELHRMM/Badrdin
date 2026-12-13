@@ -1,17 +1,12 @@
 /* محمصة بدر الدين — خدمة الكاش. نسخة الكاش بتتغير مع كل تحديث للملفات. */
-const VERSION = 'badr-v4';
+const VERSION = 'badr-v6';
 const SHELL   = VERSION + '-shell';
 const PAGES   = VERSION + '-pages';
 
 const PRECACHE = [
   'offline.html',
-  'assets/css/app.css',
-  'assets/js/store.js',
-  'assets/js/showcase.js',
   'assets/img/favicon.svg',
-  'assets/img/pattern.svg',
   'assets/img/icon-192.png',
-  'assets/img/icon-512.png',
   'manifest.webmanifest'
 ];
 
@@ -34,12 +29,16 @@ self.addEventListener('activate', (event) => {
 
 /** مسارات ممنوع تتخزن: الإدارة، السلة، الحساب، الطلب، أي حاجة فيها بيانات شخصية. */
 function isPrivate(url) {
-  const r = url.searchParams.get('r') || '';
-  if (r.startsWith('admin')) return true;
-  const blocked = ['cart', 'checkout', 'checkout.verify', 'done', 'orders', 'profile', 'login',
-                   'register', 'forgot', 'claim', 'track', 'track.status', 'track.phone', 'logout', 'lang'];
-  if (blocked.indexOf(r) !== -1) return true;
-  return url.pathname.indexOf('/admin') === 0;
+  var blocked = ['cart', 'checkout', 'done', 'orders', 'profile', 'login', 'register',
+                 'forgot', 'claim', 'track', 'logout', 'lang', 'admin'];
+  var r = url.searchParams.get('r') || '';
+  if (r) {
+    if (r.indexOf('admin') === 0) return true;
+    if (blocked.indexOf(r.split('.')[0]) !== -1) return true;
+  }
+  // الروابط النضيفة: /cart و/admin/orders وهكذا
+  var first = url.pathname.replace(/^\/+/, '').split('/')[0];
+  return blocked.indexOf(first) !== -1;
 }
 
 self.addEventListener('fetch', (event) => {

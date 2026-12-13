@@ -13,7 +13,7 @@ function page_home(): void
         'banners'    => active_banners(),
         'featured'   => best_sellers($branch, 8),
         'branch'     => $branch,
-        'title'      => is_en() ? 'Badr El Din Roastery — seeds, nuts and coffee roasted daily' : 'محمصة بدر الدين — لب ومكسرات وبن محمّص كل يوم',
+        'title'      => is_en() ? 'Badr Alden Roastery — seeds, nuts and coffee roasted daily' : 'محمصة بدر الدين — لب ومكسرات وبن محمّص كل يوم',
     ]);
 }
 
@@ -166,11 +166,42 @@ function action_cart_add(): void
 
     flash($msg, $ok ? 'ok' : 'warn');
     $back = clean_text($_POST['back'] ?? '', 120);
-    redirect($back !== '' && str_starts_with($back, 'index.php?') ? $back : r_raw('cart'));
+    redirect(safe_back($back, r_raw('cart')));
 }
 
 function action_cart_update(): void
 {
+    csrf_check();
+
+    // تعديل سطر واحد من غير ريلود
+    if (isset($_POST['line'])) {
+        $pid = (int) $_POST['line'];
+        cart_set($pid, (int) ($_POST['value'] ?? 0));
+        $lines = cart_lines();
+        [$subtotal, $discount, $coupon] = cart_after_discount($lines);
+        $amount = 0;
+        $qty    = 0;
+        foreach ($lines as $l) {
+            if ((int) $l['product']['id'] === $pid) {
+                $amount = (int) $l['amount'];
+                $qty    = (int) $l['qty'];
+            }
+        }
+        if (wants_json()) {
+            json_out([
+                'ok'       => true,
+                'amount'   => money_l($amount),
+                'qty'      => $qty,
+                'count'    => cart_count(),
+                'subtotal' => money_l($subtotal),
+                'discount' => $discount > 0 ? money_l($discount) : '',
+                'total'    => money_l($subtotal),
+                'min_left' => max(0, setting_int('min_order', 0) - $subtotal),
+            ]);
+        }
+        redirect(r_raw('cart'));
+    }
+
     $items = $_POST['qty'] ?? [];
     if (is_array($items)) {
         foreach ($items as $pid => $qty) {
@@ -207,7 +238,7 @@ function action_branch_set(): void
     cart_clear();
     flash('بدّلنا الفرع لـ' . branch_name(current_branch()) . '. السلة بدأت من جديد لأن الأسعار والمتاح بيختلفوا.');
     $back = clean_text($_POST['back'] ?? '', 120);
-    redirect($back !== '' && str_starts_with($back, 'index.php?') ? $back : r_raw('home'));
+    redirect(safe_back($back, r_raw('home')));
 }
 
 /* ================= الطلب والتأكيد ================= */

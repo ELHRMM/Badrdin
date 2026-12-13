@@ -64,25 +64,119 @@ function money_short(int $piastres): string
 
 function url(string $path = '/'): string
 {
-    $base = app_config('url');
-    if ($base !== '') {
-        return $base . '/' . ltrim($path, '/');
+    $path = ltrim($path, '/');
+    // الملفات الثابتة بتاخد رقم نسخة من تاريخ الملف، علشان التحديث يوصل للناس على طول
+    if (str_starts_with($path, 'assets/') && !str_contains($path, '?')) {
+        static $stamps = [];
+        if (!array_key_exists($path, $stamps)) {
+            $file = dirname(__DIR__) . '/public/' . $path;
+            if (!is_file($file)) {
+                $file = dirname(__DIR__) . '/' . $path;      // تركيب public_html
+            }
+            $stamps[$path] = is_file($file) ? '?v=' . filemtime($file) : '';
+        }
+        $path .= $stamps[$path];
     }
-    return '/' . ltrim($path, '/');
+    $base = app_config('url');
+    return ($base !== '' ? $base . '/' : '/') . $path;
 }
 
-/** رابط صفحة داخل الموقع. */
+/** الروابط النضيفة: /shop بدل index.php?r=shop. */
+function pretty_urls(): bool
+{
+    static $on = null;
+    if ($on === null) {
+        $on = env('PRETTY_URLS', '1') !== '0';
+    }
+    return $on;
+}
+
+/**
+ * يحوّل الراوت لمسار نضيف لو ينفع، وإلا يرجّع null.
+ * بيرجّع [المسار، الباراميترات اللي فضلت].
+ */
+function route_to_path(string $route, array $params): ?array
+{
+    if (!pretty_urls()) {
+        return null;
+    }
+
+    // صفحات ليها مسار نضيف، وبعضها بياخد جزء تاني من الرابط
+    $simple = ['home', 'shop', 'cart', 'checkout', 'track', 'branches',
+               'login', 'orders', 'profile', 'forgot', 'claim', 'terms', 'privacy'];
+
+    if (str_starts_with($route, 'admin')) {
+        $sub = substr($route, 6);                       // admin.orders → orders
+        if ($route !== 'admin' && ($sub === '' || !preg_match('/^[a-z]+$/', $sub))) {
+            return null;                                // admin.order.status وشبهه يفضل بالطريقة القديمة
+        }
+        return [$route === 'admin' ? 'admin' : 'admin/' . $sub, $params];
+    }
+
+    if (!in_array($route, $simple, true)) {
+        return null;
+    }
+
+    $path = $route === 'home' ? '' : $route;
+
+    if ($route === 'product') {
+        return null;
+    }
+    if ($route === 'shop' && isset($params['c']) && preg_match('/^[a-z0-9-]+$/', (string) $params['c'])) {
+        $path .= '/' . $params['c'];
+        unset($params['c']);
+    }
+    if ($route === 'track' && isset($params['t']) && preg_match('/^[a-z0-9]+$/i', (string) $params['t'])) {
+        $path .= '/' . $params['t'];
+        unset($params['t']);
+    }
+
+    return [$path, $params];
+}
+
+/** مسار الصفحة من غير تهريب — للـredirect وللـforms. */
+function link_path(string $route, array $params = []): string
+{
+    if ($route === 'product' && isset($params['slug']) && pretty_urls()
+        && preg_match('/^[a-z0-9-]+$/', (string) $params['slug'])) {
+        $slug = (string) $params['slug'];
+        unset($params['slug']);
+        $rest = $params === [] ? '' : '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+        return 'product/' . $slug . $rest;
+    }
+
+    $pretty = route_to_path($route, $params);
+    if ($pretty !== null) {
+        [$path, $rest] = $pretty;
+        return $path . ($rest === [] ? '' : '?' . http_build_query($rest, '', '&', PHP_QUERY_RFC3986));
+    }
+
+    return 'index.php?' . http_build_query(array_merge(['r' => $route], $params), '', '&', PHP_QUERY_RFC3986);
+}
+
+/** رابط رجوع آمن جاي من فورم: مسار داخلي بس، من غير دومين تاني. */
+function safe_back(string $back, string $fallback): string
+{
+    $back = trim($back);
+    if ($back === '' || str_contains($back, ':') || str_starts_with($back, '//') || str_starts_with($back, '/')) {
+        return $fallback;
+    }
+    if (!preg_match('#^[A-Za-z0-9/_.\-]+(\?[A-Za-z0-9/_.\-=&%]*)?$#', $back)) {
+        return $fallback;
+    }
+    return $back;
+}
+
+/** رابط صفحة داخل الموقع (للاستخدام جوه e()). */
 function r(string $route, array $params = []): string
 {
-    $query = array_merge(['r' => $route], $params);
-    // الفاصل عادي (&) لأن كل استخدام بيمرّ على e() اللي بيهرّبه لـ&amp;
-    return url('index.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986));
+    return url(link_path($route, $params));
 }
 
-/** نفس الرابط بدون تهريب & — للاستخدام في redirect. */
+/** نفس الرابط كمسار نسبي — للـredirect. */
 function r_raw(string $route, array $params = []): string
 {
-    return 'index.php?' . http_build_query(array_merge(['r' => $route], $params));
+    return link_path($route, $params);
 }
 
 function redirect(string $path, int $code = 303): void

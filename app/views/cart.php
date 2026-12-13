@@ -40,7 +40,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
         </div>
         <div class="line-qty">
           <label class="sr-only" for="qty-<?= (int) $p['id'] ?>"><?= e(t('الكمية')) ?></label>
-          <select id="qty-<?= (int) $p['id'] ?>" name="qty[<?= (int) $p['id'] ?>]">
+          <select id="qty-<?= (int) $p['id'] ?>" name="qty[<?= (int) $p['id'] ?>]" data-line="<?= (int) $p['id'] ?>">
             <?php
             $options = weight_options_l($p);
             if (!array_key_exists((int) $line['qty'], $options)) {
@@ -52,14 +52,18 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
             <?php endforeach; ?>
           </select>
         </div>
-        <div class="line-amount"><?= e(money_l((int) $line['amount'])) ?></div>
-        <button class="line-x" type="submit" formaction="<?= e(r('cart.remove')) ?>" formnovalidate
-                name="remove" value="<?= (int) $p['id'] ?>"
-                aria-label="<?= e(t('شيل')) ?> <?= e(tr_name($p)) ?>" title="<?= e(t('شيله من السلة')) ?>">×</button>
+        <div class="line-amount" data-amount="<?= (int) $p['id'] ?>"><?= e(money_l((int) $line['amount'])) ?></div>
+        <div class="line-tools">
+          <button class="line-del" type="submit" formaction="<?= e(r('cart.remove')) ?>" formnovalidate
+                  name="remove" value="<?= (int) $p['id'] ?>"
+                  aria-label="<?= e(t('شيل')) ?> <?= e(tr_name($p)) ?>">
+            <span class="line-del-ico" aria-hidden="true">🗑</span><span><?= e(t('شيله')) ?></span>
+          </button>
+        </div>
       </div>
     <?php endforeach; ?>
     <div class="cart-actions">
-      <button class="btn btn-ghost"><?= e(t('ظبّط الكميات')) ?></button>
+      <button class="btn btn-ghost" data-qty-submit><?= e(t('ظبّط الكميات')) ?></button>
       <a class="btn btn-quiet" href="<?= e(r('shop')) ?>"><?= e(t('زوّد كمان')) ?></a>
     </div>
   </form>
@@ -98,7 +102,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
   <aside class="summary">
     <h2><?= e(t('الحساب')) ?></h2>
     <dl>
-      <div><dt><?= e(t('المنتجات')) ?></dt><dd><?= e(money_l($subtotal)) ?></dd></div>
+      <div><dt><?= e(t('المنتجات')) ?></dt><dd data-sum-items><?= e(money_l($subtotal)) ?></dd></div>
       <?php if ($discount > 0): ?>
         <div class="sum-cut"><dt><?= e(t('خصم')) ?> <?= e((string) $coupon['code']) ?></dt><dd>− <?= e(money_l($discount)) ?></dd></div>
       <?php endif; ?>
@@ -106,7 +110,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
         <dt><?= e(t('التوصيل')) ?></dt>
         <dd><?= $freeNow ? 'مجاني' : e(delivery_range_text_l()) ?></dd>
       </div>
-      <div class="sum-total"><dt><?= e(t('الإجمالي قبل التوصيل')) ?></dt><dd><?= e(money_l($afterCut)) ?></dd></div>
+      <div class="sum-total"><dt><?= e(t('الإجمالي قبل التوصيل')) ?></dt><dd data-sum-total><?= e(money_l($afterCut)) ?></dd></div>
     </dl>
     <p class="summary-note"><?= e(t('سعر التوصيل بيتحدد على حسب مكانك، وبيظهرلك بعد ما تأكّد الطلب.')) ?></p>
 

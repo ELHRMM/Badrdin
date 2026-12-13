@@ -13,7 +13,7 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2E1A10">
-<meta name="description" content="<?= e(is_en() ? 'Badr El Din Roastery — seeds, nuts and coffee roasted every day. Order online from New Cairo or Zahraa El Maadi.' : 'محمصة بدر الدين — لب ومكسرات وبن بنحمّصه كل يوم. اطلب أونلاين من فرع التجمع أو زهراء المعادي.') ?>">
+<meta name="description" content="<?= e(is_en() ? 'Badr Alden Roastery — seeds, nuts and coffee roasted every day. Order online from New Cairo or Zahraa El Maadi.' : 'محمصة بدر الدين — لب ومكسرات وبن بنحمّصه كل يوم. اطلب أونلاين من فرع التجمع أو زهراء المعادي.') ?>">
 <title><?= e($title ?? t('محمصة بدر الدين')) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,8 +62,8 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
     <a class="brand" href="<?= e(r('home')) ?>">
       <img class="brand-logo" src="<?= e(url('assets/img/logo-wide.png')) ?>" alt="" width="68" height="30">
       <span class="brand-text">
-        <strong><?= e(is_en() ? 'Badr El Din' : 'محمصة بدر الدين') ?></strong>
-        <small><?= e(is_en() ? 'ROASTERY' : 'BADR EL DIN ROASTERY') ?></small>
+        <strong><?= e(is_en() ? 'Badr Alden' : 'محمصة بدر الدين') ?></strong>
+        <small><?= e(is_en() ? 'ROASTERY' : 'BADR ALDEN ROASTERY') ?></small>
       </span>
     </a>
 
@@ -111,7 +111,7 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
         <img class="brand-logo" src="<?= e(url('assets/img/logo-wide.png')) ?>" alt="" width="68" height="30">
         <span class="brand-text">
           <strong><?= e(t('محمصة بدر الدين')) ?></strong>
-          <small>BADR EL DIN ROASTERY</small>
+          <small>BADR ALDEN ROASTERY</small>
         </span>
       </span>
       <button type="button" class="drawer-x" data-drawer-close aria-label="<?= e(t('اقفل القايمة')) ?>">×</button>
@@ -216,7 +216,14 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
     </span>
   </div>
   <div class="foot-credit">
-    <a href="https://instagram.com/elhrmm" target="_blank" rel="noopener" dir="ltr">Coded by 3laa Nashat</a>
+    <a href="https://instagram.com/elhrmm" target="_blank" rel="noopener" dir="ltr" aria-label="Coded by 3laa Nashat — Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"></rect>
+        <circle cx="12" cy="12" r="4.2"></circle>
+        <circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"></circle>
+      </svg>
+      Coded by 3laa Nashat
+    </a>
   </div>
 </footer>
 </body>

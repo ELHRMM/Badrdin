@@ -30,7 +30,7 @@ return [
     'دخول الإدارة' => 'Staff login',
 
     // الصفحة الرئيسية
-    'لب بدر الدين' => 'Badr El Din seeds',
+    'لب بدر الدين' => 'Badr Alden seeds',
     'اختار لبّك' => 'Pick your seeds',
     'أربع أنواع بنحمّصهم كل يوم. لفّ الكيس بإيدك، واختار الوزن، والسعر بيتحسب قدامك.' => 'Four kinds roasted every day. Spin the pouch, pick a weight, and watch the price update.',
     'شوف كل الأصناف' => 'See everything',
@@ -124,7 +124,7 @@ return [
     'أهلاً بعودتك' => 'Welcome back',
     'سجّل دخولك علشان تتابع طلباتك.' => 'Sign in to follow your orders.',
     'إنشاء حساب' => 'Create account',
-    'انضم لعيلة بدر الدين' => 'Join the Badr El Din family',
+    'انضم لعيلة بدر الدين' => 'Join the Badr Alden family',
     'حساب واحد وطلباتك كلها قدامك.' => 'One account, all your orders in one place.',
     'الاسم بالكامل' => 'Full name',
     'رقم الموبايل' => 'Mobile number',
@@ -155,7 +155,7 @@ return [
     'خصم' => 'Discount',
 
     // دفعة تانية
-    'محمصة بدر الدين' => 'Badr El Din Roastery',
+    'محمصة بدر الدين' => 'Badr Alden Roastery',
     '— بنفتح' => '— we open',
     '. تقدر تتفرّج على الأصناف عادي.' => '. You can still browse everything.',
     'كمّل طلبك' => 'Finish your order',
@@ -177,7 +177,7 @@ return [
     'أصناف اللب' => 'Seed varieties',
     'اختار الوزن' => 'Pick a weight',
     'أنواع اللب' => 'Seed types',
-    'ليه بدر الدين' => 'Why Badr El Din',
+    'ليه بدر الدين' => 'Why Badr Alden',
     'سوري' => 'Syrian',
     'لب' => 'Seeds',
     'دي أسعار فرع' => 'These are the prices for',
@@ -278,11 +278,11 @@ return [
     'سلة المشتريات' => 'Your cart',
     'الشروط والأحكام' => 'Terms and conditions',
     'تم تأكيد الطلب' => 'Order confirmed',
-    'فرعينا — محمصة بدر الدين' => 'Our shops — Badr El Din Roastery',
-    'كل الأصناف — محمصة بدر الدين' => 'All products — Badr El Din Roastery',
+    'فرعينا — محمصة بدر الدين' => 'Our shops — Badr Alden Roastery',
+    'كل الأصناف — محمصة بدر الدين' => 'All products — Badr Alden Roastery',
     // رسايل التنبيه
     'أهلاً بيك تاني.' => 'Welcome back.',
-    'أهلاً بيك في بدر الدين. حسابك جاهز.' => 'Welcome to Badr El Din. Your account is ready.',
+    'أهلاً بيك في بدر الدين. حسابك جاهز.' => 'Welcome to Badr Alden. Your account is ready.',
     'ادخل بحسابك الأول علشان تشوف طلباتك.' => 'Sign in first to see your orders.',
     'اكتب رقم الطلب ورقم الموبايل اللي طلبت بيه.' => 'Enter the order number and the mobile you ordered with.',
     'اكتب رقم موبايل مصري صح.' => 'Enter a valid Egyptian mobile number.',

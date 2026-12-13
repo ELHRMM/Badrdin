@@ -46,7 +46,7 @@ return [
             ['name' => 'وسط محوج', 'name_en' => 'Medium + cardamom',       'slug' => 'coffee-medium-spiced','price' => 48000, 'blurb' => 'بن وسط بالحبهان، نسبة التحويج تتظبط على طلبك.'],
             ['name' => 'غامق محوج', 'name_en' => 'Dark + cardamom',      'slug' => 'coffee-dark-spiced',  'price' => 48000, 'blurb' => 'بن غامق بالحبهان، للي بيحب الطعم القوي.'],
             ['name' => 'إسبريسو', 'name_en' => 'Espresso blend',        'slug' => 'espresso',            'price' => 52000, 'blurb' => 'خلطة إسبريسو بحبة عربيكا ونسبة روبوستا بسيطة.'],
-            ['name' => 'خلطة بدر الدين', 'name_en' => 'Badr El Din blend', 'slug' => 'badr-blend',          'price' => 55000, 'featured' => true, 'blurb' => 'خلطة المحل من أربع أصول، نفس النسبة من سنة 1998.'],
+            ['name' => 'خلطة بدر الدين', 'name_en' => 'Badr Alden blend', 'slug' => 'badr-blend',          'price' => 55000, 'featured' => true, 'blurb' => 'خلطة المحل من أربع أصول، نفس النسبة من سنة 1998.'],
         ],
     ],
     [

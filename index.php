@@ -17,6 +17,7 @@ if ($route === '') {
     $path = preg_replace('#^index\.php/?#', '', $path) ?? '';
     $seg  = $path === '' ? [] : explode('/', $path);
     $route = path_to_route($seg);
+    $_GET['r'] = $route;          // علشان الصفحات تعرف هي فين (الروابط النضيفة)
 }
 
 if (!preg_match('/^[a-z.]{0,40}$/', $route)) {

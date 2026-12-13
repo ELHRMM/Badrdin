@@ -328,3 +328,44 @@
       });
   });
 }());
+
+/* ====== السلة: الكمية بتتعدل على طول ====== */
+(function () {
+  'use strict';
+
+  var form = document.querySelector('.cart-items');
+  if (!form || !window.fetch) { return; }
+
+  var submitBtn = form.querySelector('[data-qty-submit]');
+  if (submitBtn) { submitBtn.hidden = true; }      // مش محتاجينه، التعديل فوري
+
+  function money(el, text) {
+    if (el && text) { el.textContent = text; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+  }
+
+  form.addEventListener('change', function (ev) {
+    var sel = ev.target;
+    if (!sel || !sel.matches('select[data-line]')) { return; }
+
+    var id = sel.getAttribute('data-line');
+    var body = new FormData();
+    body.append('_csrf', (form.querySelector('[name=_csrf]') || {}).value || '');
+    body.append('line', id);
+    body.append('value', sel.value);
+    body.append('ajax', '1');
+    sel.disabled = true;
+
+    fetch(form.action, { method: 'POST', body: body, credentials: 'same-origin',
+                         headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        money(document.querySelector('[data-amount="' + id + '"]'), d.amount);
+        money(document.querySelector('[data-sum-items]'), d.subtotal);
+        money(document.querySelector('[data-sum-total]'), d.total);
+        var warn = document.querySelector('.summary-warn-min');
+        if (warn) { warn.hidden = !d.min_left; }
+      })
+      .catch(function () { form.submit(); })
+      .then(function () { sel.disabled = false; });
+  });
+}());

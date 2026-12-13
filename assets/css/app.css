@@ -424,7 +424,13 @@ input, select, textarea, button { min-width: 0; max-width: 100%; }
 /* ---------------- السلة ---------------- */
 
 .cart, .checkout { max-width: var(--page); margin: 0 auto; padding: 28px 20px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: clamp(20px, 3vw, 44px); align-items: start; }
-.line { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto auto 34px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.line { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto auto;
+  grid-template-areas: "art info qty amount" "art info qty x";
+  align-items: center; gap: 12px 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.line > .line-art { grid-area: art; }
+.line > .line-info { grid-area: info; }
+.line > .line-qty { grid-area: qty; }
+.line > .line-amount { grid-area: amount; }
 .line-art { display: grid; place-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-height: 86px; }
 .line-art img { max-height: 70px; width: auto; }
 .line-art .tile-mark { width: 54px; height: 54px; font-size: 1.2rem; }
@@ -601,12 +607,12 @@ input, select, textarea, button { min-width: 0; max-width: 100%; }
   .cart-link { padding: 8px 13px; font-size: 0.88rem; }
   .branch-pick select { padding: 6px 10px; }
   .tile-buy { flex-direction: column; }
-  .line { grid-template-columns: 60px minmax(0, 1fr) auto 30px; grid-template-areas: "art info amount x" "art qty qty x"; gap: 10px 10px; }
+  .line { grid-template-columns: 60px minmax(0, 1fr) auto; grid-template-areas: "art info amount" "art qty x"; gap: 8px 10px; }
   .line-art { grid-area: art; }
   .line-info { grid-area: info; }
   .line-qty { grid-area: qty; }
   .line-amount { grid-area: amount; }
-  .line-x { grid-area: x; }
+  .line-tools { grid-area: x; }
   .steps { grid-auto-flow: row; gap: 14px; }
   .step { flex-direction: row; gap: 12px; text-align: start; }
   .step::before { top: 20px; inset-inline-start: 9px; width: 2px; height: 100%; }
@@ -1107,8 +1113,8 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 @media (max-width: 330px) { .top-in .brand-text { display: none; } }
 
 /* اللوجو في الهيدر — بنفس حجم الحرفين القدام */
-.brand-logo { height: 24px; width: auto; flex: none; display: block; }
-@media (max-width: 430px) { .brand-logo { height: 21px; } }
+.brand-logo { height: 20px; width: auto; flex: none; display: block; }
+@media (max-width: 430px) { .brand-logo { height: 18px; } }
 
 /* لينك الخرايط يبان إنه لينك */
 .map-link {
@@ -1122,15 +1128,21 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 
 /* سطر الحقوق تحت خالص */
 .foot-credit {
-  border-top: 1px solid var(--line);
-  padding: 13px 20px 16px; text-align: center;
-  font-size: 0.8rem; letter-spacing: 0.02em;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex; justify-content: center; align-items: center;
+  padding: 16px 20px 20px; direction: ltr;
 }
 .foot-credit a {
-  color: rgba(250, 243, 230, .55); text-decoration: none;
-  border-bottom: 1px solid transparent; transition: color .16s, border-color .16s;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: rgba(250, 243, 230, .45); text-decoration: none;
+  padding: 7px 14px; border-radius: 999px; border: 1px solid transparent;
+  transition: color .18s, border-color .18s, background .18s;
 }
-.foot-credit a:hover { color: var(--flame); border-color: var(--flame); }
+.foot-credit a:hover, .foot-credit a:focus-visible {
+  color: var(--flame); border-color: rgba(237, 106, 30, .4); background: rgba(237, 106, 30, .08);
+}
+.foot-credit svg { width: 13px; height: 13px; flex: none; }
 
 /* تنبيهات سريعة بعد الإضافة للسلة */
 .toast-stack {
@@ -1184,3 +1196,16 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
   transition: background .14s, color .14s, border-color .14s;
 }
 .line-x:hover { background: var(--ember); border-color: var(--ember); color: #fff; }
+
+/* زرار شيل الصنف */
+.line-tools { grid-area: x; display: flex; align-items: center; justify-content: flex-end; }
+.line-del {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 0.8rem; font-weight: 600;
+  background: transparent; border: 1px solid var(--line-strong); color: var(--ink-soft);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.line-del:hover, .line-del:focus-visible { background: rgba(156, 42, 20, .08); border-color: var(--ember); color: var(--ember); }
+.line-del-ico { font-size: 0.95em; line-height: 1; }
+.line-amount.pulse, .summary dd.pulse { animation: pulse-num .45s ease; }
+@keyframes pulse-num { 0% { color: var(--flame); transform: scale(1.06); } 100% { color: inherit; transform: none; } }

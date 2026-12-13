@@ -67,7 +67,7 @@ return [
 
     'brand' => [
         'name'    => 'محمصة بدر الدين',
-        'latin'   => 'BADR EL DIN ROASTERY',
+        'latin'   => 'BADR ALDEN ROASTERY',
         'phone'   => env('BRAND_PHONE', ''),
     ],
 
