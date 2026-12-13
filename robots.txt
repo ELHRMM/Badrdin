@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /index.php?r=admin
+Disallow: /index.php?r=checkout
+Disallow: /index.php?r=track
+Allow: /

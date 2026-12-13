@@ -1,0 +1,74 @@
+/* تنبيه الطلبات الجديدة في اللوحة: بيسأل السيرفر كل ٢٠ ثانية ويصوّت لو جه طلب. */
+(function () {
+  'use strict';
+
+  var bar = document.querySelector('[data-ping]');
+  if (!bar) { return; }
+
+  var url = bar.getAttribute('data-ping-url');
+  var btn = bar.querySelector('[data-ping-toggle]');
+  var out = bar.querySelector('[data-ping-count]');
+  var lastId = parseInt(bar.getAttribute('data-last-id'), 10) || 0;
+  var sound = false;
+  var baseTitle = document.title;
+
+  try {
+    sound = localStorage.getItem('badr_sound') === '1';
+  } catch (e) { /* المتصفح مانع التخزين */ }
+
+  var paint = function () {
+    btn.textContent = sound ? 'التنبيه الصوتي شغّال' : 'فعّل التنبيه الصوتي';
+    btn.setAttribute('aria-pressed', sound ? 'true' : 'false');
+  };
+  paint();
+
+  var beep = function () {
+    if (!sound || !window.AudioContext) { return; }
+    try {
+      var ctx = new AudioContext();
+      var play = function (at, freq) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + at);
+        gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.32);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + at); osc.stop(ctx.currentTime + at + 0.34);
+      };
+      play(0, 880); play(0.22, 1180);
+      setTimeout(function () { ctx.close(); }, 1200);
+    } catch (e) { /* الصوت محتاج تفاعل من المستخدم */ }
+  };
+
+  btn.addEventListener('click', function () {
+    sound = !sound;
+    try { localStorage.setItem('badr_sound', sound ? '1' : '0'); } catch (e) { /* تمام */ }
+    paint();
+    if (sound) { beep(); }
+  });
+
+  var ask = function () {
+    fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) { return; }
+        if (out) { out.textContent = d.new; }
+        bar.classList.toggle('has-new', d.new > 0);
+        document.title = d.new > 0 ? '(' + d.new + ') ' + baseTitle : baseTitle;
+        if (d.last_id > lastId) {
+          if (lastId > 0) {
+            beep();
+            bar.classList.add('ping-flash');
+            setTimeout(function () { bar.classList.remove('ping-flash'); }, 2500);
+          }
+          lastId = d.last_id;
+        }
+      })
+      .catch(function () { /* الشبكة وقعت، هنجرب تاني */ });
+  };
+
+  setInterval(ask, 20000);
+  ask();
+})();

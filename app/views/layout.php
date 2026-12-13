@@ -1,0 +1,233 @@
+<?php
+/** @var string $content */
+$flash     = flash();
+$cartCount = cart_count();
+$branchId  = current_branch();
+$me        = customer();
+$route     = preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')) ?: 'home';
+$cartTotal = cart_subtotal();
+$backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')) ?: 'home');
+?><!doctype html>
+<html lang="<?= e(lang()) ?>" dir="<?= e(dir_attr()) ?>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2E1A10">
+<meta name="description" content="<?= e(is_en() ? 'Badr El Din Roastery — seeds, nuts and coffee roasted every day. Order online from New Cairo or Zahraa El Maadi.' : 'محمصة بدر الدين — لب ومكسرات وبن بنحمّصه كل يوم. اطلب أونلاين من فرع التجمع أو زهراء المعادي.') ?>">
+<title><?= e($title ?? t('محمصة بدر الدين')) ?></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= e(url('assets/css/app.css')) ?>">
+<link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
+<meta name="app-base" content="<?= e(url('')) ?>">
+<link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
+<link rel="apple-touch-icon" href="<?= e(url('assets/img/icon-192.png')) ?>">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بدر الدين">
+<script src="<?= e(url('assets/js/store.js')) ?>" defer></script>
+<?php if (!empty($showcase)): ?>
+<script src="<?= e(url('assets/js/showcase.js')) ?>" defer></script>
+<script src="<?= e(url('assets/js/latte.js')) ?>" defer></script>
+<?php endif; ?>
+<?php if (($_GET['r'] ?? '') === 'track'): ?>
+<script src="<?= e(url('assets/js/track.js')) ?>" defer></script>
+<?php endif; ?>
+</head>
+<body>
+<a class="skip" href="#main"><?= e(t('روح للمحتوى')) ?></a>
+
+<form class="branchbar" method="post" action="<?= e(r('branch.set')) ?>">
+  <?= csrf_field() ?>
+  <input type="hidden" name="back" value="<?= e($backHere) ?>">
+  <span class="branchbar-label"><?= e(t('بتطلب من فرع')) ?></span>
+  <div class="branchbar-pick">
+    <?php foreach (branches() as $id => $b): $info = branch_info((int) $id); ?>
+      <button type="submit" name="branch" value="<?= (int) $id ?>" class="branchbar-btn<?= $id === $branchId ? ' is-on' : '' ?>"<?= $id === $branchId ? ' aria-current="true"' : '' ?>>
+        <b><?= e(tr_branch((int) $id)) ?></b>
+        <small><?= e($info['short']) ?></small>
+      </button>
+    <?php endforeach; ?>
+  </div>
+  <span class="branchbar-note"><?= e(t('كل فرع ليه أسعاره والمتاح فيه، وطلبك بيروح للفرع اللي اخترته')) ?></span>
+</form>
+
+<header class="top">
+  <div class="top-in">
+    <button type="button" class="burger" data-drawer-open aria-expanded="false" aria-controls="drawer">
+      <span class="burger-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="sr-only"><?= e(t('افتح القايمة')) ?></span>
+    </button>
+
+    <a class="brand" href="<?= e(r('home')) ?>">
+      <span class="brand-mark" aria-hidden="true"><?= is_en() ? 'BD' : 'بد' ?></span>
+      <span class="brand-text">
+        <strong><?= e(is_en() ? 'Badr El Din' : 'محمصة بدر الدين') ?></strong>
+        <small><?= e(is_en() ? 'ROASTERY' : 'BADR EL DIN ROASTERY') ?></small>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="<?= e(t('أقسام الموقع')) ?>">
+      <a href="<?= e(r('shop')) ?>"><?= e(t('الأصناف')) ?></a>
+      <a href="<?= e(r('branches')) ?>"><?= e(t('فروعنا')) ?></a>
+      <a href="<?= e(r('track')) ?>"><?= e(t('تتبع طلبك')) ?></a>
+    </nav>
+
+    <div class="top-side">
+      <?php if ($me !== null): ?>
+        <a class="top-account" href="<?= e(r('orders')) ?>"><?= e(t('حسابي')) ?></a>
+      <?php else: ?>
+        <a class="top-account" href="<?= e(r('login')) ?>"><?= e(t('دخول')) ?></a>
+      <?php endif; ?>
+      <?php
+      $langArgs = ['to' => is_en() ? 'ar' : 'en', 'from' => $route];
+      foreach (['c', 'slug', 't', 'q', 'tab'] as $keep) {
+          if (isset($_GET[$keep])) {
+              $langArgs[$keep] = clean_text((string) $_GET[$keep], 60);
+          }
+      }
+      ?>
+      <a class="lang-btn" href="<?= e(r('lang', $langArgs)) ?>" hreflang="<?= is_en() ? 'ar' : 'en' ?>"><?= is_en() ? 'ع' : 'EN' ?></a>
+      <a class="cart-link<?= $cartCount > 0 ? ' has' : '' ?>" href="<?= e(r('cart')) ?>">
+        <?= e(t('السلة')) ?><span class="cart-count" data-cart-count><?= (int) $cartCount ?></span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<?php if (!shop_open()): ?>
+  <p class="closed-bar"><?= e(t('الفرع قافل دلوقتي')) ?><?= orders_paused() ? e(is_en() ? ' and orders are paused' : ' وبنوقف الطلبات') : '' ?> <?= e(t('— بنفتح')) ?> <?= e(hours_text_l()) ?><?= e(t('. تقدر تتفرّج على الأصناف عادي.')) ?></p>
+<?php endif; ?>
+
+<?php if ($flash !== null): ?>
+<div class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></div>
+<?php endif; ?>
+
+<div class="drawer" id="drawer" data-drawer hidden>
+  <div class="drawer-veil" data-drawer-close></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="<?= e(t('القايمة')) ?>">
+    <header class="drawer-head">
+      <span class="brand">
+        <span class="brand-mark" aria-hidden="true"><?= is_en() ? 'BD' : 'بد' ?></span>
+        <span class="brand-text">
+          <strong><?= e(t('محمصة بدر الدين')) ?></strong>
+          <small>BADR EL DIN ROASTERY</small>
+        </span>
+      </span>
+      <button type="button" class="drawer-x" data-drawer-close aria-label="<?= e(t('اقفل القايمة')) ?>">×</button>
+    </header>
+
+    <nav class="drawer-nav" aria-label="<?= e(t('الأقسام')) ?>">
+      <a href="<?= e(r('home')) ?>"><span class="dn-ico" aria-hidden="true">⌂</span> <?= e(t('الرئيسية')) ?></a>
+      <a href="<?= e(r('shop')) ?>"><span class="dn-ico" aria-hidden="true">☰</span> <?= e(t('كل الأصناف')) ?></a>
+      <a href="<?= e($me !== null ? r('orders') : r('track')) ?>"><span class="dn-ico" aria-hidden="true">▤</span> <?= e($me !== null ? t('طلباتي') : t('تتبع طلبك')) ?></a>
+      <a href="<?= e($me !== null ? r('profile') : r('login')) ?>"><span class="dn-ico" aria-hidden="true">◍</span> <?= e($me !== null ? t('حسابي') : t('تسجيل الدخول')) ?></a>
+      <a href="<?= e(r('branches')) ?>"><span class="dn-ico" aria-hidden="true">◎</span> <?= e(t('فروعنا')) ?></a>
+    </nav>
+
+    <p class="drawer-label"><?= e(t('الأقسام')) ?></p>
+    <nav class="drawer-cats" aria-label="<?= e(t('أقسام المنتجات')) ?>">
+      <?php foreach (categories() as $c): ?>
+        <a href="<?= e(r('shop', ['c' => $c['slug']])) ?>"><?= e(tr_name($c)) ?></a>
+      <?php endforeach; ?>
+    </nav>
+
+    <div class="drawer-foot">
+      <?php $waNumber = setting('whatsapp_order_number'); ?>
+      <?php if ($waNumber !== ''): ?>
+        <a class="btn btn-ghost btn-small" href="https://wa.me/<?= e(phone_intl($waNumber)) ?>" rel="noopener nofollow"><?= e(t('واتساب الفرع')) ?></a>
+        <a class="btn btn-main btn-small" href="tel:<?= e($waNumber) ?>"><?= e(t('اتصل بينا')) ?></a>
+      <?php endif; ?>
+      <?php if ($me !== null): ?>
+        <form method="post" action="<?= e(r('logout')) ?>">
+          <?= csrf_field() ?>
+          <button class="btn btn-quiet btn-small"><?= e(t('اخرج من الحساب')) ?></button>
+        </form>
+      <?php endif; ?>
+    </div>
+
+    <p class="drawer-legal">
+      <a href="<?= e(r('terms')) ?>"><?= e(t('الشروط')) ?></a>
+      <a href="<?= e(r('privacy')) ?>"><?= e(t('سياسة الخصوصية')) ?></a>
+    </p>
+  </aside>
+</div>
+
+<main id="main"><?= $content ?></main>
+
+<nav class="tabbar" aria-label="<?= e(t('تنقّل سريع')) ?>">
+  <a href="<?= e(r('home')) ?>"<?= $route === 'home' ? ' aria-current="page"' : '' ?>>
+    <span class="tab-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>
+    </span>
+    <?= e(t('الرئيسية')) ?>
+  </a>
+  <a href="<?= e(r('shop')) ?>"<?= in_array($route, ['shop', 'product'], true) ? ' aria-current="page"' : '' ?>>
+    <span class="tab-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
+    </span>
+    <?= e(t('الأصناف')) ?>
+  </a>
+  <a href="<?= e($me !== null ? r('orders') : r('track')) ?>"<?= in_array($route, ['orders', 'track'], true) ? ' aria-current="page"' : '' ?>>
+    <span class="tab-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2Z"/><path d="M9 9h6"/><path d="M9 13h4"/></svg>
+    </span>
+    <?= e(t('طلباتي')) ?>
+  </a>
+  <a href="<?= e($me !== null ? r('profile') : r('login')) ?>"<?= in_array($route, ['profile', 'login'], true) ? ' aria-current="page"' : '' ?>>
+    <span class="tab-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.4 4-5 7-5s5.8 1.6 7 5"/></svg>
+    </span>
+    <?= e(t('حسابي')) ?>
+  </a>
+</nav>
+
+<?php if ($cartCount > 0 && !in_array($route, ['cart', 'checkout'], true)): ?>
+<a class="cart-bar" href="<?= e(r('cart')) ?>">
+  <span class="cart-bar-count"><?= (int) $cartCount ?></span>
+  <span class="cart-bar-label"><?= e(t('كمّل طلبك')) ?></span>
+  <b class="cart-bar-total"><?= e(money_short_l($cartTotal)) ?></b>
+</a>
+<?php endif; ?>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <strong><?= e(t('محمصة بدر الدين')) ?></strong>
+      <p><?= e(is_en() ? 'We roast every day in small batches and weigh it in front of you. Order online from New Cairo or Maadi.' : 'بنحمّص كل يوم على دفعات صغيرة، وبنوزنلك قدامك. اطلب أونلاين من التجمع أو زهراء المعادي.') ?></p>
+    </div>
+    <div class="foot-col">
+      <h3><?= e(t('الأقسام')) ?></h3>
+      <ul>
+        <?php foreach (array_slice(categories(), 0, 5) as $c): ?>
+          <li><a href="<?= e(r('shop', ['c' => $c['slug']])) ?>"><?= e(tr_name($c)) ?></a></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h3><?= e(t('فروعنا')) ?></h3>
+      <ul>
+        <?php foreach (branches() as $id => $b): $info = branch_info((int) $id); ?>
+          <li>
+            <b><?= e(tr_branch((int) $id)) ?></b><br>
+            <?= e($info['area']) ?>
+            <?php if ($info['map'] !== ''): ?>
+              <br><a href="<?= e($info['map']) ?>" rel="noopener nofollow"><?= e(t('افتحه على الخرايط')) ?></a>
+            <?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+      <p class="foot-note"><?= e(is_en() ? 'Open ' . hours_text_l() . ' every day.' : 'فاتحين ' . hours_text_l() . '، طول أيام الأسبوع.') ?></p>
+    </div>
+  </div>
+  <div class="foot-base">
+    <span>© <?= date('Y') ?> <?= e(t('محمصة بدر الدين')) ?></span>
+    <span class="foot-links">
+      <a href="<?= e(r('terms')) ?>"><?= e(t('الشروط')) ?></a>
+      <a href="<?= e(r('privacy')) ?>"><?= e(t('الخصوصية')) ?></a>
+      <a href="<?= e(r('admin')) ?>"><?= e(t('دخول الإدارة')) ?></a>
+    </span>
+  </div>
+</footer>
+</body>
+</html>

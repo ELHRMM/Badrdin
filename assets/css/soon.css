@@ -1,0 +1,80 @@
+/* ===========================================================
+   محمصة بدر الدين — صفحة «قربنا نفتح»
+   ملف واحد مستقل. غيّر معاد الافتتاح من سطر LAUNCH تحت.
+   =========================================================== */
+
+:root{
+  --shell:#faf3e6; --ink:#2e1a10; --flame:#ed6a1e;
+  --line:rgba(250,243,230,.13);
+  --display:"Almarai",system-ui,sans-serif;
+  --body:"IBM Plex Sans Arabic",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100svh; background:var(--ink); color:var(--shell);
+  font-family:var(--body); font-size:16px; line-height:1.6;
+  display:grid; place-items:center; padding:28px 20px;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+
+#seeds{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.glow{
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(70vw 55vh at 50% 0%, rgba(237,106,30,.16), transparent 70%);
+}
+
+.soon-wrap{position:relative; z-index:1; width:100%; max-width:480px; text-align:center}
+
+.mark{
+  margin:0 auto 20px; line-height:1; font-size:2.6rem;
+  filter:drop-shadow(0 10px 26px rgba(237,106,30,.35));
+}
+
+h1{
+  font-family:var(--display); font-weight:800; margin:0 0 10px;
+  font-size:clamp(1.9rem,8.5vw,2.9rem); line-height:1.15; letter-spacing:-.01em;
+}
+.lede{margin:0 0 34px; color:rgba(250,243,230,.62); font-size:.98rem}
+
+.count{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-bottom:28px}
+.cell{border:1px solid var(--line); border-radius:16px; padding:15px 6px 11px; background:rgba(250,243,230,.04)}
+.cell b{
+  display:block; font-family:var(--display); font-weight:800; line-height:1;
+  font-size:clamp(1.6rem,7.5vw,2.4rem); font-variant-numeric:tabular-nums; letter-spacing:-.02em;
+}
+.cell i{display:block; font-style:normal; margin-top:7px; font-size:.75rem; color:rgba(250,243,230,.5)}
+.cell.sec b{color:var(--flame)}
+.tick{animation:tick .45s var(--ease)}
+@keyframes tick{from{transform:translateY(-5px);opacity:.45} to{transform:none;opacity:1}}
+
+.roast-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:9px; font-size:.84rem}
+.roast-head span:first-child{color:rgba(250,243,230,.5)}
+.roast-head span:last-child{color:var(--flame); font-weight:500}
+.bar{
+  position:relative; height:12px; border-radius:999px; overflow:hidden;
+  background:rgba(250,243,230,.07);
+}
+.bar i{
+  position:absolute; inset:0; display:block;
+  background:linear-gradient(to left,#e9d7b4,#c08a44 25%,#8a4f23 52%,#4a240f 78%,#24110a);
+  clip-path:inset(0 0 0 calc(100% - var(--p,1%)));
+  transition:clip-path 1s linear;
+}
+.bar::after{
+  content:""; position:absolute; top:2px; bottom:2px; width:2px; border-radius:2px;
+  background:rgba(250,243,230,.7); right:var(--p,1%); transition:right 1s linear;
+}
+
+.enter{
+  display:none; margin-top:30px; padding:13px 26px; border-radius:999px;
+  background:var(--flame); color:#fff; text-decoration:none;
+  font-family:var(--display); font-weight:700; font-size:.95rem;
+}
+.opened .count,.opened .roast{display:none}
+.opened h1{color:var(--flame)}
+.opened .enter{display:inline-block}
+
+@media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important}}

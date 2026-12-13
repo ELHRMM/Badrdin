@@ -1,0 +1,311 @@
+<?php
+declare(strict_types=1);
+
+/* ================= حساب العميل والتتبع ================= */
+
+function page_login(): void
+{
+    if (customer() !== null) {
+        redirect(r_raw('orders'));
+    }
+    $tab = ($_GET['tab'] ?? '') === 'register' ? 'register' : 'login';
+    $errors = $_SESSION['auth_errors'] ?? [];
+    unset($_SESSION['auth_errors']);
+    render('login', [
+        'tab'    => $tab,
+        'errors' => $errors,
+        'title'  => $tab === 'register' ? t('إنشاء حساب') : t('تسجيل الدخول'),
+    ]);
+}
+
+/** دخول برقم الموبايل أو الإيميل وكلمة المرور. */
+function action_login(): void
+{
+    $identifier = clean_text($_POST['identifier'] ?? '', 80);
+    $password   = (string) ($_POST['password'] ?? '');
+
+    [$ok, $result] = customer_authenticate($identifier, $password);
+    if (!$ok) {
+        keep_old(['identifier' => $identifier]);
+        flash((string) $result, 'warn');
+        redirect(r_raw('login'));
+    }
+    audit('customer', 'customer_login', 'دخول عميل');
+    flash(t('أهلاً بيك تاني.'));
+    redirect(r_raw('orders'));
+}
+
+/** إنشاء حساب جديد. */
+function action_register(): void
+{
+    [$ok, $result] = customer_register(
+        (string) ($_POST['name'] ?? ''),
+        (string) ($_POST['phone'] ?? ''),
+        (string) ($_POST['email'] ?? ''),
+        (string) ($_POST['password'] ?? ''),
+        (string) ($_POST['password_confirm'] ?? ''),
+        isset($_POST['terms'])
+    );
+    // رقم عليه طلبات قديمة: كود تأكيد الأول
+    if (!$ok && isset($result['claim'])) {
+        [$sent, $message] = otp_send((string) $result['phone'], $result['email'] ?: null);
+        if ($sent) {
+            $_SESSION['claim'] = $result;
+            flash(t('الرقم ده عليه طلبات قبل كده. بعتنالك كود عليه، أكّده وحسابك يبقى جاهز.'));
+            redirect(r_raw('claim'));
+        }
+        flash($message, 'warn');
+        redirect(r_raw('login', ['tab' => 'register']));
+    }
+
+    if (!$ok) {
+        $_SESSION['auth_errors'] = $result;
+        keep_old([
+            'name'  => (string) ($_POST['name'] ?? ''),
+            'phone' => (string) ($_POST['phone'] ?? ''),
+            'email' => (string) ($_POST['email'] ?? ''),
+        ]);
+        redirect(r_raw('login', ['tab' => 'register']));
+    }
+    audit('customer', 'customer_register', 'حساب جديد');
+    flash(t('أهلاً بيك في بدر الدين. حسابك جاهز.'));
+    redirect(r_raw('orders'));
+}
+
+function action_logout(): void
+{
+    customer_logout();
+    flash(t('خرجت من حسابك.'));
+    redirect(r_raw('home'));
+}
+
+/* ---------- نسيت كلمة المرور ---------- */
+
+function page_forgot(): void
+{
+    if (customer() !== null) {
+        redirect(r_raw('profile'));
+    }
+    $stage = $_SESSION['forgot']['stage'] ?? 'ask';
+    render('forgot', [
+        'stage'   => in_array($stage, ['ask', 'code', 'reset'], true) ? $stage : 'ask',
+        'pending' => $_SESSION['forgot'] ?? [],
+        'channel' => otp_channel(),
+        'title'   => t('نسيت كلمة المرور'),
+    ]);
+}
+
+/** الخطوة ١: الرقم أو الإيميل ← كود على الموبايل. */
+function action_forgot_start(): void
+{
+    $identifier = clean_text($_POST['identifier'] ?? '', 80);
+    $row = customer_by_identifier($identifier);
+
+    // نفس الرسالة في الحالتين علشان محدش يعرف الأرقام المسجّلة
+    if ($row === null) {
+        flash(t('لو الرقم ده عندنا، هيوصلك كود دلوقتي.'), 'ok');
+        redirect(r_raw('forgot'));
+    }
+
+    [$ok, $message] = otp_send((string) $row['phone'], $row['email'] ?? null);
+    if (!$ok) {
+        flash($message, 'warn');
+        redirect(r_raw('forgot'));
+    }
+    $_SESSION['forgot'] = ['stage' => 'code', 'cid' => (int) $row['id'], 'phone' => $row['phone']];
+    flash(t('لو الرقم ده عندنا، هيوصلك كود دلوقتي.'));
+    redirect(r_raw('forgot'));
+}
+
+/** الخطوة ٢: الكود. */
+function action_forgot_verify(): void
+{
+    $pending = $_SESSION['forgot'] ?? null;
+    if ($pending === null || ($pending['stage'] ?? '') !== 'code') {
+        redirect(r_raw('forgot'));
+    }
+    [$ok, $error] = otp_verify((string) $pending['phone'], clean_text($_POST['code'] ?? '', 10));
+    if (!$ok) {
+        flash($error, 'warn');
+        redirect(r_raw('forgot'));
+    }
+    $_SESSION['forgot']['stage'] = 'reset';
+    redirect(r_raw('forgot'));
+}
+
+/** الخطوة ٣: كلمة مرور جديدة. */
+function action_forgot_reset(): void
+{
+    $pending = $_SESSION['forgot'] ?? null;
+    if ($pending === null || ($pending['stage'] ?? '') !== 'reset') {
+        redirect(r_raw('forgot'));
+    }
+    [$ok, $error] = customer_set_password(
+        (int) $pending['cid'],
+        (string) ($_POST['password'] ?? ''),
+        (string) ($_POST['password_confirm'] ?? '')
+    );
+    if (!$ok) {
+        flash($error, 'warn');
+        redirect(r_raw('forgot'));
+    }
+    unset($_SESSION['forgot']);
+    $row = one('SELECT * FROM customers WHERE id = ?', [(int) $pending['cid']]);
+    if ($row !== null) {
+        customer_sign_in($row);
+    }
+    audit('customer', 'customer_password_reset', '');
+    flash(t('غيّرنا كلمة المرور ودخلناك على حسابك.'));
+    redirect(r_raw('orders'));
+}
+
+/* ---------- صفحات الحساب ---------- */
+
+function page_orders(): void
+{
+    $me = customer();
+    if ($me === null) {
+        flash(t('ادخل بحسابك الأول علشان تشوف طلباتك.'), 'warn');
+        redirect(r_raw('login'));
+    }
+    render('orders', [
+        'me'     => $me,
+        'orders' => customer_orders((int) $me['id'], (string) $me['phone']),
+        'title'  => t('طلباتي'),
+    ]);
+}
+
+function page_profile(): void
+{
+    $me = customer();
+    if ($me === null) {
+        redirect(r_raw('login'));
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $name    = clean_text($_POST['name'] ?? '', 60);
+        $address = clean_multiline($_POST['address'] ?? '', 300);
+        $emailIn = trim((string) ($_POST['email'] ?? ''));
+        $email   = $emailIn === '' ? null : valid_email($emailIn);
+        if ($emailIn !== '' && $email === null) {
+            flash(t('الإيميل ده مش مظبوط.'), 'warn');
+            redirect(r_raw('profile'));
+        }
+        if ($email !== null) {
+            $clash = customer_by_email($email);
+            if ($clash !== null && (int) $clash['id'] !== (int) $me['id']) {
+                flash(t('الإيميل ده معمول بيه حساب تاني.'), 'warn');
+                redirect(r_raw('profile'));
+            }
+        }
+        q('UPDATE customers SET name = ?, address = ?, email = ? WHERE id = ?', [
+            $name !== '' ? $name : null,
+            $address !== '' ? $address : null,
+            $email !== null ? mb_strtolower($email) : null,
+            (int) $me['id'],
+        ]);
+
+        // تغيير كلمة المرور لو كتبها
+        $new = (string) ($_POST['password'] ?? '');
+        if ($new !== '') {
+            if (!password_verify((string) ($_POST['current'] ?? ''), (string) ($me['password_hash'] ?? ''))) {
+                flash(t('كلمة المرور الحالية غلط.'), 'warn');
+                redirect(r_raw('profile'));
+            }
+            [$ok, $error] = customer_set_password((int) $me['id'], $new, (string) ($_POST['password_confirm'] ?? ''));
+            if (!$ok) {
+                flash($error, 'warn');
+                redirect(r_raw('profile'));
+            }
+        }
+        flash(t('حفظنا بياناتك.'));
+        redirect(r_raw('profile'));
+    }
+    render('profile', ['me' => $me, 'title' => t('حسابي')]);
+}
+
+/* ---------- تتبع سريع برقم الموبايل ---------- */
+
+function action_track_phone(): void
+{
+    $phone = normalize_phone(clean_text($_POST['phone'] ?? '', 20));
+    if (!rate_limit('trackphone:' . client_ip(), 12, 600)) {
+        flash(t('حاولت مرات كتير. استنى شوية.'), 'warn');
+        redirect(r_raw('track'));
+    }
+    if ($phone === null) {
+        flash(t('اكتب رقم موبايل مصري صح.'), 'warn');
+        redirect(r_raw('track'));
+    }
+    $orders = active_orders_for_phone($phone);
+    if ($orders === []) {
+        flash(t('مفيش طلب شغّال على الرقم ده دلوقتي.'), 'warn');
+        redirect(r_raw('track'));
+    }
+    if (count($orders) === 1) {
+        redirect(r_raw('track', ['t' => $orders[0]['token']]));
+    }
+    $_SESSION['track_list'] = array_map(static fn($o) => (string) $o['token'], $orders);
+    redirect(r_raw('track'));
+}
+
+/* ---------- الشروط والخصوصية ---------- */
+
+function page_terms(): void
+{
+    render('terms', ['title' => t('الشروط والأحكام')]);
+}
+
+function page_privacy(): void
+{
+    render('privacy', ['title' => t('سياسة الخصوصية')]);
+}
+
+/* ---------- تأكيد رقم عليه طلبات قديمة ---------- */
+
+function page_claim(): void
+{
+    if (empty($_SESSION['claim'])) {
+        redirect(r_raw('login', ['tab' => 'register']));
+    }
+    render('claim', [
+        'phone'   => (string) $_SESSION['claim']['phone'],
+        'channel' => otp_channel(),
+        'title'   => t('أكّد رقمك'),
+    ]);
+}
+
+function action_claim_verify(): void
+{
+    $pending = $_SESSION['claim'] ?? null;
+    if ($pending === null) {
+        redirect(r_raw('login', ['tab' => 'register']));
+    }
+    [$ok, $error] = otp_verify((string) $pending['phone'], clean_text($_POST['code'] ?? '', 10));
+    if (!$ok) {
+        flash($error, 'warn');
+        redirect(r_raw('claim'));
+    }
+    q(
+        'UPDATE customers SET password_hash = ?, name = COALESCE(?, name), email = COALESCE(?, email), terms_at = ? WHERE id = ?',
+        [password_hash((string) $pending['password'], PASSWORD_DEFAULT), $pending['name'] ?: null, $pending['email'] ?: null, now(), (int) $pending['claim']]
+    );
+    $row = one('SELECT * FROM customers WHERE id = ?', [(int) $pending['claim']]);
+    unset($_SESSION['claim']);
+    if ($row !== null) {
+        customer_sign_in($row);
+    }
+    audit('customer', 'customer_claim', 'ربط حساب برقم عليه طلبات');
+    flash(t('تمام، حسابك جاهز وطلباتك القديمة ظهرت.'));
+    redirect(r_raw('orders'));
+}
+
+function action_claim_resend(): void
+{
+    $pending = $_SESSION['claim'] ?? null;
+    if ($pending === null) {
+        redirect(r_raw('login'));
+    }
+    [$ok, $message] = otp_send((string) $pending['phone'], null);
+    flash($message, $ok ? 'ok' : 'warn');
+    redirect(r_raw('claim'));
+}

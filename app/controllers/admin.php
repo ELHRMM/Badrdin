@@ -1,0 +1,773 @@
+<?php
+declare(strict_types=1);
+
+/* ================= لوحة الإدارة ================= */
+
+function admin_login(): void
+{
+    if (auth_user() !== null) {
+        redirect(r_raw('admin'));
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $username = clean_text($_POST['username'] ?? '', 40);
+        $password = (string) ($_POST['password'] ?? '');
+        [$ok, $error] = auth_login($username, $password);
+        if ($ok) {
+            redirect(r_raw('admin'));
+        }
+        flash($error, 'warn');
+        redirect(r_raw('admin.login'));
+    }
+    $hasUser = (int) scalar('SELECT COUNT(*) FROM users') > 0;
+    render('admin/login', ['title' => 'دخول الإدارة', 'has_user' => $hasUser], 'admin/plain');
+}
+
+function admin_logout(): void
+{
+    auth_logout();
+    flash('خرجت من اللوحة.');
+    redirect(r_raw('admin.login'));
+}
+
+function admin_dashboard(): void
+{
+    $user = require_admin();
+    render('admin/dashboard', [
+        'user'    => $user,
+        'stats'   => dashboard_stats(),
+        'recent'  => orders_list([], 8),
+        'channel' => otp_channel(),
+        'title'   => 'لوحة الإدارة',
+    ], 'admin/layout');
+}
+
+function admin_orders(): void
+{
+    $user    = require_admin();
+    $status  = clean_text($_GET['status'] ?? '', 20);
+    $branch  = (int) ($_GET['branch'] ?? 0);
+    $search  = clean_text($_GET['q'] ?? '', 40);
+    $page    = max(1, (int) ($_GET['page'] ?? 1));
+    $perPage = 25;
+    $filters = array_filter([
+        'status' => array_key_exists($status, order_statuses()) ? $status : '',
+        'branch' => isset(branches()[$branch]) ? $branch : 0,
+        'q'      => $search,
+    ]);
+
+    render('admin/orders', [
+        'user'    => $user,
+        'orders'  => orders_list($filters, $perPage, ($page - 1) * $perPage),
+        'total'   => orders_count($filters),
+        'page'    => $page,
+        'per'     => $perPage,
+        'filters' => ['status' => $status, 'branch' => $branch, 'q' => $search],
+        'title'   => 'الطلبات',
+    ], 'admin/layout');
+}
+
+function admin_order(): void
+{
+    $user  = require_admin();
+    $order = order_by_id((int) ($_GET['id'] ?? 0));
+    if ($order === null) {
+        abort(404, t('الطلب مش موجود.'));
+    }
+    render('admin/order', [
+        'user'   => $user,
+        'order'  => $order,
+        'items'  => order_items((int) $order['id']),
+        'events' => order_events((int) $order['id']),
+        'title'  => 'طلب ' . $order['ref'],
+    ], 'admin/layout');
+}
+
+function admin_order_status(): void
+{
+    $user   = require_admin();
+    $id     = (int) ($_POST['id'] ?? 0);
+    $status = clean_text($_POST['status'] ?? '', 20);
+    $note   = clean_text($_POST['note'] ?? '', 200);
+    if (!order_set_status($id, $status, (string) $user['username'], $note)) {
+        flash('مقدرناش نغيّر الحالة.', 'warn');
+    } else {
+        flash('حدّثنا حالة الطلب وبعتنا رسالة للعميل.');
+    }
+    redirect(r_raw('admin.order', ['id' => $id]));
+}
+
+function admin_products(): void
+{
+    $user   = require_admin();
+    $branch = (int) ($_GET['branch'] ?? 1);
+    if (!isset(branches()[$branch])) {
+        $branch = 1;
+    }
+    $rows = all(
+        'SELECT p.*, c.name AS category_name, s.price, s.grams
+         FROM products p
+         JOIN categories c ON c.id = p.category_id
+         LEFT JOIN stock s ON s.product_id = p.id AND s.branch = ?
+         ORDER BY c.sort, p.sort, p.id',
+        [$branch]
+    );
+    render('admin/products', [
+        'user'     => $user,
+        'products' => $rows,
+        'branch'   => $branch,
+        'title'    => 'المنتجات والأسعار',
+    ], 'admin/layout');
+}
+
+function admin_product_edit(): void
+{
+    $user = require_admin();
+    $id   = (int) ($_GET['id'] ?? 0);
+    $product = $id > 0 ? one('SELECT * FROM products WHERE id = ?', [$id]) : null;
+    if ($id > 0 && $product === null) {
+        abort(404, t('المنتج مش موجود.'));
+    }
+    $stock = [];
+    foreach (array_keys(branches()) as $b) {
+        $stock[$b] = one('SELECT * FROM stock WHERE product_id = ? AND branch = ?', [$id, $b]) ?? ['price' => 0, 'grams' => 0];
+    }
+    render('admin/product_edit', [
+        'user'       => $user,
+        'product'    => $product,
+        'stock'      => $stock,
+        'categories' => categories(),
+        'title'      => $product !== null ? 'تعديل ' . $product['name'] : 'منتج جديد',
+    ], 'admin/layout');
+}
+
+function admin_product_save(): void
+{
+    $user = require_admin();
+    $id   = (int) ($_POST['id'] ?? 0);
+    $name = clean_text($_POST['name'] ?? '', 60);
+    $blurb = clean_text($_POST['blurb'] ?? '', 300);
+    $nameEn  = clean_text($_POST['name_en'] ?? '', 60) ?: null;
+    $blurbEn = clean_text($_POST['blurb_en'] ?? '', 300) ?: null;
+    $categoryId = (int) ($_POST['category_id'] ?? 0);
+    $unit = ($_POST['unit'] ?? 'kg') === 'piece' ? 'piece' : 'kg';
+    $featured = isset($_POST['featured']) ? 1 : 0;
+    $active   = isset($_POST['active']) ? 1 : 0;
+
+    if ($name === '' || scalar('SELECT 1 FROM categories WHERE id = ?', [$categoryId]) === null) {
+        flash('اكتب اسم المنتج واختار القسم.', 'warn');
+        redirect(r_raw('admin.product', ['id' => $id]));
+    }
+
+    $slug = clean_text($_POST['slug'] ?? '', 60);
+    $slug = strtolower(preg_replace('/[^a-zA-Z0-9-]+/', '-', $slug) ?? '');
+    $slug = trim($slug, '-');
+    if ($slug === '') {
+        $slug = 'p-' . substr(bin2hex(random_bytes(4)), 0, 8);
+    }
+    $clash = one('SELECT id FROM products WHERE slug = ? AND id <> ?', [$slug, $id]);
+    if ($clash !== null) {
+        $slug .= '-' . substr(bin2hex(random_bytes(2)), 0, 4);
+    }
+
+    $image = null;
+    if (!empty($_FILES['image']['tmp_name'])) {
+        $stored = store_upload($_FILES['image']);
+        if ($stored === null) {
+            flash('الصورة لازم تكون JPG أو PNG أو WEBP وأقل من ٣ ميجا.', 'warn');
+            redirect(r_raw('admin.product', ['id' => $id]));
+        }
+        $image = 'u:' . $stored;
+    }
+
+    if ($id > 0) {
+        $sql = 'UPDATE products SET name = ?, name_en = ?, slug = ?, category_id = ?, blurb = ?, blurb_en = ?, unit = ?, featured = ?, active = ?';
+        $args = [$name, $nameEn, $slug, $categoryId, $blurb, $blurbEn, $unit, $featured, $active];
+        if ($image !== null) {
+            $sql .= ', image = ?';
+            $args[] = $image;
+        }
+        $sql .= ' WHERE id = ?';
+        $args[] = $id;
+        q($sql, $args);
+        audit((string) $user['username'], 'product_update', $name);
+    } else {
+        q(
+            'INSERT INTO products(name, name_en, slug, category_id, blurb, blurb_en, image, unit, featured, active, sort) VALUES(?,?,?,?,?,?,?,?,?,?,0)',
+            [$name, $nameEn, $slug, $categoryId, $blurb, $blurbEn, $image, $unit, $featured, $active]
+        );
+        $id = last_id();
+        foreach (array_keys(branches()) as $b) {
+            q('INSERT INTO stock(product_id, branch, price, grams) VALUES(?,?,0,0)', [$id, $b]);
+        }
+        audit((string) $user['username'], 'product_create', $name);
+    }
+
+    // الأسعار والمتاح لكل فرع
+    $told = 0;
+    foreach (array_keys(branches()) as $b) {
+        $price = money_input($_POST['price'][$b] ?? 0);
+        $qty   = qty_input($_POST['grams'][$b] ?? 0);
+        $exists = scalar('SELECT 1 FROM stock WHERE product_id = ? AND branch = ?', [$id, $b]);
+        if ($exists) {
+            q('UPDATE stock SET price = ?, grams = ? WHERE product_id = ? AND branch = ?', [$price, $qty, $id, $b]);
+        } else {
+            q('INSERT INTO stock(product_id, branch, price, grams) VALUES(?,?,?,?)', [$id, $b, $price, $qty]);
+        }
+        $told += alerts_flush($id, $b, $qty);
+    }
+
+    flash('حفظنا المنتج.' . ($told > 0 ? ' وبعتنا لـ' . $told . ' عميل كانوا مستنيين المنتج ده.' : ''));
+    redirect(r_raw('admin.products'));
+}
+
+/** تعديل سريع للسعر والمتاح من جدول المنتجات. */
+function admin_stock_save(): void
+{
+    $user   = require_admin();
+    $branch = (int) ($_POST['branch'] ?? 1);
+    if (!isset(branches()[$branch])) {
+        $branch = 1;
+    }
+    $prices = $_POST['price'] ?? [];
+    $qtys   = $_POST['grams'] ?? [];
+    $told   = 0;
+    if (is_array($prices)) {
+        foreach ($prices as $pid => $value) {
+            $pid   = (int) $pid;
+            $price = money_input($value);
+            $qty   = qty_input($qtys[$pid] ?? 0);
+            q('UPDATE stock SET price = ?, grams = ? WHERE product_id = ? AND branch = ?', [$price, $qty, $pid, $branch]);
+            $told += alerts_flush($pid, $branch, $qty);
+        }
+    }
+    audit((string) $user['username'], 'stock_update', 'فرع ' . branch_name($branch));
+    flash('حدّثنا الأسعار والمتاح في فرع ' . branch_name($branch) . '.' . ($told > 0 ? ' وبعتنا لـ' . $told . ' عميل كانوا مستنيين.' : ''));
+    redirect(r_raw('admin.products', ['branch' => $branch]));
+}
+
+function admin_settings(): void
+{
+    $user = require_owner();
+    render('admin/settings', [
+        'user'  => $user,
+        'title' => 'الإعدادات',
+    ], 'admin/layout');
+}
+
+function admin_settings_save(): void
+{
+    $user = require_owner();
+    $channel = (string) ($_POST['otp_channel'] ?? 'log');
+    if (!in_array($channel, ['log', 'sms', 'whatsapp', 'email'], true)) {
+        $channel = 'log';
+    }
+    setting_set('otp_channel', $channel);
+
+    // واتساب
+    setting_set('wa_phone_id', clean_text($_POST['wa_phone_id'] ?? '', 40));
+    setting_set('wa_template', clean_text($_POST['wa_template'] ?? '', 60));
+    setting_set('wa_lang', clean_text($_POST['wa_lang'] ?? 'ar', 10));
+    $waToken = (string) ($_POST['wa_token'] ?? '');
+    if ($waToken !== '' && $waToken !== '********') {
+        setting_set('wa_token', $waToken, true);
+    }
+
+    // SMS
+    setting_set('sms_url', clean_text($_POST['sms_url'] ?? '', 300));
+    setting_set('sms_body', clean_text($_POST['sms_body'] ?? '', 500));
+    setting_set('sms_sender', clean_text($_POST['sms_sender'] ?? '', 40));
+    setting_set('sms_user', clean_text($_POST['sms_user'] ?? '', 60));
+    $smsPass = (string) ($_POST['sms_pass'] ?? '');
+    if ($smsPass !== '' && $smsPass !== '********') {
+        setting_set('sms_pass', $smsPass, true);
+    }
+    $smsAuth = (string) ($_POST['sms_auth_header'] ?? '');
+    if ($smsAuth !== '' && $smsAuth !== '********') {
+        setting_set('sms_auth_header', clean_text($smsAuth, 300), true);
+    }
+
+    // إيميل
+    setting_set('smtp_host', clean_text($_POST['smtp_host'] ?? '', 120));
+    setting_set('smtp_port', (string) max(0, (int) ($_POST['smtp_port'] ?? 587)));
+    setting_set('smtp_secure', in_array($_POST['smtp_secure'] ?? 'tls', ['tls', 'ssl', 'none'], true) ? (string) $_POST['smtp_secure'] : 'tls');
+    setting_set('smtp_user', clean_text($_POST['smtp_user'] ?? '', 120));
+    setting_set('smtp_from', clean_text($_POST['smtp_from'] ?? '', 120));
+    $smtpPass = (string) ($_POST['smtp_pass'] ?? '');
+    if ($smtpPass !== '' && $smtpPass !== '********') {
+        setting_set('smtp_pass', $smtpPass, true);
+    }
+
+    // الفروع والتوصيل
+    foreach (array_keys(branches()) as $b) {
+        setting_set('branch_address_' . $b, clean_text($_POST['branch_address'][$b] ?? '', 200));
+        $mapLink = clean_text($_POST['branch_map'][$b] ?? '', 300);
+        if ($mapLink === '' || preg_match('#^https://[a-z0-9.\-/_?=&%]+$#i', $mapLink) === 1) {
+            setting_set('branch_map_' . $b, $mapLink);
+        }
+        $lat = (float) ($_POST['branch_lat'][$b] ?? 0);
+        $lng = (float) ($_POST['branch_lng'][$b] ?? 0);
+        if (abs($lat) <= 90 && abs($lng) <= 180) {
+            setting_set('branch_lat_' . $b, (string) round($lat, 6));
+            setting_set('branch_lng_' . $b, (string) round($lng, 6));
+        }
+    }
+    setting_set('prep_minutes', (string) max(0, min(240, (int) ($_POST['prep_minutes'] ?? 20))));
+    setting_set('avg_speed_kmh', (string) max(5, min(80, (int) ($_POST['avg_speed_kmh'] ?? 22))));
+    $mapsKey = (string) ($_POST['maps_api_key'] ?? '');
+    if ($mapsKey !== '' && $mapsKey !== '********') {
+        setting_set('maps_api_key', clean_text($mapsKey, 200), true);
+    }
+
+    // المتجر
+    foreach (array_keys(branches()) as $b) {
+        setting_set('delivery_fee_' . $b, (string) money_input($_POST['delivery_fee'][$b] ?? 0));
+    }
+    setting_set('free_delivery_over', (string) money_input($_POST['free_delivery_over'] ?? 0));
+    setting_set('min_order', (string) money_input($_POST['min_order'] ?? 0));
+    setting_set('whatsapp_order_number', clean_text($_POST['whatsapp_order_number'] ?? '', 20));
+    setting_set('maintenance', isset($_POST['maintenance']) ? '1' : '0');
+
+    // وضع الافتتاح (صفحة العدّاد)
+    $soonOn  = isset($_POST['soon']) ? '1' : '0';
+    $soonAt  = clean_text($_POST['soon_at'] ?? '', 20);
+    $wasOn   = setting_int('soon', 0) === 1;
+    setting_set('soon', $soonOn);
+    setting_set('soon_at', $soonAt);
+    setting_set('soon_auto', isset($_POST['soon_auto']) ? '1' : '0');
+    if ($soonOn === '1' && (!$wasOn || setting('soon_from', '') === '')) {
+        setting_set('soon_from', (string) time());
+    }
+
+    // المواعيد
+    $time = static function ($v): string {
+        $v = trim((string) $v);
+        return preg_match('/^([01]?\d|2[0-3]):[0-5]\d$/', $v) === 1 ? $v : '';
+    };
+    $from = $time($_POST['open_from'] ?? '');
+    $to   = $time($_POST['open_to'] ?? '');
+    if ($from !== '') {
+        setting_set('open_from', $from);
+    }
+    if ($to !== '') {
+        setting_set('open_to', $to);
+    }
+    setting_set('closed_blocks_orders', isset($_POST['closed_blocks_orders']) ? '1' : '0');
+
+    // شرايح التوصيل بالمسافة
+    $bands = [];
+    $kms   = $_POST['band_km'] ?? [];
+    $fees  = $_POST['band_fee'] ?? [];
+    if (is_array($kms)) {
+        foreach ($kms as $i => $km) {
+            $km  = (float) $km;
+            $fee = money_input($fees[$i] ?? 0);
+            if ($km > 0) {
+                $bands[] = rtrim(rtrim(number_format($km, 1, '.', ''), '0'), '.') . ':' . $fee;
+            }
+        }
+    }
+    if ($bands !== []) {
+        setting_set('delivery_bands', implode('|', $bands));
+    }
+    setting_set('delivery_default', (string) money_input($_POST['delivery_default'] ?? 3500));
+
+    // الولاء
+    setting_set('loyalty_on', isset($_POST['loyalty_on']) ? '1' : '0');
+    setting_set('stamps_per_reward', (string) max(2, min(20, (int) ($_POST['stamps_per_reward'] ?? 5))));
+    setting_set('maintenance_note', clean_text($_POST['maintenance_note'] ?? '', 200));
+
+    audit((string) $user['username'], 'settings_update', 'قناة التأكيد: ' . $channel);
+    flash('حفظنا الإعدادات.');
+    redirect(r_raw('admin.settings'));
+}
+
+/** إرسال رسالة تجربة للتأكد من إعدادات القناة. */
+function admin_settings_test(): void
+{
+    $user   = require_owner();
+    $target = clean_text($_POST['target'] ?? '', 80);
+    if (otp_channel() === 'email') {
+        $clean = valid_email($target);
+        if ($clean === null) {
+            flash('اكتب إيميل صحيح للتجربة.', 'warn');
+            redirect(r_raw('admin.settings'));
+        }
+        $target = $clean;
+    } else {
+        $phone = normalize_phone($target);
+        if ($phone === null) {
+            flash('اكتب رقم موبايل مصري صحيح للتجربة.', 'warn');
+            redirect(r_raw('admin.settings'));
+        }
+        $target = $phone;
+    }
+    [$ok, $error] = send_message($target, 'رسالة تجربة من موقع محمصة بدر الدين. لو وصلتك يبقى الإعدادات تمام.', 'test');
+    audit((string) $user['username'], 'settings_test', otp_channel() . ' → ' . ($ok ? 'نجحت' : 'فشلت'));
+    flash($ok ? 'بعتنا رسالة التجربة.' : 'فشل الإرسال: ' . (string) $error, $ok ? 'ok' : 'warn');
+    redirect(r_raw('admin.settings'));
+}
+
+function admin_messages(): void
+{
+    // السجل فيه أكواد التأكيد، فهو لصاحب المحمصة بس
+    $user = require_owner();
+    render('admin/messages', [
+        'user'     => $user,
+        'messages' => all('SELECT * FROM messages ORDER BY id DESC LIMIT 100'),
+        'title'    => 'سجل الرسائل',
+    ], 'admin/layout');
+}
+
+function admin_audit(): void
+{
+    $user = require_owner();
+    render('admin/audit', [
+        'user'  => $user,
+        'rows'  => all('SELECT * FROM audit ORDER BY id DESC LIMIT 200'),
+        'title' => 'سجل العمليات',
+    ], 'admin/layout');
+}
+
+function admin_account(): void
+{
+    $user = require_admin();
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        [$ok, $error] = change_password((int) $user['id'], (string) ($_POST['current'] ?? ''), (string) ($_POST['new'] ?? ''));
+        flash($ok ? 'غيّرنا الباسورد.' : $error, $ok ? 'ok' : 'warn');
+        redirect(r_raw('admin.account'));
+    }
+    render('admin/account', ['user' => $user, 'title' => 'حسابي'], 'admin/layout');
+}
+
+/** حفظ صورة مرفوعة بعد التحقق منها. يرجع اسم الملف أو null. */
+function store_upload(array $file): ?string
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        return null;
+    }
+    if (($file['size'] ?? 0) > 3 * 1024 * 1024) {
+        return null;
+    }
+    $tmp = (string) $file['tmp_name'];
+    if (!is_uploaded_file($tmp)) {
+        return null;
+    }
+    $info = @getimagesize($tmp);
+    if ($info === false) {
+        return null;
+    }
+    $allowed = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+    $type = $info[2] ?? 0;
+    if (!isset($allowed[$type])) {
+        return null;
+    }
+    $dir = app_config('uploads');
+    if (!is_dir($dir) && !@mkdir($dir, 0770, true) && !is_dir($dir)) {
+        return null;
+    }
+    $name = bin2hex(random_bytes(16)) . '.' . $allowed[$type];
+    if (!@move_uploaded_file($tmp, $dir . '/' . $name)) {
+        return null;
+    }
+    @chmod($dir . '/' . $name, 0640);
+    return $name;
+}
+
+/* ================= بانرات العروض ================= */
+
+function admin_banners(): void
+{
+    $user = require_admin();
+    render('admin/banners', [
+        'user'       => $user,
+        'banners'    => all('SELECT * FROM banners ORDER BY sort, id'),
+        'products'   => all('SELECT slug, name FROM products WHERE active = 1 ORDER BY name'),
+        'categories' => categories(),
+        'title'      => 'بانرات العروض',
+    ], 'admin/layout');
+}
+
+function admin_banner_save(): void
+{
+    $user  = require_admin();
+    $id    = (int) ($_POST['id'] ?? 0);
+    $title = clean_text($_POST['title'] ?? '', 80);
+    $sub   = clean_text($_POST['subtitle'] ?? '', 120);
+    $type  = ($_POST['target_type'] ?? 'product') === 'category' ? 'category' : 'product';
+    $slug  = clean_text($_POST['target_slug'] ?? '', 60);
+    $sort  = max(0, min(99, (int) ($_POST['sort'] ?? 0)));
+    $active = isset($_POST['active']) ? 1 : 0;
+
+    if ($title === '') {
+        flash('اكتب عنوان البانر.', 'warn');
+        redirect(r_raw('admin.banners'));
+    }
+
+    $image = null;
+    if (!empty($_FILES['image']['tmp_name'])) {
+        $stored = store_upload($_FILES['image']);
+        if ($stored === null) {
+            flash('الصورة لازم تكون JPG أو PNG أو WEBP وأقل من ٣ ميجا.', 'warn');
+            redirect(r_raw('admin.banners'));
+        }
+        $image = 'u:' . $stored;
+    }
+
+    if ($id > 0) {
+        $sql  = 'UPDATE banners SET title = ?, subtitle = ?, target_type = ?, target_slug = ?, sort = ?, active = ?';
+        $args = [$title, $sub, $type, $slug, $sort, $active];
+        if ($image !== null) {
+            $sql .= ', image = ?';
+            $args[] = $image;
+        }
+        $sql .= ' WHERE id = ?';
+        $args[] = $id;
+        q($sql, $args);
+        audit((string) $user['username'], 'banner_update', $title);
+    } else {
+        q(
+            'INSERT INTO banners(title, subtitle, image, target_type, target_slug, active, sort) VALUES(?,?,?,?,?,?,?)',
+            [$title, $sub, $image, $type, $slug, $active, $sort]
+        );
+        audit((string) $user['username'], 'banner_create', $title);
+    }
+    flash('حفظنا البانر.');
+    redirect(r_raw('admin.banners'));
+}
+
+function admin_banner_delete(): void
+{
+    $user = require_admin();
+    $id   = (int) ($_POST['id'] ?? 0);
+    $row  = one('SELECT title FROM banners WHERE id = ?', [$id]);
+    if ($row !== null) {
+        q('DELETE FROM banners WHERE id = ?', [$id]);
+        audit((string) $user['username'], 'banner_delete', (string) $row['title']);
+        flash('شلنا البانر.');
+    }
+    redirect(r_raw('admin.banners'));
+}
+
+/** تبديل سريع لوضع التطوير من لوحة النظرة العامة. */
+function admin_maintenance_toggle(): void
+{
+    $user = require_owner();
+    $on   = setting_int('maintenance', 0) === 1 ? '0' : '1';
+    setting_set('maintenance', $on);
+    audit((string) $user['username'], 'maintenance', $on === '1' ? 'قفل الموقع' : 'فتح الموقع');
+    flash($on === '1' ? 'قفلنا الموقع للزوار. إنت لسه شايفه عادي وإنت داخل باللوحة.' : 'الموقع رجع شغّال للزوار.');
+    redirect(r_raw('admin'));
+}
+
+/* ================= تحويل الطلب لفرع تاني ================= */
+
+function admin_order_branch(): void
+{
+    $user   = require_admin();
+    $id     = (int) ($_POST['id'] ?? 0);
+    $branch = (int) ($_POST['branch'] ?? 0);
+    $note   = clean_text($_POST['note'] ?? '', 200);
+
+    [$ok, $message] = order_move_branch($id, $branch, (string) $user['username'], $note);
+    flash($message, $ok ? 'ok' : 'warn');
+    redirect(r_raw('admin.order', ['id' => $id]));
+}
+
+/* ================= أكواد الخصم ================= */
+
+function admin_coupons(): void
+{
+    $user = require_admin();
+    render('admin/coupons', [
+        'user'    => $user,
+        'coupons' => all('SELECT * FROM coupons ORDER BY active DESC, id DESC'),
+        'title'   => 'أكواد الخصم',
+    ], 'admin/layout');
+}
+
+function admin_coupon_save(): void
+{
+    $user = require_admin();
+    $code = mb_strtoupper(preg_replace('/[^A-Za-z0-9\-]/', '', (string) ($_POST['code'] ?? '')) ?? '');
+    $kind = ($_POST['kind'] ?? 'percent') === 'fixed' ? 'fixed' : 'percent';
+    $value = max(0, (int) ($_POST['value'] ?? 0));
+    if ($kind === 'percent') {
+        $value = min(90, $value);
+    } else {
+        $value = money_input($_POST['value'] ?? 0);
+    }
+    if ($code === '' || $value <= 0) {
+        flash('اكتب الكود وقيمة الخصم.', 'warn');
+        redirect(r_raw('admin.coupons'));
+    }
+    if (one('SELECT id FROM coupons WHERE code = ?', [$code]) !== null) {
+        flash('الكود ده موجود قبل كده.', 'warn');
+        redirect(r_raw('admin.coupons'));
+    }
+    $starts = trim((string) ($_POST['starts_at'] ?? '')) !== '' ? strtotime((string) $_POST['starts_at']) : null;
+    $ends   = trim((string) ($_POST['ends_at'] ?? '')) !== '' ? strtotime((string) $_POST['ends_at'] . ' 23:59:59') : null;
+    $branch = (int) ($_POST['branch'] ?? 0);
+
+    q(
+        'INSERT INTO coupons(code, kind, value, min_order, max_uses, used_count, starts_at, ends_at, branch, active, created_at)
+         VALUES(?,?,?,?,?,0,?,?,?,1,?)',
+        [
+            $code, $kind, $value,
+            money_input($_POST['min_order'] ?? 0),
+            max(0, (int) ($_POST['max_uses'] ?? 0)),
+            $starts !== false ? $starts : null,
+            $ends !== false ? $ends : null,
+            isset(branches()[$branch]) ? $branch : 0,
+            now(),
+        ]
+    );
+    audit((string) $user['username'], 'coupon_create', $code);
+    flash('ضفنا الكود ' . $code . '.');
+    redirect(r_raw('admin.coupons'));
+}
+
+function admin_coupon_toggle(): void
+{
+    $user = require_admin();
+    $id   = (int) ($_POST['id'] ?? 0);
+    $row  = one('SELECT code, active FROM coupons WHERE id = ?', [$id]);
+    if ($row !== null) {
+        q('UPDATE coupons SET active = ? WHERE id = ?', [(int) $row['active'] === 1 ? 0 : 1, $id]);
+        audit((string) $user['username'], 'coupon_toggle', (string) $row['code']);
+    }
+    redirect(r_raw('admin.coupons'));
+}
+
+/* ================= تقرير المبيعات ================= */
+
+function admin_report(): void
+{
+    $user  = require_admin();
+    $range = in_array($_GET['range'] ?? 'month', ['today', 'week', 'month', 'all'], true) ? (string) $_GET['range'] : 'month';
+    $since = match ($range) {
+        'today' => strtotime('today 00:00'),
+        'week'  => strtotime('-7 days'),
+        'all'   => 0,
+        default => strtotime('first day of this month 00:00'),
+    };
+
+    $byBranch = [];
+    foreach (branches() as $id => $b) {
+        $byBranch[$id] = [
+            'name'    => $b['name'],
+            'orders'  => (int) scalar("SELECT COUNT(*) FROM orders WHERE branch = ? AND created_at >= ? AND status <> 'cancelled'", [$id, $since]),
+            'revenue' => (int) scalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE branch = ? AND created_at >= ? AND status <> 'cancelled'", [$id, $since]),
+            'avg'     => 0,
+        ];
+        if ($byBranch[$id]['orders'] > 0) {
+            $byBranch[$id]['avg'] = (int) round($byBranch[$id]['revenue'] / $byBranch[$id]['orders']);
+        }
+    }
+
+    $top = all(
+        "SELECT oi.name, SUM(oi.amount) AS revenue, COUNT(*) AS times, SUM(oi.grams) AS qty
+         FROM order_items oi JOIN orders o ON o.id = oi.order_id
+         WHERE o.created_at >= ? AND o.status <> 'cancelled'
+         GROUP BY oi.name ORDER BY revenue DESC LIMIT 15",
+        [$since]
+    );
+
+    render('admin/report', [
+        'user'      => $user,
+        'range'     => $range,
+        'since'     => $since,
+        'by_branch' => $byBranch,
+        'top'       => $top,
+        'totals'    => [
+            'orders'    => (int) scalar("SELECT COUNT(*) FROM orders WHERE created_at >= ? AND status <> 'cancelled'", [$since]),
+            'revenue'   => (int) scalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at >= ? AND status <> 'cancelled'", [$since]),
+            'discounts' => (int) scalar("SELECT COALESCE(SUM(discount),0) FROM orders WHERE created_at >= ? AND status <> 'cancelled'", [$since]),
+            'delivery'  => (int) scalar("SELECT COALESCE(SUM(delivery),0) FROM orders WHERE created_at >= ? AND status <> 'cancelled'", [$since]),
+            'cancelled' => (int) scalar("SELECT COUNT(*) FROM orders WHERE created_at >= ? AND status = 'cancelled'", [$since]),
+        ],
+        'title' => 'تقرير المبيعات',
+    ], 'admin/layout');
+}
+
+/** تصدير الطلبات CSV يفتح في إكسل. */
+function admin_report_csv(): void
+{
+    $user  = require_admin();
+    $since = (int) ($_GET['since'] ?? 0);
+    $rows  = all('SELECT * FROM orders WHERE created_at >= ? ORDER BY id', [$since]);
+
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="badr-orders-' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF"); // علشان إكسل يقرا العربي
+    fputcsv($out, ['رقم الطلب', 'التاريخ', 'الفرع', 'العميل', 'الموبايل', 'الاستلام', 'المنتجات', 'الخصم', 'التوصيل', 'الإجمالي', 'الحالة']);
+    foreach ($rows as $o) {
+        fputcsv($out, [
+            $o['ref'], date('Y-m-d H:i', (int) $o['created_at']), branch_name((int) $o['branch']),
+            $o['customer'], $o['phone'], fulfilment_label((string) $o['fulfilment']),
+            number_format((int) $o['subtotal'] / 100, 2, '.', ''),
+            number_format((int) $o['discount'] / 100, 2, '.', ''),
+            number_format((int) $o['delivery'] / 100, 2, '.', ''),
+            number_format((int) $o['total'] / 100, 2, '.', ''),
+            status_label((string) $o['status']),
+        ]);
+    }
+    fclose($out);
+    audit((string) $user['username'], 'report_export', 'تصدير ' . count($rows) . ' طلب');
+    exit;
+}
+
+/** عدد الطلبات الجديدة — بتتسأل من صفحة الطلبات كل ٢٠ ثانية. */
+function admin_orders_ping(): void
+{
+    require_admin();
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    $branch = (int) ($_GET['branch'] ?? 0);
+    $sql    = "SELECT COUNT(*) FROM orders WHERE status = 'new'";
+    $args   = [];
+    if (isset(branches()[$branch])) {
+        $sql .= ' AND branch = ?';
+        $args[] = $branch;
+    }
+    $last = one('SELECT id, ref FROM orders ORDER BY id DESC LIMIT 1');
+    echo json_encode([
+        'new'      => (int) scalar($sql, $args),
+        'last_id'  => (int) ($last['id'] ?? 0),
+        'last_ref' => (string) ($last['ref'] ?? ''),
+    ], JSON_UNESCAPED_UNICODE);
+}
+
+/** قائمة اللي مستنيين «رجع المتاح». */
+function admin_alerts(): void
+{
+    require_admin();
+    $branch = (int) ($_GET['branch'] ?? current_branch());
+    if (!isset(branches()[$branch])) {
+        $branch = 1;
+    }
+    render('admin/alerts', [
+        'title'  => 'مستنيين المتاح',
+        'rows'   => alerts_board($branch),
+        'branch' => $branch,
+    ], 'admin/layout');
+}
+
+/** فتح وقفل صفحة «قربنا نفتح» بضغطة. */
+function admin_soon_toggle(): void
+{
+    $user = require_owner();
+    $on   = setting_int('soon', 0) === 1 ? '0' : '1';
+    setting_set('soon', $on);
+    if ($on === '1') {
+        setting_set('soon_from', (string) time());
+        if (setting('soon_at', '') === '') {
+            setting_set('soon_at', date('Y-m-d\\TH:i', time() + 7 * 86400));
+        }
+    }
+    audit((string) $user['username'], 'soon', $on === '1' ? 'شغّل صفحة الافتتاح' : 'فتح الموقع');
+    flash($on === '1'
+        ? 'شغّلنا صفحة «قربنا نفتح». الزوار هيشوفوا العدّاد، وإنت شايف الموقع عادي.'
+        : 'قفلنا صفحة العدّاد. الموقع ظاهر للكل دلوقتي.');
+    redirect(r_raw('admin'));
+}

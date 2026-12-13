@@ -1,0 +1,365 @@
+<?php
+declare(strict_types=1);
+
+/** إنشاء طلب من السلة بعد التحقق من الرقم. */
+function order_create(array $customer, array $lines, int $branch): array
+{
+    $subtotal = cart_subtotal($lines);
+    $coupon   = $customer['coupon'] ?? null;
+    $discount = $coupon !== null ? coupon_amount($coupon, $subtotal) : 0;
+    $lat      = isset($customer['lat']) ? (float) $customer['lat'] : null;
+    $lng      = isset($customer['lng']) ? (float) $customer['lng'] : null;
+    [$fee, $km] = delivery_fee($branch, $subtotal - $discount, $customer['fulfilment'], $lat, $lng);
+    $total    = max(0, $subtotal - $discount) + $fee;
+    $now      = now();
+    $token    = bin2hex(random_bytes(16));
+    $ref      = order_ref();
+
+    db()->beginTransaction();
+    try {
+        q(
+            'INSERT INTO orders(ref, token, branch, customer, phone, fulfilment, address, note, subtotal, delivery, discount, coupon, distance_km, total, status, verified, customer_id, lat, lng, created_at, updated_at)
+             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            [
+                $ref, $token, $branch, $customer['name'], $customer['phone'], $customer['fulfilment'],
+                $customer['address'], $customer['note'], $subtotal, $fee, $discount,
+                $coupon['code'] ?? null, $km !== null ? (string) $km : null,
+                $total, 'new', 1,
+                $customer['customer_id'] ?? null,
+                $customer['lat'] ?? null, $customer['lng'] ?? null, $now, $now,
+            ]
+        );
+        $orderId = last_id();
+
+        foreach ($lines as $l) {
+            $p = $l['product'];
+            q(
+                'INSERT INTO order_items(order_id, product_id, name, grams, unit, unit_price, amount) VALUES(?,?,?,?,?,?,?)',
+                [$orderId, (int) $p['id'], $p['name'], (int) $l['qty'], $p['unit'] ?? 'kg', (int) $p['price'], (int) $l['amount']]
+            );
+            // خصم المتاح في الفرع
+            q(
+                'UPDATE stock SET grams = CASE WHEN grams >= ? THEN grams - ? ELSE 0 END WHERE product_id = ? AND branch = ?',
+                [(int) $l['qty'], (int) $l['qty'], (int) $p['id'], $branch]
+            );
+        }
+
+        if ($coupon !== null) {
+            q('UPDATE coupons SET used_count = used_count + 1 WHERE id = ?', [(int) $coupon['id']]);
+        }
+        q('INSERT INTO order_events(order_id, status, note, created_at) VALUES(?,?,?,?)', [$orderId, 'new', 'تم استلام الطلب', $now]);
+        db()->commit();
+    } catch (Throwable $e) {
+        db()->rollBack();
+        throw $e;
+    }
+
+    audit('customer', 'order_create', "طلب $ref بقيمة " . money($total));
+    $created = order_by_token($token) ?? [];
+    if ($created !== []) {
+        customer_remember($created);
+        $me = customer_by_phone((string) $created['phone']);
+        if ($me !== null) {
+            loyalty_add_stamp((int) $me['id']);
+        }
+    }
+    return $created;
+}
+
+function order_ref(): string
+{
+    // مرجع قصير للعميل: BD- + تاريخ + حروف عشوائية
+    $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $suffix   = '';
+    for ($i = 0; $i < 4; $i++) {
+        $suffix .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+    }
+    return 'BD' . date('ymd') . '-' . $suffix;
+}
+
+function order_by_token(string $token): ?array
+{
+    if (preg_match('/^[a-f0-9]{32}$/', $token) !== 1) {
+        return null;
+    }
+    return one('SELECT * FROM orders WHERE token = ?', [$token]);
+}
+
+function order_by_id(int $id): ?array
+{
+    return one('SELECT * FROM orders WHERE id = ?', [$id]);
+}
+
+function order_items(int $orderId): array
+{
+    return all('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', [$orderId]);
+}
+
+function order_events(int $orderId): array
+{
+    return all('SELECT * FROM order_events WHERE order_id = ? ORDER BY id', [$orderId]);
+}
+
+function order_set_status(int $orderId, string $status, string $actor, string $note = ''): bool
+{
+    if (!array_key_exists($status, order_statuses())) {
+        return false;
+    }
+    $order = order_by_id($orderId);
+    if ($order === null) {
+        return false;
+    }
+    q('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?', [$status, now(), $orderId]);
+
+    // أول ما يخرج للتوصيل بنحسب الوقت المتوقع ونبدأ العد
+    if ($status === 'shipping') {
+        [$minutes, $source] = delivery_eta(
+            (int) $order['branch'],
+            $order['lat'] !== null ? (float) $order['lat'] : null,
+            $order['lng'] !== null ? (float) $order['lng'] : null
+        );
+        q('UPDATE orders SET eta_minutes = ?, shipped_at = ? WHERE id = ?', [$minutes, now(), $orderId]);
+        $order['eta_minutes'] = $minutes;
+        $order['shipped_at']  = now();
+        audit($actor, 'order_eta', $order['ref'] . ' ← ' . $minutes . ' دقيقة (' . $source . ')');
+    }
+    q('INSERT INTO order_events(order_id, status, note, created_at) VALUES(?,?,?,?)', [$orderId, $status, $note !== '' ? $note : null, now()]);
+
+    // إرجاع الكميات عند الإلغاء
+    if ($status === 'cancelled' && $order['status'] !== 'cancelled') {
+        foreach (order_items($orderId) as $item) {
+            if ($item['product_id'] !== null) {
+                q('UPDATE stock SET grams = grams + ? WHERE product_id = ? AND branch = ?', [(int) $item['grams'], (int) $item['product_id'], (int) $order['branch']]);
+            }
+        }
+    }
+
+    audit($actor, 'order_status', $order['ref'] . ' ← ' . status_label($status));
+    notify_customer_status($order, $status);
+    return true;
+}
+
+/** رسالة تحديث الحالة للعميل عبر القناة المفعّلة. */
+function notify_customer_status(array $order, string $status): void
+{
+    $extra = '';
+    if ($status === 'shipping' && (int) ($order['eta_minutes'] ?? 0) > 0) {
+        $extra = "\nالمندوب في السكة، يوصلك خلال " . (int) $order['eta_minutes'] . " دقيقة تقريبًا.";
+    }
+    $text = sprintf(
+        "محمصة بدر الدين\nطلبك %s: %s%s\nتابع الطلب: %s",
+        $order['ref'],
+        status_label($status),
+        $extra,
+        url('index.php?r=track&t=' . $order['token'])
+    );
+    try {
+        send_message((string) $order['phone'], $text, 'order');
+    } catch (Throwable $e) {
+        error_log('[badr-notify] ' . $e->getMessage());
+    }
+}
+
+/** قائمة الطلبات للوحة الإدارة. */
+function orders_list(array $filters = [], int $limit = 50, int $offset = 0): array
+{
+    $sql  = 'SELECT * FROM orders WHERE 1 = 1';
+    $args = [];
+    if (!empty($filters['status'])) {
+        $sql .= ' AND status = ?';
+        $args[] = (string) $filters['status'];
+    }
+    if (!empty($filters['branch'])) {
+        $sql .= ' AND branch = ?';
+        $args[] = (int) $filters['branch'];
+    }
+    if (!empty($filters['q'])) {
+        $sql .= ' AND (ref LIKE ? OR phone LIKE ? OR customer LIKE ?)';
+        $like = '%' . str_replace(['%', '_'], ' ', (string) $filters['q']) . '%';
+        $args[] = $like;
+        $args[] = $like;
+        $args[] = $like;
+    }
+    $sql .= ' ORDER BY id DESC LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset;
+    return all($sql, $args);
+}
+
+function orders_count(array $filters = []): int
+{
+    $sql  = 'SELECT COUNT(*) FROM orders WHERE 1 = 1';
+    $args = [];
+    if (!empty($filters['status'])) {
+        $sql .= ' AND status = ?';
+        $args[] = (string) $filters['status'];
+    }
+    if (!empty($filters['branch'])) {
+        $sql .= ' AND branch = ?';
+        $args[] = (int) $filters['branch'];
+    }
+    return (int) scalar($sql, $args);
+}
+
+/** أرقام لوحة اليوم. */
+function dashboard_stats(): array
+{
+    $dayStart = strtotime('today 00:00');
+    return [
+        'today_orders'  => (int) scalar('SELECT COUNT(*) FROM orders WHERE created_at >= ?', [$dayStart]),
+        'today_revenue' => (int) scalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at >= ? AND status <> 'cancelled'", [$dayStart]),
+        'open_orders'   => (int) scalar("SELECT COUNT(*) FROM orders WHERE status IN ('new','preparing','ready','shipping')"),
+        'month_revenue' => (int) scalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at >= ? AND status <> 'cancelled'", [strtotime('first day of this month 00:00')]),
+        'by_branch'     => branch_today(),
+    ];
+}
+
+/** وصف الكمية في صنف داخل طلب محفوظ. */
+function order_item_label(array $item): string
+{
+    $qty = (int) $item['grams'];
+    if (($item['unit'] ?? 'kg') === 'piece') {
+        return $qty . ' علبة';
+    }
+    return $qty >= 1000
+        ? rtrim(rtrim(number_format($qty / 1000, 2), '0'), '.') . ' كيلو'
+        : $qty . ' جم';
+}
+
+/** طلبات ومبيعات النهاردة لكل فرع. */
+function branch_today(): array
+{
+    $dayStart = strtotime('today 00:00');
+    $out = [];
+    foreach (branches() as $id => $b) {
+        $out[$id] = [
+            'name'    => $b['name'],
+            'orders'  => (int) scalar('SELECT COUNT(*) FROM orders WHERE branch = ? AND created_at >= ?', [$id, $dayStart]),
+            'open'    => (int) scalar("SELECT COUNT(*) FROM orders WHERE branch = ? AND status IN ('new','preparing','ready','shipping')", [$id]),
+            'revenue' => (int) scalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE branch = ? AND created_at >= ? AND status <> 'cancelled'", [$id, $dayStart]),
+        ];
+    }
+    return $out;
+}
+
+/** الأكثر طلبًا فعليًا خلال آخر شهرين، ولو مفيش بيانات بيرجع المميّز. */
+function best_sellers(int $branch, int $limit = 8): array
+{
+    $since = now() - 60 * 86400;
+    $rows = all(
+        "SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug, s.price, s.grams,
+                SUM(oi.amount) AS sold
+         FROM order_items oi
+         JOIN orders o ON o.id = oi.order_id AND o.created_at >= ? AND o.status <> 'cancelled' AND o.branch = ?
+         JOIN products p ON p.id = oi.product_id AND p.active = 1
+         JOIN categories c ON c.id = p.category_id
+         JOIN stock s ON s.product_id = p.id AND s.branch = ?
+         GROUP BY p.id
+         ORDER BY sold DESC
+         LIMIT " . (int) $limit,
+        [$since, $branch, $branch]
+    );
+    if (count($rows) >= 4) {
+        return $rows;
+    }
+    $featured = products($branch, ['featured' => true, 'limit' => $limit]);
+    $seen = [];
+    $out  = [];
+    foreach (array_merge($rows, $featured) as $row) {
+        if (isset($seen[$row['id']])) {
+            continue;
+        }
+        $seen[$row['id']] = true;
+        $out[] = $row;
+    }
+    return array_slice($out, 0, $limit);
+}
+
+/**
+ * تحويل طلب من فرع للتاني: بنرجّع الكميات للفرع القديم ونخصمها من الجديد،
+ * والأسعار المتفق عليها مع العميل بتفضل زي ما هي.
+ */
+function order_move_branch(int $orderId, int $branch, string $actor, string $note = ''): array
+{
+    $order = order_by_id($orderId);
+    if ($order === null) {
+        return [false, 'الطلب مش موجود.'];
+    }
+    if (!isset(branches()[$branch])) {
+        return [false, 'الفرع ده مش موجود.'];
+    }
+    $from = (int) $order['branch'];
+    if ($from === $branch) {
+        return [false, 'الطلب أصلاً على الفرع ده.'];
+    }
+    if (in_array($order['status'], ['done', 'cancelled'], true)) {
+        return [false, 'مينفعش تحوّل طلب خلص أو اتلغى.'];
+    }
+
+    $items = order_items($orderId);
+    $short = [];
+
+    db()->beginTransaction();
+    try {
+        foreach ($items as $item) {
+            $pid = $item['product_id'] !== null ? (int) $item['product_id'] : 0;
+            if ($pid === 0) {
+                continue;
+            }
+            $qty = (int) $item['grams'];
+            // رجّع للفرع القديم
+            q('UPDATE stock SET grams = grams + ? WHERE product_id = ? AND branch = ?', [$qty, $pid, $from]);
+            // اخصم من الجديد
+            $available = (int) (scalar('SELECT grams FROM stock WHERE product_id = ? AND branch = ?', [$pid, $branch]) ?? 0);
+            if ($available < $qty) {
+                $short[] = (string) $item['name'];
+            }
+            q(
+                'UPDATE stock SET grams = CASE WHEN grams >= ? THEN grams - ? ELSE 0 END WHERE product_id = ? AND branch = ?',
+                [$qty, $qty, $pid, $branch]
+            );
+        }
+
+        [$fee, $km] = delivery_fee(
+            $branch,
+            (int) $order['subtotal'] - (int) $order['discount'],
+            (string) $order['fulfilment'],
+            $order['lat'] !== null ? (float) $order['lat'] : null,
+            $order['lng'] !== null ? (float) $order['lng'] : null
+        );
+        $total = max(0, (int) $order['subtotal'] - (int) $order['discount']) + $fee;
+        q(
+            'UPDATE orders SET branch = ?, delivery = ?, distance_km = ?, total = ?, eta_minutes = NULL, shipped_at = NULL, updated_at = ? WHERE id = ?',
+            [$branch, $fee, $km !== null ? (string) $km : null, $total, now(), $orderId]
+        );
+
+        $line = 'اتحوّل من فرع ' . branch_name($from) . ' لفرع ' . branch_name($branch);
+        if ($note !== '') {
+            $line .= ' — ' . $note;
+        }
+        q('INSERT INTO order_events(order_id, status, note, created_at) VALUES(?,?,?,?)', [$orderId, (string) $order['status'], $line, now()]);
+        db()->commit();
+    } catch (Throwable $e) {
+        db()->rollBack();
+        throw $e;
+    }
+
+    audit($actor, 'order_branch', $order['ref'] . ': ' . branch_name($from) . ' ← ' . branch_name($branch));
+
+    $text = sprintf(
+        "محمصة بدر الدين\nطلبك %s هيتجهّز من فرع %s بدل %s.\nتابع الطلب: %s",
+        $order['ref'],
+        branch_name($branch),
+        branch_name($from),
+        url('index.php?r=track&t=' . $order['token'])
+    );
+    try {
+        send_message((string) $order['phone'], $text, 'order');
+    } catch (Throwable $e) {
+        error_log('[badr-notify] ' . $e->getMessage());
+    }
+
+    $message = 'حوّلنا الطلب لفرع ' . branch_name($branch) . ' وبعتنا رسالة للعميل.';
+    if ($short !== []) {
+        $message .= ' خد بالك: ' . implode('، ', $short) . ' مش متوفر بالكمية دي في الفرع الجديد.';
+    }
+    return [true, $message];
+}

@@ -1,0 +1,240 @@
+<?php
+declare(strict_types=1);
+
+/* ===========================================================
+   التوصيل بالمسافة، أكواد الخصم، مواعيد العمل، ونقاط الولاء
+   =========================================================== */
+
+/** شرايح التوصيل: "كيلومتر:سعر|..." مرتّبة من الأقرب للأبعد. */
+function delivery_bands(): array
+{
+    $raw   = setting('delivery_bands', '3:2000|6:3500|10:5500|99:8000');
+    $bands = [];
+    foreach (explode('|', $raw) as $part) {
+        $bits = explode(':', trim($part));
+        if (count($bits) !== 2) {
+            continue;
+        }
+        $km  = (float) $bits[0];
+        $fee = (int) $bits[1];
+        if ($km > 0 && $fee >= 0) {
+            $bands[] = ['km' => $km, 'fee' => $fee];
+        }
+    }
+    if ($bands === []) {
+        $bands = [['km' => 99, 'fee' => setting_int('delivery_default', 3500)]];
+    }
+    usort($bands, static fn($a, $b) => $a['km'] <=> $b['km']);
+    return $bands;
+}
+
+/** أقل وأكبر سعر توصيل، للعرض قبل الطلب. */
+function delivery_range(): array
+{
+    $fees = array_column(delivery_bands(), 'fee');
+    return [min($fees), max($fees)];
+}
+
+function delivery_range_text(): string
+{
+    [$min, $max] = delivery_range();
+    if ($min === $max) {
+        return money_short($min);
+    }
+    return 'من ' . money_short($min) . ' لـ ' . money_short($max);
+}
+
+/** سعر التوصيل الفعلي حسب بُعد العميل عن الفرع. */
+function delivery_fee_for(int $branch, ?float $lat, ?float $lng, string $fulfilment): array
+{
+    if ($fulfilment === 'pickup') {
+        return [0, null];
+    }
+    if ($lat === null || $lng === null) {
+        return [setting_int('delivery_default', 3500), null];
+    }
+    $b  = branch_info($branch);
+    $km = haversine_km($b['lat'], $b['lng'], $lat, $lng) * 1.35;
+    foreach (delivery_bands() as $band) {
+        if ($km <= $band['km']) {
+            return [$band['fee'], round($km, 1)];
+        }
+    }
+    $last = delivery_bands();
+    return [(int) end($last)['fee'], round($km, 1)];
+}
+
+/* ---------------- مواعيد العمل ---------------- */
+
+/** هل الفرع فاتح دلوقتي؟ */
+function shop_open(): bool
+{
+    $from = setting('open_from', '10:00');
+    $to   = setting('open_to', '00:00');
+    $now  = (int) date('G') * 60 + (int) date('i');
+    $mins = static function (string $hhmm): int {
+        $bits = explode(':', $hhmm);
+        return ((int) ($bits[0] ?? 0)) * 60 + ((int) ($bits[1] ?? 0));
+    };
+    $start = $mins($from);
+    $end   = $mins($to);
+    if ($end === $start) {
+        return true; // ٢٤ ساعة
+    }
+    if ($end < $start) {
+        // بيقفل بعد منتصف الليل
+        return $now >= $start || $now < $end;
+    }
+    return $now >= $start && $now < $end;
+}
+
+function hours_text(): string
+{
+    return 'من ' . setting('open_from', '10:00') . ' لـ ' . setting('open_to', '00:00');
+}
+
+/** هل الطلب متوقف دلوقتي بسبب المواعيد؟ */
+function orders_paused(): bool
+{
+    return setting_int('closed_blocks_orders', 1) === 1 && !shop_open();
+}
+
+/* ---------------- أكواد الخصم ---------------- */
+
+function coupon_find(string $code): ?array
+{
+    $code = mb_strtoupper(trim($code));
+    if ($code === '') {
+        return null;
+    }
+    return one('SELECT * FROM coupons WHERE code = ? AND active = 1', [$code]);
+}
+
+/** التحقق من الكود على سلة معيّنة. يرجع [ok, couponOrNull, message]. */
+function coupon_check(string $code, int $subtotal, int $branch): array
+{
+    $row = coupon_find($code);
+    if ($row === null) {
+        return [false, null, 'الكود ده مش موجود أو انتهى.'];
+    }
+    $now = now();
+    if (!empty($row['starts_at']) && $now < (int) $row['starts_at']) {
+        return [false, null, 'الكود ده لسه مابدأش.'];
+    }
+    if (!empty($row['ends_at']) && $now > (int) $row['ends_at']) {
+        return [false, null, 'الكود ده خلصت مدته.'];
+    }
+    if ((int) $row['max_uses'] > 0 && (int) $row['used_count'] >= (int) $row['max_uses']) {
+        return [false, null, 'الكود ده خلص عدد استخدامه.'];
+    }
+    if ((int) $row['branch'] !== 0 && (int) $row['branch'] !== $branch) {
+        return [false, null, 'الكود ده لفرع تاني.'];
+    }
+    if ((int) $row['min_order'] > 0 && $subtotal < (int) $row['min_order']) {
+        return [false, null, 'الكود ده للطلبات من ' . money_short((int) $row['min_order']) . ' وفوق.'];
+    }
+    return [true, $row, 'الخصم اتطبّق.'];
+}
+
+/** قيمة الخصم بالقرش. */
+function coupon_amount(array $coupon, int $subtotal): int
+{
+    if (($coupon['kind'] ?? 'percent') === 'fixed') {
+        return min((int) $coupon['value'], $subtotal);
+    }
+    $percent = max(0, min(100, (int) $coupon['value']));
+    return (int) floor($subtotal * $percent / 100);
+}
+
+function coupon_label(array $coupon): string
+{
+    return ($coupon['kind'] ?? 'percent') === 'fixed'
+        ? money_short((int) $coupon['value']) . ' خصم'
+        : (int) $coupon['value'] . '% خصم';
+}
+
+/** الكود المحفوظ في الجلسة، بعد إعادة التحقق منه. */
+function active_coupon(int $subtotal, int $branch): ?array
+{
+    $code = (string) ($_SESSION['coupon'] ?? '');
+    if ($code === '') {
+        return null;
+    }
+    [$ok, $row] = coupon_check($code, $subtotal, $branch);
+    if (!$ok) {
+        unset($_SESSION['coupon']);
+        return null;
+    }
+    return $row;
+}
+
+/* ---------------- نقاط الولاء ---------------- */
+
+function loyalty_on(): bool
+{
+    return setting_int('loyalty_on', 1) === 1;
+}
+
+function stamps_needed(): int
+{
+    return max(2, setting_int('stamps_per_reward', 5));
+}
+
+/** ختم بعد كل طلب، ومكافأة كل ما الأختام تكمل. */
+function loyalty_add_stamp(int $customerId): void
+{
+    if (!loyalty_on()) {
+        return;
+    }
+    $row = one('SELECT stamps, rewards FROM customers WHERE id = ?', [$customerId]);
+    if ($row === null) {
+        return;
+    }
+    $stamps = (int) $row['stamps'] + 1;
+    $rewards = (int) $row['rewards'];
+    if ($stamps >= stamps_needed()) {
+        $stamps -= stamps_needed();
+        $rewards++;
+    }
+    q('UPDATE customers SET stamps = ?, rewards = ? WHERE id = ?', [$stamps, $rewards, $customerId]);
+}
+
+/* ================= وضع الافتتاح (صفحة العدّاد) ================= */
+
+/** معاد الافتتاح كـtimestamp، أو 0 لو مش متحدد. */
+function soon_target(): int
+{
+    $raw = trim(setting('soon_at', ''));
+    if ($raw === '') {
+        return 0;
+    }
+    $ts = strtotime(str_replace('T', ' ', $raw));
+    return $ts === false ? 0 : $ts;
+}
+
+/** صفحة العدّاد شغّالة للزوار دلوقتي ولا لأ. */
+function soon_on(): bool
+{
+    if (setting_int('soon', 0) !== 1) {
+        return false;
+    }
+    // لو المعاد عدّى والفتح التلقائي مفعّل، الموقع يفتح لوحده
+    $target = soon_target();
+    if (setting_int('soon_auto', 1) === 1 && $target > 0 && $target <= time()) {
+        return false;
+    }
+    return true;
+}
+
+/** [الثواني الفاضلة، مدة العدّ كلها] — بتتحسب في السيرفر. */
+function soon_countdown(): array
+{
+    $target = soon_target();
+    $now    = time();
+    $left   = $target > 0 ? max(0, $target - $now) : 7 * 86400;
+
+    $from = (int) setting('soon_from', '0');
+    $span = ($target > 0 && $from > 0 && $target > $from) ? $target - $from : 7 * 86400;
+
+    return [$left, max(60, $span)];
+}
