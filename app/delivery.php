@@ -50,24 +50,12 @@ function delivery_eta(int $branch, ?float $lat, ?float $lng): array
     $key = setting('maps_api_key');
 
     if ($key !== '') {
-        $url = 'https://maps.googleapis.com/maps/api/distancematrix/json?' . http_build_query([
-            'origins'      => $b['lat'] . ',' . $b['lng'],
-            'destinations' => $lat . ',' . $lng,
-            'mode'         => 'driving',
-            'departure_time' => 'now',
-            'language'     => 'ar',
-            'key'          => $key,
-        ]);
-        [$status, $body] = http_get($url);
-        if ($status === 200) {
-            $data = json_decode($body, true);
-            $element = $data['rows'][0]['elements'][0] ?? null;
-            if (is_array($element) && ($element['status'] ?? '') === 'OK') {
-                $seconds = (int) ($element['duration_in_traffic']['value'] ?? $element['duration']['value'] ?? 0);
-                if ($seconds > 0) {
-                    return [max(5, (int) ceil($seconds / 60)), 'maps'];
-                }
-            }
+        $minutes = maps_eta_routes($b, $lat, $lng, $key);      // Routes API (الحالي)
+        if ($minutes === null) {
+            $minutes = maps_eta_legacy($b, $lat, $lng, $key);  // Distance Matrix القديم
+        }
+        if ($minutes !== null) {
+            return [$minutes, 'maps'];
         }
     }
 
@@ -76,6 +64,61 @@ function delivery_eta(int $branch, ?float $lat, ?float $lng): array
     $speed = max(8, setting_int('avg_speed_kmh', 22));
     $drive = (int) ceil(($km / $speed) * 60);
     return [max(10, $drive + 5), 'estimate'];
+}
+
+/**
+ * Routes API — ده اللي جوجل شغّال بيه دلوقتي.
+ * المشاريع الجديدة على Google Cloud مابتقدرش تفعّل Distance Matrix القديم أصلًا.
+ */
+function maps_eta_routes(array $b, float $lat, float $lng, string $key): ?int
+{
+    $payload = [
+        'origin'      => ['location' => ['latLng' => ['latitude' => (float) $b['lat'], 'longitude' => (float) $b['lng']]]],
+        'destination' => ['location' => ['latLng' => ['latitude' => $lat, 'longitude' => $lng]]],
+        'travelMode'  => 'DRIVE',
+        'routingPreference' => 'TRAFFIC_AWARE',
+        'languageCode'      => 'ar',
+        'units'             => 'METRIC',
+    ];
+    [$status, $body] = http_post_json(
+        'https://routes.googleapis.com/directions/v2:computeRoutes',
+        $payload,
+        [
+            'X-Goog-Api-Key: ' . $key,
+            'X-Goog-FieldMask: routes.duration,routes.distanceMeters',
+        ]
+    );
+    if ($status !== 200) {
+        return null;
+    }
+    $data = json_decode($body, true);
+    $raw  = $data['routes'][0]['duration'] ?? '';          // بيرجع زي "1830s"
+    $secs = (int) rtrim((string) $raw, 's');
+    return $secs > 0 ? max(5, (int) ceil($secs / 60)) : null;
+}
+
+/** Distance Matrix القديم — للمشاريع اللي مفعّلاه من زمان. */
+function maps_eta_legacy(array $b, float $lat, float $lng, string $key): ?int
+{
+    $url = 'https://maps.googleapis.com/maps/api/distancematrix/json?' . http_build_query([
+        'origins'        => $b['lat'] . ',' . $b['lng'],
+        'destinations'   => $lat . ',' . $lng,
+        'mode'           => 'driving',
+        'departure_time' => 'now',
+        'language'       => 'ar',
+        'key'            => $key,
+    ]);
+    [$status, $body] = http_get($url);
+    if ($status !== 200) {
+        return null;
+    }
+    $data    = json_decode($body, true);
+    $element = $data['rows'][0]['elements'][0] ?? null;
+    if (!is_array($element) || ($element['status'] ?? '') !== 'OK') {
+        return null;
+    }
+    $secs = (int) ($element['duration_in_traffic']['value'] ?? $element['duration']['value'] ?? 0);
+    return $secs > 0 ? max(5, (int) ceil($secs / 60)) : null;
 }
 
 /** الوقت المتبقي بالثواني لطلب خرج للتوصيل، أو null. */

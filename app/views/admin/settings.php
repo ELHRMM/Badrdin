@@ -183,6 +183,7 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
       <div class="field">
         <label for="maps_key">مفتاح Google Maps <span class="opt">اختياري</span></label>
         <input id="maps_key" name="maps_api_key" type="password" maxlength="200" placeholder="<?= e($mask('maps_api_key')) ?>" autocomplete="off">
+        <small class="hint">فعّل <b>Routes API</b> في Google Cloud وحط المفتاح هنا. من غيره الموقع بيحسب الوقت بالمسافة عادي.</small>
       </div>
       <div class="field">
         <label for="prep">وقت التجهيز بالدقايق</label>
