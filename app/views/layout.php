@@ -209,14 +209,14 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
     </div>
   </div>
   <div class="foot-base">
+    <span>© <?= date('Y') ?> <?= e(t('محمصة بدر الدين')) ?></span>
     <span class="foot-links">
       <a href="<?= e(r('terms')) ?>"><?= e(t('الشروط')) ?></a>
       <a href="<?= e(r('privacy')) ?>"><?= e(t('الخصوصية')) ?></a>
     </span>
   </div>
   <div class="foot-credit">
-    <span>© <?= date('Y') ?> <?= e(t('محمصة بدر الدين')) ?></span>
-    <span dir="ltr">Coded by 3laa Nashat</span>
+    <a href="https://instagram.com/elhrmm" target="_blank" rel="noopener" dir="ltr">Coded by 3laa Nashat</a>
   </div>
 </footer>
 </body>

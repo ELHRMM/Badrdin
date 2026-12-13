@@ -53,6 +53,9 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
           </select>
         </div>
         <div class="line-amount"><?= e(money_l((int) $line['amount'])) ?></div>
+        <button class="line-x" type="submit" formaction="<?= e(r('cart.remove')) ?>" formnovalidate
+                name="remove" value="<?= (int) $p['id'] ?>"
+                aria-label="<?= e(t('شيل')) ?> <?= e(tr_name($p)) ?>" title="<?= e(t('شيله من السلة')) ?>">×</button>
       </div>
     <?php endforeach; ?>
     <div class="cart-actions">
@@ -63,34 +66,32 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
 
   <?php if (!empty($withIt)): ?>
     <section class="with-it" aria-labelledby="with-it-h">
-      <div class="with-it-head">
-        <h2 id="with-it-h"><?= e(t('دايمًا بيتطلب مع')) ?></h2>
-        <p><?= e(t('ناس كتير طلبوا دول مع اللي في سلتك')) ?></p>
-      </div>
-      <div class="with-it-row">
-        <?php foreach ($withIt as $p): ?>
-          <?php $qty = default_qty($p); ?>
-          <article class="wi-card">
-            <a class="wi-art" href="<?= e(r('product', ['slug' => $p['slug']])) ?>">
-              <?php $img = product_image($p); ?>
+      <h2 id="with-it-h"><?= e(t('دايمًا بيتطلب مع')) ?></h2>
+      <ul class="wi-list">
+        <?php foreach (array_slice($withIt, 0, 4) as $p): ?>
+          <?php $qty = default_qty($p); $img = product_image($p); ?>
+          <li class="wi-row">
+            <a class="wi-thumb" href="<?= e(r('product', ['slug' => $p['slug']])) ?>" tabindex="-1" aria-hidden="true">
               <?php if ($img !== null): ?>
-                <img src="<?= e($img) ?>" alt="" loading="lazy" width="120" height="120">
+                <img src="<?= e($img) ?>" alt="" loading="lazy" width="48" height="48">
               <?php else: ?>
-                <span class="wi-mark" aria-hidden="true"><?= e(product_mark(tr_name($p))) ?></span>
+                <span><?= e(product_mark(tr_name($p))) ?></span>
               <?php endif; ?>
             </a>
-            <h3><a href="<?= e(r('product', ['slug' => $p['slug']])) ?>"><?= e(tr_name($p)) ?></a></h3>
-            <p class="wi-price"><?= e(money_short_l(price_for($p, $qty))) ?> <small><?= e(qty_label_l($p, $qty)) ?></small></p>
+            <span class="wi-name">
+              <a href="<?= e(r('product', ['slug' => $p['slug']])) ?>"><?= e(tr_name($p)) ?></a>
+              <small><?= e(qty_label_l($p, $qty)) ?> · <?= e(money_short_l(price_for($p, $qty))) ?></small>
+            </span>
             <form method="post" action="<?= e(r('cart.add')) ?>">
               <?= csrf_field() ?>
               <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
               <input type="hidden" name="qty" value="<?= (int) $qty ?>">
               <input type="hidden" name="back" value="<?= e(r_raw('cart')) ?>">
-              <button class="btn btn-ghost btn-small"><?= e(t('زوّده')) ?></button>
+              <button class="wi-add" aria-label="<?= e(t('زوّده')) ?>">+</button>
             </form>
-          </article>
+          </li>
         <?php endforeach; ?>
-      </div>
+      </ul>
     </section>
   <?php endif; ?>
 

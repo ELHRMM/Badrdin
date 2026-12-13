@@ -424,7 +424,7 @@ input, select, textarea, button { min-width: 0; max-width: 100%; }
 /* ---------------- السلة ---------------- */
 
 .cart, .checkout { max-width: var(--page); margin: 0 auto; padding: 28px 20px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: clamp(20px, 3vw, 44px); align-items: start; }
-.line { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.line { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto auto 34px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .line-art { display: grid; place-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-height: 86px; }
 .line-art img { max-height: 70px; width: auto; }
 .line-art .tile-mark { width: 54px; height: 54px; font-size: 1.2rem; }
@@ -601,11 +601,12 @@ input, select, textarea, button { min-width: 0; max-width: 100%; }
   .cart-link { padding: 8px 13px; font-size: 0.88rem; }
   .branch-pick select { padding: 6px 10px; }
   .tile-buy { flex-direction: column; }
-  .line { grid-template-columns: 60px minmax(0, 1fr) auto; grid-template-areas: "art info amount" "art qty qty"; gap: 10px 12px; }
+  .line { grid-template-columns: 60px minmax(0, 1fr) auto 30px; grid-template-areas: "art info amount x" "art qty qty x"; gap: 10px 10px; }
   .line-art { grid-area: art; }
   .line-info { grid-area: info; }
   .line-qty { grid-area: qty; }
   .line-amount { grid-area: amount; }
+  .line-x { grid-area: x; }
   .steps { grid-auto-flow: row; gap: 14px; }
   .step { flex-direction: row; gap: 12px; text-align: start; }
   .step::before { top: 20px; inset-inline-start: 9px; width: 2px; height: 100%; }
@@ -1100,16 +1101,14 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
   .top-account { display: none; }
 }
 @media (max-width: 470px) {
-  .top-in .brand-text { display: none; }   /* اللوجو بقى هو اللي بيعرّف في الهيدر */
-  .top-in { gap: 9px; }
+  .top-in { gap: 8px; }
+  .top-in .brand-text strong { font-size: 0.88rem; }
 }
+@media (max-width: 330px) { .top-in .brand-text { display: none; } }
 
-/* اللوجو في الهيدر */
-.brand-logo {
-  height: 30px; width: auto; flex: none; display: block;
-  filter: drop-shadow(0 2px 6px rgba(46, 26, 16, 0.18));
-}
-@media (max-width: 430px) { .brand-logo { height: 26px; } }
+/* اللوجو في الهيدر — بنفس حجم الحرفين القدام */
+.brand-logo { height: 24px; width: auto; flex: none; display: block; }
+@media (max-width: 430px) { .brand-logo { height: 21px; } }
 
 /* لينك الخرايط يبان إنه لينك */
 .map-link {
@@ -1124,11 +1123,14 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 /* سطر الحقوق تحت خالص */
 .foot-credit {
   border-top: 1px solid var(--line);
-  padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 4px;
-  align-items: center; text-align: center;
-  font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.01em;
+  padding: 13px 20px 16px; text-align: center;
+  font-size: 0.8rem; letter-spacing: 0.02em;
 }
-.foot-credit span:last-child { opacity: .8; }
+.foot-credit a {
+  color: rgba(250, 243, 230, .55); text-decoration: none;
+  border-bottom: 1px solid transparent; transition: color .16s, border-color .16s;
+}
+.foot-credit a:hover { color: var(--flame); border-color: var(--flame); }
 
 /* تنبيهات سريعة بعد الإضافة للسلة */
 .toast-stack {
@@ -1148,27 +1150,37 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 .btn.is-busy { opacity: .7; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .toast, .toast.out { animation: none; } }
 
-/* دايمًا بيتطلب مع */
-.with-it { grid-column: 1 / -1; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
-.with-it-head h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 800; font-size: 1.12rem; }
-.with-it-head p { margin: 0 0 14px; font-size: 0.86rem; color: var(--ink-soft); }
-.with-it-row {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(148px, 1fr);
-  gap: 12px; overflow-x: auto; padding-bottom: 6px;
-  scroll-snap-type: x mandatory; scrollbar-width: thin;
+/* دايمًا بيتطلب مع — صفوف صغيرة */
+.with-it { grid-column: 1 / -1; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.with-it h2 { margin: 0 0 10px; font-family: var(--display); font-weight: 800; font-size: 1rem; }
+.wi-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wi-row {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--shell-2); border: 1px solid var(--line); border-radius: 14px; padding: 7px 10px;
 }
-.with-it-row::-webkit-scrollbar { height: 5px; }
-.with-it-row::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 9px; }
-.wi-card {
-  scroll-snap-align: start; background: var(--shell-2); border: 1px solid var(--line);
-  border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 7px; text-align: center;
+.wi-thumb {
+  width: 42px; height: 42px; flex: none; border-radius: 10px; overflow: hidden;
+  background: var(--shell); display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; color: var(--brass);
 }
-.wi-art { display: grid; place-items: center; height: 104px; overflow: hidden; border-radius: 13px; background: var(--shell); }
-.wi-art img { width: auto; height: 100%; object-fit: contain; }
-.wi-mark { font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: var(--brass); }
-.wi-card h3 { margin: 0; font-size: 0.9rem; font-weight: 700; line-height: 1.35; }
-.wi-card h3 a { text-decoration: none; color: inherit; }
-.wi-price { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--flame); }
-.wi-price small { font-weight: 400; color: var(--ink-soft); font-size: 0.76rem; }
-.wi-card form { margin-top: auto; }
-.wi-card .btn { width: 100%; justify-content: center; }
+.wi-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.wi-name { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.wi-name a { font-weight: 700; font-size: 0.9rem; color: inherit; text-decoration: none; }
+.wi-name small { color: var(--ink-soft); font-size: 0.78rem; }
+.wi-add {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--flame); color: #fff; font-size: 1.3rem; line-height: 1;
+  display: grid; place-items: center; transition: transform .14s, background .14s;
+}
+.wi-add:hover { background: #d85c14; }
+.wi-add:active { transform: scale(.92); }
+
+/* زرار شيل الصنف من السلة */
+.line-x {
+  align-self: center; justify-self: end;
+  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--shell); color: var(--ink-soft);
+  font-size: 1.15rem; line-height: 1; display: grid; place-items: center;
+  transition: background .14s, color .14s, border-color .14s;
+}
+.line-x:hover { background: var(--ember); border-color: var(--ember); color: #fff; }

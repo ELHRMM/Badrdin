@@ -271,11 +271,35 @@
 
   document.addEventListener('submit', function (ev) {
     var form = ev.target;
-    if (!form || !form.action || form.action.indexOf('r=cart.add') === -1) { return; }
-    if (!window.fetch) { return; }                       // متصفح قديم: يكمّل عادي
+    if (!form || !window.fetch) { return; }
+    var submitter = ev.submitter || null;
+    var url = (submitter && submitter.getAttribute('formaction')) || form.action || '';
+
+    // شيل صنف من السلة: بنشيل السطر من الصفحة على طول
+    if (url.indexOf('r=cart.remove') !== -1) {
+      ev.preventDefault();
+      var row = submitter.closest('.line');
+      var body = new FormData(form);
+      body.set('remove', submitter.value);
+      body.append('ajax', '1');
+      fetch(url, { method: 'POST', body: body, credentials: 'same-origin',
+                   headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (row) { row.style.transition = 'opacity .2s'; row.style.opacity = '0';
+                     setTimeout(function () { row.remove(); }, 200); }
+          setCount(d.count || 0);
+          toast(d.message || '');
+          setTimeout(function () { location.reload(); }, 350);
+        })
+        .catch(function () { form.submit(); });
+      return;
+    }
+
+    if (url.indexOf('r=cart.add') === -1) { return; }
 
     ev.preventDefault();
-    var btn = form.querySelector('button, [type=submit]');
+    var btn = submitter || form.querySelector('button, [type=submit]');
     if (btn) { btn.disabled = true; btn.classList.add('is-busy'); }
 
     var data = new FormData(form);

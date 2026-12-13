@@ -37,6 +37,7 @@ $routes = [
     'cart.add'           => 'action_cart_add',
     'cart.update'        => 'action_cart_update',
     'cart.remove'        => 'action_cart_remove',
+    'cart.remove'        => 'action_cart_remove',
     'cart.coupon'        => 'action_coupon',
     'reorder'            => 'action_reorder',
     'branch.set'         => 'action_branch_set',

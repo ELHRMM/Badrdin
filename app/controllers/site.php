@@ -183,7 +183,19 @@ function action_cart_update(): void
 
 function action_cart_remove(): void
 {
-    cart_remove((int) ($_POST['product_id'] ?? 0));
+    csrf_check();
+    $pid = (int) ($_POST['remove'] ?? $_POST['product_id'] ?? 0);
+    cart_remove($pid);
+
+    if (wants_json()) {
+        json_out([
+            'ok'       => true,
+            'message'  => t('شلنا الصنف من السلة.'),
+            'count'    => cart_count(),
+            'empty'    => cart_count() === 0,
+            'subtotal' => money_l(cart_subtotal()),
+        ]);
+    }
     flash(t('شلنا الصنف من السلة.'));
     redirect(r_raw('cart'));
 }
