@@ -804,7 +804,7 @@ input, select, textarea, button { min-width: 0; max-width: 100%; }
 .cart-bar { display: none; }
 
 @media (max-width: 860px) {
-  body { padding-bottom: 86px; }
+  body { padding-bottom: 108px; }
   .tabbar {
     position: fixed; inset-inline: 10px; bottom: 10px; z-index: 50;
     display: grid; grid-template-columns: repeat(4, 1fr);
