@@ -69,8 +69,8 @@ function delivery_fee_for(int $branch, ?float $lat, ?float $lng, string $fulfilm
 /** هل الفرع فاتح دلوقتي؟ */
 function shop_open(): bool
 {
-    $from = setting('open_from', '10:00');
-    $to   = setting('open_to', '00:00');
+    $from = setting('open_from', '09:00');
+    $to   = setting('open_to', '04:00');
     $now  = (int) date('G') * 60 + (int) date('i');
     $mins = static function (string $hhmm): int {
         $bits = explode(':', $hhmm);
@@ -88,9 +88,53 @@ function shop_open(): bool
     return $now >= $start && $now < $end;
 }
 
+/** الساعة بصيغة ١٢ ساعة بالعربي: 09:00 ← ٩ الصبح، 16:00 ← ٤ العصر. */
+function clock_ar(string $hhmm): string
+{
+    [$h, $m] = array_pad(explode(':', $hhmm), 2, '00');
+    $h = (int) $h;
+    $m = (int) $m;
+    $part = match (true) {
+        $h === 0  => 'بعد نص الليل',
+        $h < 5    => 'بعد نص الليل',
+        $h < 12   => 'الصبح',
+        $h === 12 => 'الضهر',
+        $h < 16   => 'الضهر',
+        $h < 19   => 'العصر',
+        default   => 'بالليل',
+    };
+    $h12 = $h % 12;
+    if ($h12 === 0) {
+        $h12 = 12;
+    }
+    $digits = ['0' => '٠', '1' => '١', '2' => '٢', '3' => '٣', '4' => '٤', '5' => '٥', '6' => '٦', '7' => '٧', '8' => '٨', '9' => '٩'];
+    $num = strtr((string) $h12, $digits);
+    if ($m > 0) {
+        $num .= ':' . strtr(str_pad((string) $m, 2, '0', STR_PAD_LEFT), $digits);
+    }
+    return $num . ' ' . $part;
+}
+
+/** «من ٩ الصبح لـ ٤ بعد نص الليل» — بتتقرا من الإعدادات دايمًا. */
 function hours_text(): string
 {
-    return 'من ' . setting('open_from', '10:00') . ' لـ ' . setting('open_to', '00:00');
+    return 'من ' . clock_ar(setting('open_from', '09:00')) . ' لـ ' . clock_ar(setting('open_to', '04:00'));
+}
+
+/** نسخة قصيرة للكروت: «٩ ص — ٤ ص». */
+function hours_short(): string
+{
+    $fmt = static function (string $hhmm): string {
+        [$h] = array_pad(explode(':', $hhmm), 2, '00');
+        $h   = (int) $h;
+        $mark = $h < 12 ? 'ص' : 'م';
+        $h12 = $h % 12;
+        if ($h12 === 0) {
+            $h12 = 12;
+        }
+        return strtr((string) $h12, ['0' => '٠', '1' => '١', '2' => '٢', '3' => '٣', '4' => '٤', '5' => '٥', '6' => '٦', '7' => '٧', '8' => '٨', '9' => '٩']) . ' ' . $mark;
+    };
+    return $fmt(setting('open_from', '09:00')) . ' — ' . $fmt(setting('open_to', '04:00'));
 }
 
 /** هل الطلب متوقف دلوقتي بسبب المواعيد؟ */

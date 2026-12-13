@@ -453,7 +453,7 @@ function store_upload(array $file): ?string
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         return null;
     }
-    if (($file['size'] ?? 0) > 3 * 1024 * 1024) {
+    if (($file['size'] ?? 0) > 12 * 1024 * 1024) {
         return null;
     }
     $tmp = (string) $file['tmp_name'];
@@ -469,6 +469,13 @@ function store_upload(array $file): ?string
     if (!isset($allowed[$type])) {
         return null;
     }
+    // التصغير + WebP + الحفظ في media/ علشان الصفحة تفتح بسرعة
+    $stored = image_store($tmp, $type, 1600, 80);
+    if ($stored !== null) {
+        return $stored['file'];
+    }
+
+    // لو GD مش متاحة لأي سبب: نرجع للطريقة القديمة
     $dir = app_config('uploads');
     if (!is_dir($dir) && !@mkdir($dir, 0770, true) && !is_dir($dir)) {
         return null;

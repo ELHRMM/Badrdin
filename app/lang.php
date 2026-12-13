@@ -181,5 +181,5 @@ function hours_text_l(): string
     if (!is_en()) {
         return hours_text();
     }
-    return setting('open_from', '10:00') . ' – ' . setting('open_to', '00:00');
+    return setting('open_from', '09:00') . ' – ' . setting('open_to', '04:00');
 }

@@ -25,6 +25,17 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
 <link rel="apple-touch-icon" href="<?= e(url('assets/img/icon-192.png')) ?>">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="بدر الدين">
+<?php
+/* أول بانر بيتحمّل مع الصفحة نفسها مش بعدها — ده اللي بيقطع تأخير الظهور */
+$pre = isset($banners) && is_array($banners) ? (string) ($banners[0]['image'] ?? '') : '';
+if (($_GET['r'] ?? '') === 'home' && $pre !== ''):
+    $preBig   = product_image(['image' => $pre]) ?? '';
+    $preSmall = banner_small_src((string) $pre);
+?>
+<link rel="preload" as="image" href="<?= e($preBig) ?>"
+      <?= $preSmall !== null ? 'imagesrcset="' . e($preSmall) . ' 800w, ' . e($preBig) . ' 1600w" imagesizes="(max-width: 860px) 100vw, 1180px"' : '' ?>
+      fetchpriority="high">
+<?php endif; ?>
 <script src="<?= e(url('assets/js/store.js')) ?>" defer></script>
 <?php if (!empty($showcase)): ?>
 <script src="<?= e(url('assets/js/showcase.js')) ?>" defer></script>

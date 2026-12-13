@@ -509,10 +509,24 @@ function action_media(): void
     }
     $types = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'png' => 'image/png'];
     $ext   = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
+    $mtime = (int) filemtime($path);
+    $etag  = '"' . md5($file . $mtime) . '"';
+
     header('Content-Type: ' . ($types[$ext] ?? 'application/octet-stream'));
-    header('Content-Length: ' . (string) filesize($path));
-    header('Cache-Control: public, max-age=604800');
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');
+    header('ETag: ' . $etag);
     header('X-Content-Type-Options: nosniff');
+
+    // المتصفح معاه نفس النسخة؟ مانبعتش الصورة تاني
+    $since = (string) ($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? '');
+    $match = (string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '');
+    if ($match === $etag || ($since !== '' && @strtotime($since) >= $mtime)) {
+        http_response_code(304);
+        return;
+    }
+
+    header('Content-Length: ' . (string) filesize($path));
     readfile($path);
 }
 

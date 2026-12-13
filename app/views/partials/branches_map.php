@@ -23,7 +23,7 @@ $current = current_branch();
           <h3><?= e(tr_branch((int) $id)) ?></h3>
           <p class="map-address"><?= e($info['area']) ?></p>
           <dl class="map-facts">
-            <div><dt><?= e(t('المواعيد')) ?></dt><dd><?= e(t('١٠ ص — ١٢ م')) ?></dd></div>
+            <div><dt><?= e(t('المواعيد')) ?></dt><dd><?= e(is_en() ? hours_text_l() : hours_short()) ?></dd></div>
             <div><dt><?= e(t('التوصيل')) ?></dt><dd><?= e(money_short_l(setting_int('delivery_fee_' . $id, 3000))) ?></dd></div>
           </dl>
           <div class="map-actions">

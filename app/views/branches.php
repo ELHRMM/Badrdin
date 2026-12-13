@@ -11,7 +11,7 @@
       <h2><?= e($b['name']) ?></h2>
       <p class="branch-area"><?= e($b['area']) ?></p>
       <dl class="branch-facts">
-        <div><dt><?= e(t('المواعيد')) ?></dt><dd><?= e(t('من ١٠ صباحًا لـ ١٢ بالليل، طول الأسبوع')) ?></dd></div>
+        <div><dt><?= e(t('المواعيد')) ?></dt><dd><?= e(is_en() ? hours_text_l() . ' — every day' : hours_text() . '، طول الأسبوع') ?></dd></div>
         <div><dt><?= e(t('الاستلام')) ?></dt><dd><?= e(t('جاهز خلال ساعة من تأكيد الطلب')) ?></dd></div>
         <div><dt><?= e(t('التوصيل')) ?></dt><dd><?= e(money_short_l(setting_int('delivery_fee_' . $id, 3000))) ?> <?= e(t('للمنطقة القريبة')) ?></dd></div>
       </dl>

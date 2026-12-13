@@ -421,9 +421,24 @@ function product_image(array $product): ?string
         return null;
     }
     if (str_starts_with($img, 'u:')) {
-        return url('index.php?r=media&f=' . rawurlencode(substr($img, 2)));
+        $file = substr($img, 2);
+        // الصور الجديدة بيخدمها السيرفر مباشرة من /media — أسرع بكتير من PHP
+        if (media_has($file)) {
+            return media_url($file);
+        }
+        return url('index.php?r=media&f=' . rawurlencode($file));
     }
     return url('assets/img/' . rawurlencode($img));
+}
+
+/** رابط النسخة الصغيرة من صورة البانر (للموبايل) أو null. */
+function banner_small_src(string $image): ?string
+{
+    if (!str_starts_with($image, 'u:')) {
+        return null;
+    }
+    $small = media_small(substr($image, 2));
+    return media_has($small) ? media_url($small) : null;
 }
 
 /** الكلمة اللي تظهر في الميدالية لما المنتج من غير صورة. */

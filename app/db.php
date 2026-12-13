@@ -316,6 +316,9 @@ function db_remember_table(): void
 function db_migrate(): void
 {
     db_remember_table();
+    if (function_exists('media_migrate')) {
+        media_migrate();
+    }
     $cols = [
         ['users', 'branch', 'INTEGER NOT NULL DEFAULT 0'],
         ['products', 'name_en', db_driver() === 'mysql' ? 'VARCHAR(191) NULL' : 'TEXT'],
@@ -384,8 +387,8 @@ function db_seed(): void
     setting_set('delivery_bands', '3:2500|6:3500|10:4500|99:6000');
     setting_set('delivery_default', '3500');
     setting_set('site_url', 'https://badralden.com');
-    setting_set('open_from', '10:00');
-    setting_set('open_to', '00:00');
+    setting_set('open_from', '09:00');
+    setting_set('open_to', '04:00');
     setting_set('closed_blocks_orders', '1');
     setting_set('stamps_per_reward', '5');
     setting_set('loyalty_on', '1');

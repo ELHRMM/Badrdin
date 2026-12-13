@@ -7,8 +7,15 @@ $first = $showcase[0] ?? null;
   <div class="promo-track" data-promo-track>
     <?php foreach ($banners as $i => $banner): ?>
       <a class="promo-slide" href="<?= e(banner_link($banner)) ?>" data-promo-slide aria-label="<?= e($banner['title']) ?>">
-        <?php if (!empty($banner['image'])): ?>
-          <img src="<?= e(product_image(['image' => $banner['image']]) ?? '') ?>" alt="" loading="<?= $i === 0 ? 'eager' : 'lazy' ?>">
+        <?php if (!empty($banner['image'])):
+            $src   = product_image(['image' => $banner['image']]) ?? '';
+            $small = banner_small_src((string) $banner['image']);
+        ?>
+          <img src="<?= e($src) ?>" alt=""
+               <?= $small !== null ? 'srcset="' . e($small) . ' 800w, ' . e($src) . ' 1600w" sizes="(max-width: 860px) 100vw, 1180px"' : '' ?>
+               width="1600" height="700" decoding="async"
+               loading="<?= $i === 0 ? 'eager' : 'lazy' ?>"
+               fetchpriority="<?= $i === 0 ? 'high' : 'low' ?>">
         <?php endif; ?>
         <span class="promo-text">
           <b><?= e($banner['title']) ?></b>

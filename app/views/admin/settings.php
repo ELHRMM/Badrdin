@@ -217,11 +217,11 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
     <div class="grid-2">
       <div class="field">
         <label for="open_from">بنفتح</label>
-        <input id="open_from" name="open_from" type="time" value="<?= e(setting('open_from', '10:00')) ?>">
+        <input id="open_from" name="open_from" type="time" value="<?= e(setting('open_from', '09:00')) ?>">
       </div>
       <div class="field">
         <label for="open_to">بنقفل</label>
-        <input id="open_to" name="open_to" type="time" value="<?= e(setting('open_to', '00:00')) ?>">
+        <input id="open_to" name="open_to" type="time" value="<?= e(setting('open_to', '04:00')) ?>">
       </div>
     </div>
     <div class="switches">

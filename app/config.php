@@ -64,6 +64,7 @@ return [
 
     'storage'    => dirname(__DIR__) . '/storage',
     'uploads'    => dirname(__DIR__) . '/storage/uploads',
+    'public'     => is_dir(dirname(__DIR__) . '/public') ? dirname(__DIR__) . '/public' : dirname(__DIR__),
 
     'brand' => [
         'name'    => 'محمصة بدر الدين',
