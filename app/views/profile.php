@@ -32,11 +32,11 @@
   </div>
   <div class="field">
     <label for="password"><?= e(t('كلمة المرور الجديدة')) ?></label>
-    <input id="password" name="password" type="password" minlength="8" maxlength="100" autocomplete="new-password">
+    <input id="password" name="password" type="password" minlength="6" maxlength="100" autocomplete="new-password">
   </div>
   <div class="field">
     <label for="password_confirm"><?= e(t('تأكيد كلمة المرور')) ?></label>
-    <input id="password_confirm" name="password_confirm" type="password" minlength="8" maxlength="100" autocomplete="new-password">
+    <input id="password_confirm" name="password_confirm" type="password" minlength="6" maxlength="100" autocomplete="new-password">
   </div>
   <button class="btn btn-main btn-block"><?= e(t('احفظ')) ?></button>
 </form>

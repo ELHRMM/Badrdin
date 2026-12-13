@@ -34,12 +34,12 @@
         </div>
         <div class="field">
           <label for="password"><?= e(t('كلمة المرور')) ?></label>
-          <input id="password" name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password">
+          <input id="password" name="password" type="password" required minlength="6" maxlength="100" autocomplete="new-password">
           <?php if (isset($errors['password'])): ?><p class="field-error"><?= e($errors['password']) ?></p><?php endif; ?>
         </div>
         <div class="field">
           <label for="password_confirm"><?= e(t('تأكيد كلمة المرور')) ?></label>
-          <input id="password_confirm" name="password_confirm" type="password" required minlength="8" maxlength="100" autocomplete="new-password">
+          <input id="password_confirm" name="password_confirm" type="password" required minlength="6" maxlength="100" autocomplete="new-password">
           <?php if (isset($errors['confirm'])): ?><p class="field-error"><?= e($errors['confirm']) ?></p><?php endif; ?>
         </div>
         <label class="agree">

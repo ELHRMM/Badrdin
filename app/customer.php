@@ -72,10 +72,8 @@ function customer_register(string $name, string $phoneRaw, string $emailRaw, str
             $email = mb_strtolower($email);
         }
     }
-    if (mb_strlen($password) < 8) {
-        $errors['password'] = 'كلمة المرور ٨ حروف على الأقل.';
-    } elseif (preg_match('/[A-Za-z\x{0600}-\x{06FF}]/u', $password) !== 1 || preg_match('/\d/', $password) !== 1) {
-        $errors['password'] = 'خليها حروف وأرقام مع بعض.';
+    if (mb_strlen($password) < 6) {
+        $errors['password'] = 'كلمة المرور ٦ حروف على الأقل.';
     }
     if ($password !== $confirm) {
         $errors['confirm'] = 'كلمتين المرور مش زي بعض.';
@@ -133,8 +131,8 @@ function customer_authenticate(string $identifier, string $password): array
 /** تغيير كلمة المرور بعد التأكد من الكود. */
 function customer_set_password(int $id, string $password, string $confirm): array
 {
-    if (mb_strlen($password) < 8) {
-        return [false, 'كلمة المرور ٨ حروف على الأقل.'];
+    if (mb_strlen($password) < 6) {
+        return [false, 'كلمة المرور ٦ حروف على الأقل.'];
     }
     if ($password !== $confirm) {
         return [false, 'كلمتين المرور مش زي بعض.'];

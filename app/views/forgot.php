@@ -29,11 +29,11 @@
         <h2><?= e(t('كلمة مرور جديدة')) ?></h2>
         <div class="field">
           <label for="password"><?= e(t('كلمة المرور')) ?></label>
-          <input id="password" name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password" autofocus>
+          <input id="password" name="password" type="password" required minlength="6" maxlength="100" autocomplete="new-password" autofocus>
         </div>
         <div class="field">
           <label for="password_confirm"><?= e(t('تأكيد كلمة المرور')) ?></label>
-          <input id="password_confirm" name="password_confirm" type="password" required minlength="8" maxlength="100" autocomplete="new-password">
+          <input id="password_confirm" name="password_confirm" type="password" required minlength="6" maxlength="100" autocomplete="new-password">
         </div>
         <button class="btn btn-main btn-block"><?= e(t('احفظ وادخل')) ?></button>
       </form>

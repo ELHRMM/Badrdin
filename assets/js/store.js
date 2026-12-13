@@ -330,7 +330,22 @@
       .catch(function () { /* عادي، الصفحة زي ما هي */ });
   }
 
-  window.badrRefreshCart = refreshCart;
+  // تحديث صندوق الملخّص بس — عشان زرار «يلا نكمّل» وحد أقل طلب
+  // والتوصيل المجاني يتظبطوا من غير ما نلمس خانات الكميات
+  function refreshSummary() {
+    fetch(location.href, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var doc  = new DOMParser().parseFromString(html, 'text/html');
+        var next = doc.querySelector('.summary');
+        var now  = document.querySelector('.summary');
+        if (next && now) { now.replaceWith(next); }
+      })
+      .catch(function () { /* عادي */ });
+  }
+
+  window.badrRefreshCart   = refreshCart;
+  window.badrRefreshSummary = refreshSummary;
 
   document.addEventListener('submit', function (ev) {
     var form = ev.target;
@@ -411,6 +426,7 @@
   hideSubmit();
   new MutationObserver(hideSubmit).observe(document.body, { childList: true, subtree: true });
 
+  var sumTimer = null;
   document.addEventListener('change', function (ev) {
     var sel = ev.target;
     if (!sel || !sel.matches || !sel.matches('select[data-line]')) { return; }
@@ -434,6 +450,12 @@
         money(document.querySelector('[data-sum-items]'), d.subtotal);
         money(document.querySelector('[data-sum-total]'), d.total);
         document.querySelectorAll('[data-cart-total]').forEach(function (el) { el.textContent = d.total; });
+
+        // الملخّص كله (زرار «يلا نكمّل» وتنبيه أقل طلب) بيتجدّد من السيرفر
+        clearTimeout(sumTimer);
+        sumTimer = setTimeout(function () {
+          if (window.badrRefreshSummary) { window.badrRefreshSummary(); }
+        }, 260);
       })
       .catch(function () { form.submit(); })
       .then(function () { sel.disabled = false; });
