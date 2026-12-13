@@ -238,3 +238,69 @@
     hide();
   });
 }());
+
+/* ====== الإضافة للسلة من غير ريفريش ====== */
+(function () {
+  'use strict';
+
+  var counters = function () { return document.querySelectorAll('[data-cart-count], .cart-bar-count'); };
+
+  function setCount(n) {
+    counters().forEach(function (el) { el.textContent = n; });
+    var link = document.querySelector('.cart-link');
+    if (link) { link.classList.toggle('has', n > 0); }
+    var bar = document.querySelector('.cart-bar');
+    if (bar && n > 0) { bar.hidden = false; }
+  }
+
+  var toastBox = null;
+  function toast(text, bad) {
+    if (!toastBox) {
+      toastBox = document.createElement('div');
+      toastBox.className = 'toast-stack';
+      document.body.appendChild(toastBox);
+    }
+    var t = document.createElement('div');
+    t.className = 'toast' + (bad ? ' is-bad' : '');
+    t.setAttribute('role', 'status');
+    t.textContent = text;
+    toastBox.appendChild(t);
+    setTimeout(function () { t.classList.add('out'); }, 2400);
+    setTimeout(function () { if (t.parentNode) { t.parentNode.removeChild(t); } }, 2900);
+  }
+
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target;
+    if (!form || !form.action || form.action.indexOf('r=cart.add') === -1) { return; }
+    if (!window.fetch) { return; }                       // متصفح قديم: يكمّل عادي
+
+    ev.preventDefault();
+    var btn = form.querySelector('button, [type=submit]');
+    if (btn) { btn.disabled = true; btn.classList.add('is-busy'); }
+
+    var data = new FormData(form);
+    data.append('ajax', '1');
+
+    fetch(form.action, {
+      method: 'POST',
+      body: data,
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (typeof d.count === 'number') { setCount(d.count); }
+        toast(d.message || '', !d.ok);
+        if (btn) {
+          var old = btn.getAttribute('data-done') || btn.textContent;
+          btn.setAttribute('data-done', old);
+          btn.textContent = '✓';
+          setTimeout(function () { btn.textContent = old; }, 1200);
+        }
+      })
+      .catch(function () { form.submit(); })
+      .then(function () {
+        if (btn) { setTimeout(function () { btn.disabled = false; btn.classList.remove('is-busy'); }, 400); }
+      });
+  });
+}());

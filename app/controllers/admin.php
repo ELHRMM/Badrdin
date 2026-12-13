@@ -32,10 +32,11 @@ function admin_logout(): void
 function admin_dashboard(): void
 {
     $user = require_admin();
+    $mine = user_branch();
     render('admin/dashboard', [
         'user'    => $user,
-        'stats'   => dashboard_stats(),
-        'recent'  => orders_list([], 8),
+        'stats'   => dashboard_stats($mine),
+        'recent'  => orders_list($mine > 0 ? ['branch' => $mine] : [], 8),
         'channel' => otp_channel(),
         'title'   => 'لوحة الإدارة',
     ], 'admin/layout');
@@ -45,7 +46,7 @@ function admin_orders(): void
 {
     $user    = require_admin();
     $status  = clean_text($_GET['status'] ?? '', 20);
-    $branch  = (int) ($_GET['branch'] ?? 0);
+    $branch  = admin_branch((int) ($_GET['branch'] ?? 0));
     $search  = clean_text($_GET['q'] ?? '', 40);
     $page    = max(1, (int) ($_GET['page'] ?? 1));
     $perPage = 25;
@@ -73,6 +74,7 @@ function admin_order(): void
     if ($order === null) {
         abort(404, t('الطلب مش موجود.'));
     }
+    require_branch((int) $order['branch']);
     render('admin/order', [
         'user'   => $user,
         'order'  => $order,
@@ -88,6 +90,10 @@ function admin_order_status(): void
     $id     = (int) ($_POST['id'] ?? 0);
     $status = clean_text($_POST['status'] ?? '', 20);
     $note   = clean_text($_POST['note'] ?? '', 200);
+    $target = order_by_id($id);
+    if ($target !== null) {
+        require_branch((int) $target['branch']);
+    }
     if (!order_set_status($id, $status, (string) $user['username'], $note)) {
         flash('مقدرناش نغيّر الحالة.', 'warn');
     } else {
@@ -99,7 +105,7 @@ function admin_order_status(): void
 function admin_products(): void
 {
     $user   = require_admin();
-    $branch = (int) ($_GET['branch'] ?? 1);
+    $branch = admin_branch((int) ($_GET['branch'] ?? 1));
     if (!isset(branches()[$branch])) {
         $branch = 1;
     }
@@ -224,7 +230,7 @@ function admin_product_save(): void
 function admin_stock_save(): void
 {
     $user   = require_admin();
-    $branch = (int) ($_POST['branch'] ?? 1);
+    $branch = admin_branch((int) ($_POST['branch'] ?? 1));
     if (!isset(branches()[$branch])) {
         $branch = 1;
     }
@@ -477,7 +483,7 @@ function store_upload(array $file): ?string
 
 function admin_banners(): void
 {
-    $user = require_admin();
+    $user = require_owner();
     render('admin/banners', [
         'user'       => $user,
         'banners'    => all('SELECT * FROM banners ORDER BY sort, id'),
@@ -489,7 +495,7 @@ function admin_banners(): void
 
 function admin_banner_save(): void
 {
-    $user  = require_admin();
+    $user  = require_owner();
     $id    = (int) ($_POST['id'] ?? 0);
     $title = clean_text($_POST['title'] ?? '', 80);
     $sub   = clean_text($_POST['subtitle'] ?? '', 120);
@@ -537,7 +543,7 @@ function admin_banner_save(): void
 
 function admin_banner_delete(): void
 {
-    $user = require_admin();
+    $user = require_owner();
     $id   = (int) ($_POST['id'] ?? 0);
     $row  = one('SELECT title FROM banners WHERE id = ?', [$id]);
     if ($row !== null) {
@@ -563,9 +569,9 @@ function admin_maintenance_toggle(): void
 
 function admin_order_branch(): void
 {
-    $user   = require_admin();
+    $user   = require_owner();
     $id     = (int) ($_POST['id'] ?? 0);
-    $branch = (int) ($_POST['branch'] ?? 0);
+    $branch = admin_branch((int) ($_POST['branch'] ?? 0));
     $note   = clean_text($_POST['note'] ?? '', 200);
 
     [$ok, $message] = order_move_branch($id, $branch, (string) $user['username'], $note);
@@ -577,7 +583,7 @@ function admin_order_branch(): void
 
 function admin_coupons(): void
 {
-    $user = require_admin();
+    $user = require_owner();
     render('admin/coupons', [
         'user'    => $user,
         'coupons' => all('SELECT * FROM coupons ORDER BY active DESC, id DESC'),
@@ -587,7 +593,7 @@ function admin_coupons(): void
 
 function admin_coupon_save(): void
 {
-    $user = require_admin();
+    $user = require_owner();
     $code = mb_strtoupper(preg_replace('/[^A-Za-z0-9\-]/', '', (string) ($_POST['code'] ?? '')) ?? '');
     $kind = ($_POST['kind'] ?? 'percent') === 'fixed' ? 'fixed' : 'percent';
     $value = max(0, (int) ($_POST['value'] ?? 0));
@@ -606,7 +612,7 @@ function admin_coupon_save(): void
     }
     $starts = trim((string) ($_POST['starts_at'] ?? '')) !== '' ? strtotime((string) $_POST['starts_at']) : null;
     $ends   = trim((string) ($_POST['ends_at'] ?? '')) !== '' ? strtotime((string) $_POST['ends_at'] . ' 23:59:59') : null;
-    $branch = (int) ($_POST['branch'] ?? 0);
+    $branch = admin_branch((int) ($_POST['branch'] ?? 0));
 
     q(
         'INSERT INTO coupons(code, kind, value, min_order, max_uses, used_count, starts_at, ends_at, branch, active, created_at)
@@ -628,7 +634,7 @@ function admin_coupon_save(): void
 
 function admin_coupon_toggle(): void
 {
-    $user = require_admin();
+    $user = require_owner();
     $id   = (int) ($_POST['id'] ?? 0);
     $row  = one('SELECT code, active FROM coupons WHERE id = ?', [$id]);
     if ($row !== null) {
@@ -723,7 +729,7 @@ function admin_orders_ping(): void
     require_admin();
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    $branch = (int) ($_GET['branch'] ?? 0);
+    $branch = admin_branch((int) ($_GET['branch'] ?? 0));
     $sql    = "SELECT COUNT(*) FROM orders WHERE status = 'new'";
     $args   = [];
     if (isset(branches()[$branch])) {
@@ -742,7 +748,7 @@ function admin_orders_ping(): void
 function admin_alerts(): void
 {
     require_admin();
-    $branch = (int) ($_GET['branch'] ?? current_branch());
+    $branch = admin_branch((int) ($_GET['branch'] ?? current_branch()));
     if (!isset(branches()[$branch])) {
         $branch = 1;
     }
@@ -770,4 +776,94 @@ function admin_soon_toggle(): void
         ? 'شغّلنا صفحة «قربنا نفتح». الزوار هيشوفوا العدّاد، وإنت شايف الموقع عادي.'
         : 'قفلنا صفحة العدّاد. الموقع ظاهر للكل دلوقتي.');
     redirect(r_raw('admin'));
+}
+
+/* ================= مستخدمي الفروع ================= */
+
+function admin_users(): void
+{
+    $user = require_owner();
+    render('admin/users', [
+        'user'  => $user,
+        'rows'  => all('SELECT id, username, name, role, branch, active, last_login FROM users ORDER BY role DESC, id'),
+        'title' => 'المستخدمين',
+    ], 'admin/layout');
+}
+
+function admin_user_save(): void
+{
+    $user = require_owner();
+    csrf_check();
+
+    $id       = (int) ($_POST['id'] ?? 0);
+    $username = strtolower(clean_text($_POST['username'] ?? '', 32));
+    $name     = clean_text($_POST['name'] ?? '', 60);
+    $branch   = (int) ($_POST['branch'] ?? 0);
+    $pass     = (string) ($_POST['password'] ?? '');
+    $active   = isset($_POST['active']) ? 1 : 0;
+
+    if (!preg_match('/^[a-z0-9._-]{3,32}$/', $username)) {
+        flash('اسم المستخدم لاتيني من 3 لـ32 حرف، من غير مسافات.', 'warn');
+        redirect(r_raw('admin.users'));
+    }
+    if (!isset(branches()[$branch])) {
+        $branch = 0;
+    }
+    if ($name === '') {
+        $name = $username;
+    }
+
+    if ($id > 0) {
+        $row = one('SELECT * FROM users WHERE id = ?', [$id]);
+        if ($row === null) {
+            abort(404, 'المستخدم مش موجود.');
+        }
+        // الـOWNER مايتقفلش ومايتنقلش لفرع
+        if (($row['role'] ?? '') === 'owner') {
+            $branch = 0;
+            $active = 1;
+        }
+        q('UPDATE users SET username = ?, name = ?, branch = ?, active = ? WHERE id = ?',
+          [$username, $name, $branch, $active, $id]);
+        if ($pass !== '') {
+            if (strlen($pass) < 10) {
+                flash('كلمة المرور لازم 10 حروف على الأقل.', 'warn');
+                redirect(r_raw('admin.users'));
+            }
+            q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $id]);
+        }
+        audit((string) $user['username'], 'user_update', $username);
+        flash('حدّثنا بيانات ' . $username . '.');
+    } else {
+        if (scalar('SELECT 1 FROM users WHERE username = ?', [$username])) {
+            flash('الاسم ده مستخدم قبل كده.', 'warn');
+            redirect(r_raw('admin.users'));
+        }
+        if (strlen($pass) < 10) {
+            flash('كلمة المرور لازم 10 حروف على الأقل.', 'warn');
+            redirect(r_raw('admin.users'));
+        }
+        q('INSERT INTO users(username, name, password_hash, role, branch, active, created_at) VALUES(?,?,?,?,?,?,?)',
+          [$username, $name, password_hash($pass, PASSWORD_DEFAULT), 'manager', $branch, $active, now()]);
+        audit((string) $user['username'], 'user_create', $username . ' فرع ' . ($branch > 0 ? branch_name($branch) : 'الكل'));
+        flash('ضفنا ' . $username . '.');
+    }
+    redirect(r_raw('admin.users'));
+}
+
+function admin_user_flip(): void
+{
+    $user = require_owner();
+    csrf_check();
+    $id  = (int) ($_POST['id'] ?? 0);
+    $row = one('SELECT * FROM users WHERE id = ?', [$id]);
+    if ($row === null || ($row['role'] ?? '') === 'owner') {
+        flash('مينفعش تقفل حساب الـOWNER.', 'warn');
+        redirect(r_raw('admin.users'));
+    }
+    $on = (int) $row['active'] === 1 ? 0 : 1;
+    q('UPDATE users SET active = ? WHERE id = ?', [$on, $id]);
+    audit((string) $user['username'], 'user_flip', $row['username'] . ($on ? ' شغّال' : ' مقفول'));
+    flash($on ? 'فتحنا الحساب.' : 'قفلنا الحساب.');
+    redirect(r_raw('admin.users'));
 }

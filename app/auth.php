@@ -14,7 +14,7 @@ function ensure_owner(): void
     }
     q(
         'INSERT INTO users(username, name, password_hash, role, active, created_at) VALUES(?,?,?,?,1,?)',
-        [$user, 'صاحب المحمصة', password_hash($pass, PASSWORD_DEFAULT), 'owner', now()]
+        [$user, 'OWNER', password_hash($pass, PASSWORD_DEFAULT), 'owner', now()]
     );
     audit('system', 'user_create', "تم إنشاء حساب $user من إعدادات السيرفر");
 }
@@ -51,7 +51,7 @@ function require_owner(): array
 {
     $user = require_admin();
     if (($user['role'] ?? '') !== 'owner') {
-        abort(403, 'الصفحة دي لصاحب المحمصة بس.');
+        abort(403, 'الصفحة دي للـOWNER بس.');
     }
     return $user;
 }
@@ -138,4 +138,36 @@ function decoy_hash(): string
     $hash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
     setting_set('decoy_hash', $hash);
     return $hash;
+}
+
+/** فرع المستخدم الحالي: 0 يعني كل الفروع (الـOWNER). */
+function user_branch(): int
+{
+    $u = auth_user();
+    return $u === null ? 0 : (int) ($u['branch'] ?? 0);
+}
+
+/** الفرع اللي اللوحة هتشتغل عليه: مستخدم الفرع مربوط بفرعه ومش بيبدّل. */
+function admin_branch(int $wanted = 0): int
+{
+    $mine = user_branch();
+    if ($mine > 0) {
+        return $mine;       // مستخدم الفرع مربوط بفرعه
+    }
+    return isset(branches()[$wanted]) ? $wanted : 0;   // صفر = كل الفروع للـOWNER
+}
+
+/** يمنع مستخدم الفرع من فتح بيانات فرع تاني. */
+function require_branch(int $branch): void
+{
+    $mine = user_branch();
+    if ($mine > 0 && $mine !== $branch) {
+        abort(403, 'ده بيانات فرع تاني.');
+    }
+}
+
+/** الـOWNER بس هو اللي بيشوف كل الفروع. */
+function sees_all_branches(): bool
+{
+    return user_branch() === 0;
 }

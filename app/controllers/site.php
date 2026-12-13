@@ -75,12 +75,14 @@ function page_cart(): void
 {
     $lines = cart_lines();
     [$subtotal, $discount, $coupon] = cart_after_discount($lines);
+    $inCart = array_map(static fn($l) => (int) $l['product']['id'], $lines);
     render('cart', [
         'lines'    => $lines,
         'subtotal' => $subtotal,
         'discount' => $discount,
         'coupon'   => $coupon,
         'min'      => setting_int('min_order', 0),
+        'withIt'   => $lines === [] ? [] : bought_with($inCart, current_branch(), 6),
         'title'    => t('سلة المشتريات'),
     ]);
 }
@@ -147,11 +149,22 @@ function action_cart_add(): void
 {
     $pid = (int) ($_POST['product_id'] ?? 0);
     $qty = (int) ($_POST['qty'] ?? 0);
-    if (!cart_add($pid, $qty)) {
-        flash(t('مقدرناش نضيف الصنف ده. جرّب تاني.'), 'warn');
-    } else {
-        flash(t('زوّدنا الصنف في السلة.'));
+    $ok  = cart_add($pid, $qty);
+    $msg = $ok ? t('زوّدنا الصنف في السلة.') : t('مقدرناش نضيف الصنف ده. جرّب تاني.');
+
+    // الإضافة من غير ما الصفحة تعمل ريفريش
+    if (wants_json()) {
+        $product = $pid > 0 ? product_by_id($pid, current_branch()) : null;
+        json_out([
+            'ok'      => $ok,
+            'message' => $msg,
+            'count'   => cart_count(),
+            'total'   => money_short_l(cart_subtotal()),
+            'name'    => $product !== null ? tr_name($product) : '',
+        ]);
     }
+
+    flash($msg, $ok ? 'ok' : 'warn');
     $back = clean_text($_POST['back'] ?? '', 120);
     redirect($back !== '' && str_starts_with($back, 'index.php?') ? $back : r_raw('cart'));
 }

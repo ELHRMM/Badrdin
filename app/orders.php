@@ -200,15 +200,18 @@ function orders_count(array $filters = []): int
 }
 
 /** أرقام لوحة اليوم. */
-function dashboard_stats(): array
+function dashboard_stats(int $branch = 0): array
 {
     $dayStart = strtotime('today 00:00');
+    // فرع واحد لما يكون المستخدم بتاع فرع، وكل الفروع للـOWNER
+    $w    = $branch > 0 ? ' AND branch = ?' : '';
+    $b    = $branch > 0 ? [$branch] : [];
     return [
-        'today_orders'  => (int) scalar('SELECT COUNT(*) FROM orders WHERE created_at >= ?', [$dayStart]),
-        'today_revenue' => (int) scalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at >= ? AND status <> 'cancelled'", [$dayStart]),
-        'open_orders'   => (int) scalar("SELECT COUNT(*) FROM orders WHERE status IN ('new','preparing','ready','shipping')"),
-        'month_revenue' => (int) scalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at >= ? AND status <> 'cancelled'", [strtotime('first day of this month 00:00')]),
-        'by_branch'     => branch_today(),
+        'today_orders'  => (int) scalar('SELECT COUNT(*) FROM orders WHERE created_at >= ?' . $w, array_merge([$dayStart], $b)),
+        'today_revenue' => (int) scalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at >= ? AND status <> 'cancelled'" . $w, array_merge([$dayStart], $b)),
+        'open_orders'   => (int) scalar("SELECT COUNT(*) FROM orders WHERE status IN ('new','preparing','ready','shipping')" . $w, $b),
+        'month_revenue' => (int) scalar("SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at >= ? AND status <> 'cancelled'" . $w, array_merge([strtotime('first day of this month 00:00')], $b)),
+        'by_branch'     => branch_today($branch),
     ];
 }
 
@@ -225,11 +228,14 @@ function order_item_label(array $item): string
 }
 
 /** طلبات ومبيعات النهاردة لكل فرع. */
-function branch_today(): array
+function branch_today(int $only = 0): array
 {
     $dayStart = strtotime('today 00:00');
     $out = [];
     foreach (branches() as $id => $b) {
+        if ($only > 0 && (int) $id !== $only) {
+            continue;
+        }
         $out[$id] = [
             'name'    => $b['name'],
             'orders'  => (int) scalar('SELECT COUNT(*) FROM orders WHERE branch = ? AND created_at >= ?', [$id, $dayStart]),
@@ -362,4 +368,54 @@ function order_move_branch(int $orderId, int $branch, string $actor, string $not
         $message .= ' خد بالك: ' . implode('، ', $short) . ' مش متوفر بالكمية دي في الفرع الجديد.';
     }
     return [true, $message];
+}
+
+/**
+ * «دايمًا بيتطلب مع» — منتجات اتطلبت فعليًا مع اللي في السلة.
+ * بنحسبها من الطلبات القديمة في نفس الفرع، ولو لسه مفيش بيانات
+ * بنرجّع الأكثر مبيعًا بدالها.
+ */
+function bought_with(array $productIds, int $branch, int $limit = 6): array
+{
+    $ids = array_values(array_unique(array_filter(array_map('intval', $productIds))));
+    $rows = [];
+
+    if ($ids !== []) {
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $rows = all(
+            "SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug,
+                    s.price, s.grams, COUNT(DISTINCT a.order_id) AS together
+               FROM order_items a
+               JOIN order_items b ON b.order_id = a.order_id AND b.product_id <> a.product_id
+               JOIN orders o ON o.id = a.order_id AND o.status <> 'cancelled' AND o.branch = ?
+               JOIN products p ON p.id = b.product_id AND p.active = 1
+               JOIN categories c ON c.id = p.category_id
+               JOIN stock s ON s.product_id = p.id AND s.branch = ? AND s.grams > 0
+              WHERE a.product_id IN ($in) AND b.product_id NOT IN ($in)
+              GROUP BY p.id
+              ORDER BY together DESC, s.grams DESC
+              LIMIT " . (int) $limit,
+            array_merge([$branch, $branch], $ids, $ids)
+        );
+    }
+
+    if (count($rows) >= $limit) {
+        return $rows;
+    }
+
+    // مكمّل من الأكثر مبيعًا، من غير اللي في السلة أصلاً
+    $have = array_map(static fn($r) => (int) $r['id'], $rows);
+    foreach (best_sellers($branch, $limit + count($ids) + 4) as $row) {
+        if (count($rows) >= $limit) {
+            break;
+        }
+        $pid = (int) $row['id'];
+        if (in_array($pid, $ids, true) || in_array($pid, $have, true) || (int) ($row['grams'] ?? 0) <= 0) {
+            continue;
+        }
+        $rows[] = $row;
+        $have[] = $pid;
+    }
+
+    return $rows;
 }

@@ -163,6 +163,7 @@ function db_install(): void
             name $txt NOT NULL,
             password_hash $long NOT NULL,
             role $txt NOT NULL DEFAULT 'manager',
+        branch INTEGER NOT NULL DEFAULT 0,
             active INTEGER NOT NULL DEFAULT 1,
             created_at INTEGER NOT NULL,
             last_login INTEGER NULL
@@ -283,9 +284,51 @@ function db_install(): void
         }
     }
 
+    db_migrate();
+
     if ((int) scalar('SELECT COUNT(*) FROM categories') === 0) {
         db_seed();
     }
+}
+
+/** أعمدة اتضافت بعد الإصدار الأول — بتتزاد لوحدها على قواعد قديمة. */
+function db_migrate(): void
+{
+    $cols = [
+        ['users', 'branch', 'INTEGER NOT NULL DEFAULT 0'],
+        ['products', 'name_en', db_driver() === 'mysql' ? 'VARCHAR(191) NULL' : 'TEXT'],
+        ['products', 'blurb_en', 'TEXT'],
+        ['categories', 'name_en', db_driver() === 'mysql' ? 'VARCHAR(191) NULL' : 'TEXT'],
+    ];
+    foreach ($cols as [$table, $column, $type]) {
+        if (!db_has_column($table, $column)) {
+            try {
+                q("ALTER TABLE $table ADD COLUMN $column $type");
+            } catch (PDOException $e) {
+                // موجود بالفعل أو مش مسموح — بنكمّل
+            }
+        }
+    }
+}
+
+function db_has_column(string $table, string $column): bool
+{
+    try {
+        if (db_driver() === 'mysql') {
+            return (int) scalar(
+                'SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
+                [$table, $column]
+            ) > 0;
+        }
+        foreach (all("PRAGMA table_info($table)") as $row) {
+            if (($row['name'] ?? '') === $column) {
+                return true;
+            }
+        }
+    } catch (PDOException $e) {
+        return true;    // مش عارفين نتأكد، ما نحاولش نعدّل
+    }
+    return false;
 }
 
 /** بيانات البداية: الأقسام والمنتجات بأسعار الفرعين. */

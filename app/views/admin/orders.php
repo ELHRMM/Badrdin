@@ -10,12 +10,16 @@ $pages = max(1, (int) ceil($total / $per));
 </div>
 
 <div class="block-head">
-  <nav class="tabs" aria-label="الفرع">
-    <a href="<?= e(r('admin.orders')) ?>"<?= (int) $filters['branch'] === 0 ? ' aria-current="page"' : '' ?>>الفرعين</a>
-    <?php foreach (branches() as $bid => $bb): ?>
-      <a href="<?= e(r('admin.orders', ['branch' => $bid])) ?>"<?= (int) $filters['branch'] === (int) $bid ? ' aria-current="page"' : '' ?>><?= e($bb['name']) ?></a>
-    <?php endforeach; ?>
-  </nav>
+  <?php if (sees_all_branches()): ?>
+    <nav class="tabs" aria-label="الفرع">
+      <a href="<?= e(r('admin.orders')) ?>"<?= (int) $filters['branch'] === 0 ? ' aria-current="page"' : '' ?>>الفرعين</a>
+      <?php foreach (branches() as $bid => $bb): ?>
+        <a href="<?= e(r('admin.orders', ['branch' => $bid])) ?>"<?= (int) $filters['branch'] === (int) $bid ? ' aria-current="page"' : '' ?>><?= e($bb['name']) ?></a>
+      <?php endforeach; ?>
+    </nav>
+  <?php else: ?>
+    <span class="tabs-static">فرع <?= e(branch_name(user_branch())) ?></span>
+  <?php endif; ?>
   <span class="muted"><?= (int) $total ?> طلب</span>
 </div>
 
@@ -30,13 +34,15 @@ $pages = max(1, (int) ceil($total / $per));
       <option value="<?= e($key) ?>"<?= $filters['status'] === $key ? ' selected' : '' ?>><?= e($label) ?></option>
     <?php endforeach; ?>
   </select>
-  <label class="sr-only" for="fb">الفرع</label>
-  <select id="fb" name="branch">
-    <option value="0">الفرعين</option>
-    <?php foreach (branches() as $id => $b): ?>
-      <option value="<?= (int) $id ?>"<?= (int) $filters['branch'] === (int) $id ? ' selected' : '' ?>><?= e($b['name']) ?></option>
-    <?php endforeach; ?>
-  </select>
+  <?php if (sees_all_branches()): ?>
+    <label class="sr-only" for="fb">الفرع</label>
+    <select id="fb" name="branch">
+      <option value="0">الفرعين</option>
+      <?php foreach (branches() as $id => $b): ?>
+        <option value="<?= (int) $id ?>"<?= (int) $filters['branch'] === (int) $id ? ' selected' : '' ?>><?= e($b['name']) ?></option>
+      <?php endforeach; ?>
+    </select>
+  <?php endif; ?>
   <button class="btn btn-small">عرض</button>
 </form>
 

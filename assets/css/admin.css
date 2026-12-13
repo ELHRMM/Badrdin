@@ -131,3 +131,11 @@ body.admin-plain { background: var(--ink) url("../img/pattern.svg") center / 260
 .bands { display: grid; gap: 10px; }
 .band-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; }
 .band-row span { color: var(--ink-soft); font-size: 0.85rem; }
+
+.tabs-static {
+  display: inline-block; padding: 8px 16px; border-radius: 999px;
+  background: rgba(237, 106, 30, .12); color: var(--flame); font-weight: 700; font-size: .9rem;
+}
+.table tr.is-off { opacity: .5; }
+.inline { display: inline; }
+.rail-brand .brand-logo { height: 26px; width: auto; }

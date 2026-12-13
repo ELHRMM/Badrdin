@@ -60,7 +60,7 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
     </button>
 
     <a class="brand" href="<?= e(r('home')) ?>">
-      <span class="brand-mark" aria-hidden="true"><?= is_en() ? 'BD' : 'بد' ?></span>
+      <img class="brand-logo" src="<?= e(url('assets/img/logo-wide.png')) ?>" alt="" width="68" height="30">
       <span class="brand-text">
         <strong><?= e(is_en() ? 'Badr El Din' : 'محمصة بدر الدين') ?></strong>
         <small><?= e(is_en() ? 'ROASTERY' : 'BADR EL DIN ROASTERY') ?></small>
@@ -108,7 +108,7 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
   <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="<?= e(t('القايمة')) ?>">
     <header class="drawer-head">
       <span class="brand">
-        <span class="brand-mark" aria-hidden="true"><?= is_en() ? 'BD' : 'بد' ?></span>
+        <img class="brand-logo" src="<?= e(url('assets/img/logo-wide.png')) ?>" alt="" width="68" height="30">
         <span class="brand-text">
           <strong><?= e(t('محمصة بدر الدين')) ?></strong>
           <small>BADR EL DIN ROASTERY</small>
@@ -125,12 +125,6 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
       <a href="<?= e(r('branches')) ?>"><span class="dn-ico" aria-hidden="true">◎</span> <?= e(t('فروعنا')) ?></a>
     </nav>
 
-    <p class="drawer-label"><?= e(t('الأقسام')) ?></p>
-    <nav class="drawer-cats" aria-label="<?= e(t('أقسام المنتجات')) ?>">
-      <?php foreach (categories() as $c): ?>
-        <a href="<?= e(r('shop', ['c' => $c['slug']])) ?>"><?= e(tr_name($c)) ?></a>
-      <?php endforeach; ?>
-    </nav>
 
     <div class="drawer-foot">
       <?php $waNumber = setting('whatsapp_order_number'); ?>
@@ -197,14 +191,6 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
       <p><?= e(is_en() ? 'We roast every day in small batches and weigh it in front of you. Order online from New Cairo or Maadi.' : 'بنحمّص كل يوم على دفعات صغيرة، وبنوزنلك قدامك. اطلب أونلاين من التجمع أو زهراء المعادي.') ?></p>
     </div>
     <div class="foot-col">
-      <h3><?= e(t('الأقسام')) ?></h3>
-      <ul>
-        <?php foreach (array_slice(categories(), 0, 5) as $c): ?>
-          <li><a href="<?= e(r('shop', ['c' => $c['slug']])) ?>"><?= e(tr_name($c)) ?></a></li>
-        <?php endforeach; ?>
-      </ul>
-    </div>
-    <div class="foot-col">
       <h3><?= e(t('فروعنا')) ?></h3>
       <ul>
         <?php foreach (branches() as $id => $b): $info = branch_info((int) $id); ?>
@@ -212,7 +198,9 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
             <b><?= e(tr_branch((int) $id)) ?></b><br>
             <?= e($info['area']) ?>
             <?php if ($info['map'] !== ''): ?>
-              <br><a href="<?= e($info['map']) ?>" rel="noopener nofollow"><?= e(t('افتحه على الخرايط')) ?></a>
+              <br><a class="map-link" href="<?= e($info['map']) ?>" target="_blank" rel="noopener nofollow">
+<?= e(t('افتحه على الخرايط')) ?><span class="map-go" aria-hidden="true">↗</span>
+              </a>
             <?php endif; ?>
           </li>
         <?php endforeach; ?>
@@ -221,12 +209,14 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
     </div>
   </div>
   <div class="foot-base">
-    <span>© <?= date('Y') ?> <?= e(t('محمصة بدر الدين')) ?></span>
     <span class="foot-links">
       <a href="<?= e(r('terms')) ?>"><?= e(t('الشروط')) ?></a>
       <a href="<?= e(r('privacy')) ?>"><?= e(t('الخصوصية')) ?></a>
-      <a href="<?= e(r('admin')) ?>"><?= e(t('دخول الإدارة')) ?></a>
     </span>
+  </div>
+  <div class="foot-credit">
+    <span>© <?= date('Y') ?> <?= e(t('محمصة بدر الدين')) ?></span>
+    <span dir="ltr">Coded by 3laa Nashat</span>
   </div>
 </footer>
 </body>

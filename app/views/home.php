@@ -36,12 +36,10 @@ $first = $showcase[0] ?? null;
 
   <div class="show-in">
     <div class="show-copy">
-      <p class="show-eyebrow"><?= e(t('لب بدر الدين')) ?></p>
-      <h1><?= e(t('اختار لبّك')) ?></h1>
-      <p class="show-lead"><?= e(t('أربع أنواع بنحمّصهم كل يوم. لفّ الكيس بإيدك، واختار الوزن، والسعر بيتحسب قدامك.')) ?></p>
+      <h1><?= e(t('اللب اللي بتحبه')) ?></h1>
+      <p class="show-lead"><?= e(t('لفّ الكيس بإيدك، واختار الوزن، والسعر بيتحسب قدامك.')) ?></p>
       <div class="show-actions">
         <a class="btn btn-main" href="<?= e(r('shop')) ?>"><?= e(t('شوف كل الأصناف')) ?></a>
-        <a class="btn btn-ghost" href="#branches"><?= e(t('فروعنا فين')) ?></a>
       </div>
     </div>
 

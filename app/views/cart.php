@@ -61,6 +61,39 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
     </div>
   </form>
 
+  <?php if (!empty($withIt)): ?>
+    <section class="with-it" aria-labelledby="with-it-h">
+      <div class="with-it-head">
+        <h2 id="with-it-h"><?= e(t('دايمًا بيتطلب مع')) ?></h2>
+        <p><?= e(t('ناس كتير طلبوا دول مع اللي في سلتك')) ?></p>
+      </div>
+      <div class="with-it-row">
+        <?php foreach ($withIt as $p): ?>
+          <?php $qty = default_qty($p); ?>
+          <article class="wi-card">
+            <a class="wi-art" href="<?= e(r('product', ['slug' => $p['slug']])) ?>">
+              <?php $img = product_image($p); ?>
+              <?php if ($img !== null): ?>
+                <img src="<?= e($img) ?>" alt="" loading="lazy" width="120" height="120">
+              <?php else: ?>
+                <span class="wi-mark" aria-hidden="true"><?= e(product_mark(tr_name($p))) ?></span>
+              <?php endif; ?>
+            </a>
+            <h3><a href="<?= e(r('product', ['slug' => $p['slug']])) ?>"><?= e(tr_name($p)) ?></a></h3>
+            <p class="wi-price"><?= e(money_short_l(price_for($p, $qty))) ?> <small><?= e(qty_label_l($p, $qty)) ?></small></p>
+            <form method="post" action="<?= e(r('cart.add')) ?>">
+              <?= csrf_field() ?>
+              <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+              <input type="hidden" name="qty" value="<?= (int) $qty ?>">
+              <input type="hidden" name="back" value="<?= e(r_raw('cart')) ?>">
+              <button class="btn btn-ghost btn-small"><?= e(t('زوّده')) ?></button>
+            </form>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    </section>
+  <?php endif; ?>
+
   <aside class="summary">
     <h2><?= e(t('الحساب')) ?></h2>
     <dl>

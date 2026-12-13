@@ -18,7 +18,7 @@
     <h2>بيانات الحساب</h2>
     <dl class="facts">
       <div><dt>اسم المستخدم</dt><dd><?= e($user['username']) ?></dd></div>
-      <div><dt>الصلاحية</dt><dd><?= e($user['role'] === 'owner' ? 'صاحب المحمصة' : 'مدير') ?></dd></div>
+      <div><dt>الصلاحية</dt><dd><?= $user['role'] === 'owner' ? 'OWNER' : e('مدير فرع ' . branch_name((int) ($user['branch'] ?? 0))) ?></dd></div>
       <div><dt>آخر دخول</dt><dd><?= $user['last_login'] ? e(ar_date((int) $user['last_login'])) : '—' ?></dd></div>
     </dl>
     <p class="muted">الجلسة بتنتهي لوحدها بعد ساعتين من غير نشاط.</p>

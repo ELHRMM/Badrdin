@@ -2,17 +2,20 @@
 /** @var string $content @var array $user */
 $flash = flash();
 $route = preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'admin'));
-$isOwner = ($user['role'] ?? '') === 'owner';
+$isOwner  = ($user['role'] ?? '') === 'owner';
+$myBranch = (int) ($user['branch'] ?? 0);
+$waiting  = alerts_total($myBranch > 0 ? $myBranch : current_branch());
 $items = [
     'admin'          => 'نظرة عامة',
     'admin.orders'   => 'الطلبات',
     'admin.products' => 'المنتجات والأسعار',
-    'admin.banners'  => 'بانرات العروض',
-    'admin.coupons'  => 'أكواد الخصم',
-    'admin.alerts'   => 'مستنيين المتاح' . (alerts_total(current_branch()) > 0 ? ' (' . alerts_total(current_branch()) . ')' : ''),
+    'admin.alerts'   => 'مستنيين المتاح' . ($waiting > 0 ? ' (' . $waiting . ')' : ''),
     'admin.report'   => 'تقرير المبيعات',
 ];
 if ($isOwner) {
+    $items['admin.banners']  = 'بانرات العروض';
+    $items['admin.coupons']  = 'أكواد الخصم';
+    $items['admin.users']    = 'المستخدمين';
     $items['admin.messages'] = 'سجل الرسائل';
     $items['admin.settings'] = 'الإعدادات والتأكيد';
     $items['admin.audit']    = 'سجل العمليات';
@@ -37,7 +40,7 @@ $items['admin.account'] = 'حسابي';
 <div class="shell">
   <aside class="rail">
     <a class="rail-brand" href="<?= e(r('home')) ?>">
-      <span class="brand-mark" aria-hidden="true">بد</span>
+      <img class="brand-logo" src="<?= e(url('assets/img/logo-wide.png')) ?>" alt="" width="60" height="26">
       <span>محمصة بدر الدين</span>
     </a>
     <nav class="rail-nav">
@@ -54,7 +57,10 @@ $items['admin.account'] = 'حسابي';
   <div class="work">
     <header class="work-head">
       <h1><?= e($title ?? '') ?></h1>
-      <p class="who"><?= e($user['name'] ?? '') ?> — <?= e($isOwner ? 'صاحب المحمصة' : 'مدير') ?></p>
+      <p class="who">
+        <?= e($user['name'] ?? '') ?> —
+        <?= $isOwner ? 'OWNER' : e('مدير فرع ' . branch_name($myBranch)) ?>
+      </p>
     </header>
     <?php if ($flash !== null): ?><div class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></div><?php endif; ?>
     <?= $content ?>

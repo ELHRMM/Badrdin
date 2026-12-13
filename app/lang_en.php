@@ -328,4 +328,7 @@ return [
     'الصفحة غير موجودة' => 'Page not found',
     'الصفحة اللي بتدوّر عليها مش موجودة، يمكن اتغيّر الرابط.' => 'The page you are after does not exist — the link may have changed.',
     'رجوع للرئيسية' => 'Back home',    'ممنوع الوصول' => 'Access denied',    'انتهت صلاحية الصفحة' => 'Page expired',    'محاولات كتير' => 'Too many attempts',    'عطل مؤقت' => 'Temporary glitch',
+    'اللب اللي بتحبه' => 'The seeds you love',
+    'لفّ الكيس بإيدك، واختار الوزن، والسعر بيتحسب قدامك.' => 'Spin the pouch, pick a weight, and watch the price update.',
+    'اسحب بصباعك على الفنجان، أو سيب الباريستا يرسملك ورقة شجر.' => 'Drag across the cup, or let the barista pour you a rosetta.',    'دايمًا بيتطلب مع' => 'Often ordered with',    'ناس كتير طلبوا دول مع اللي في سلتك' => 'Other people added these to the same order',    'زوّده' => 'Add',
 ];

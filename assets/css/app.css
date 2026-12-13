@@ -1099,10 +1099,76 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
   .brand-text small { display: none; }
   .top-account { display: none; }
 }
-@media (max-width: 430px) {
-  .brand-text strong { font-size: 0.92rem; max-width: 42vw; }
-  .top-in { gap: 8px; }
+@media (max-width: 470px) {
+  .top-in .brand-text { display: none; }   /* اللوجو بقى هو اللي بيعرّف في الهيدر */
+  .top-in { gap: 9px; }
 }
-@media (max-width: 340px) {
-  .brand-text { display: none; }
+
+/* اللوجو في الهيدر */
+.brand-logo {
+  height: 30px; width: auto; flex: none; display: block;
+  filter: drop-shadow(0 2px 6px rgba(46, 26, 16, 0.18));
 }
+@media (max-width: 430px) { .brand-logo { height: 26px; } }
+
+/* لينك الخرايط يبان إنه لينك */
+.map-link {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 8px;
+  padding: 7px 14px; border: 1.5px solid currentColor; border-radius: 999px;
+  font-weight: 700; font-size: 0.84rem; text-decoration: none; color: var(--flame);
+  transition: background .16s, color .16s;
+}
+.map-link:hover, .map-link:focus-visible { background: var(--flame); color: #fff; }
+.map-link .map-go { font-size: 0.95em; line-height: 1; }
+
+/* سطر الحقوق تحت خالص */
+.foot-credit {
+  border-top: 1px solid var(--line);
+  padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 4px;
+  align-items: center; text-align: center;
+  font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.01em;
+}
+.foot-credit span:last-child { opacity: .8; }
+
+/* تنبيهات سريعة بعد الإضافة للسلة */
+.toast-stack {
+  position: fixed; inset-inline: 0; bottom: calc(var(--tabbar-h, 64px) + 70px);
+  z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none; padding: 0 16px;
+}
+.toast {
+  background: var(--ink); color: var(--shell); padding: 11px 18px; border-radius: 999px;
+  font-size: 0.9rem; font-weight: 600; box-shadow: 0 12px 30px rgba(46, 26, 16, 0.3);
+  animation: toast-in 0.26s cubic-bezier(.22,.61,.36,1) both; max-width: 100%;
+}
+.toast.is-bad { background: var(--ember); }
+.toast.out { animation: toast-out 0.4s ease forwards; }
+@keyframes toast-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes toast-out { to { transform: translateY(-6px); opacity: 0; } }
+.btn.is-busy { opacity: .7; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .toast, .toast.out { animation: none; } }
+
+/* دايمًا بيتطلب مع */
+.with-it { grid-column: 1 / -1; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.with-it-head h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 800; font-size: 1.12rem; }
+.with-it-head p { margin: 0 0 14px; font-size: 0.86rem; color: var(--ink-soft); }
+.with-it-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(148px, 1fr);
+  gap: 12px; overflow-x: auto; padding-bottom: 6px;
+  scroll-snap-type: x mandatory; scrollbar-width: thin;
+}
+.with-it-row::-webkit-scrollbar { height: 5px; }
+.with-it-row::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 9px; }
+.wi-card {
+  scroll-snap-align: start; background: var(--shell-2); border: 1px solid var(--line);
+  border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 7px; text-align: center;
+}
+.wi-art { display: grid; place-items: center; height: 104px; overflow: hidden; border-radius: 13px; background: var(--shell); }
+.wi-art img { width: auto; height: 100%; object-fit: contain; }
+.wi-mark { font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: var(--brass); }
+.wi-card h3 { margin: 0; font-size: 0.9rem; font-weight: 700; line-height: 1.35; }
+.wi-card h3 a { text-decoration: none; color: inherit; }
+.wi-price { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--flame); }
+.wi-price small { font-weight: 400; color: var(--ink-soft); font-size: 0.76rem; }
+.wi-card form { margin-top: auto; }
+.wi-card .btn { width: 100%; justify-content: center; }

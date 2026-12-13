@@ -1,10 +1,14 @@
 <?php /** @var array $rows @var int $branch */ ?>
 <div class="block-head">
+  <?php if (sees_all_branches()): ?>
   <nav class="tabs" aria-label="الفرع">
     <?php foreach (branches() as $id => $b): ?>
       <a href="<?= e(r('admin.alerts', ['branch' => $id])) ?>"<?= (int) $id === $branch ? ' aria-current="page"' : '' ?>><?= e($b['name']) ?></a>
     <?php endforeach; ?>
   </nav>
+  <?php else: ?>
+    <span class="tabs-static">فرع <?= e(branch_name($branch)) ?></span>
+  <?php endif; ?>
 </div>
 
 <p class="muted">

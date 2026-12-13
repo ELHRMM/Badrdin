@@ -1,10 +1,14 @@
 <?php /** @var array $products @var int $branch */ ?>
 <div class="block-head">
+  <?php if (sees_all_branches()): ?>
   <nav class="tabs" aria-label="الفرع">
     <?php foreach (branches() as $id => $b): ?>
       <a href="<?= e(r('admin.products', ['branch' => $id])) ?>"<?= (int) $id === $branch ? ' aria-current="page"' : '' ?>><?= e($b['name']) ?></a>
     <?php endforeach; ?>
   </nav>
+  <?php else: ?>
+    <span class="tabs-static">فرع <?= e(branch_name($branch)) ?></span>
+  <?php endif; ?>
   <a class="btn btn-main btn-small" href="<?= e(r('admin.product')) ?>">منتج جديد</a>
 </div>
 

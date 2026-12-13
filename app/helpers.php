@@ -75,7 +75,8 @@ function url(string $path = '/'): string
 function r(string $route, array $params = []): string
 {
     $query = array_merge(['r' => $route], $params);
-    return url('index.php?' . http_build_query($query, '', '&amp;', PHP_QUERY_RFC3986));
+    // الفاصل عادي (&) لأن كل استخدام بيمرّ على e() اللي بيهرّبه لـ&amp;
+    return url('index.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986));
 }
 
 /** نفس الرابط بدون تهريب & — للاستخدام في redirect. */
@@ -356,4 +357,23 @@ function site_url(string $path = ''): string
         $base   = $scheme . '://' . $host;
     }
     return $base . '/' . ltrim($path, '/');
+}
+
+/** الطلب جاي من جافاسكريبت ومستني JSON؟ */
+function wants_json(): bool
+{
+    if (($_POST['ajax'] ?? $_GET['ajax'] ?? '') === '1') {
+        return true;
+    }
+    return str_contains((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''), 'XMLHttpRequest');
+}
+
+/** يرجّع JSON ويقف. */
+function json_out(array $data, int $code = 200): void
+{
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
 }
