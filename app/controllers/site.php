@@ -454,6 +454,12 @@ function page_done(): void
 function page_track(): void
 {
     $token = clean_text($_GET['t'] ?? '', 40);
+
+    // الكود قصير، فبنمنع حد يجرّب أكواد عشوائية لحد ما يوصل لطلب حد تاني
+    if ($token !== '' && !rate_limit('track-link:' . client_ip(), 60, 600)) {
+        abort(429, 'محاولات كتير. استنى شوية وجرّب تاني.');
+    }
+
     $order = $token !== '' ? order_by_token($token) : null;
     $list = [];
     if ($order === null && !empty($_SESSION['track_list'])) {
@@ -535,6 +541,11 @@ function action_track_status(): void
 {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
+    if (!rate_limit('track-api:' . client_ip(), 300, 600)) {
+        http_response_code(429);
+        echo json_encode(['error' => 'slow_down']);
+        return;
+    }
     $order = order_by_token(clean_text($_GET['t'] ?? '', 40));
     if ($order === null) {
         http_response_code(404);

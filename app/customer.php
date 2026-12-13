@@ -291,3 +291,84 @@ function remember_gc(): void
 {
     q('DELETE FROM remember_tokens WHERE expires_at < ?', [now()]);
 }
+
+/* ================= قايمة العملاء في لوحة الإدارة ================= */
+
+/**
+ * بحث وفلترة العملاء مع إحصائياتهم.
+ *
+ * @param array{q?:string,has?:string,branch?:int,sort?:string} $f
+ * @return array{rows:array<int,array<string,mixed>>,total:int}
+ */
+function customers_board(array $f = [], int $page = 1, int $per = 40): array
+{
+    $q      = trim((string) ($f['q'] ?? ''));
+    $has    = (string) ($f['has'] ?? '');
+    $branch = (int) ($f['branch'] ?? 0);
+    $sort   = (string) ($f['sort'] ?? 'new');
+
+    $where  = ['1 = 1'];
+    $params = [];
+
+    if ($q !== '') {
+        $where[]  = '(c.name LIKE ? OR c.phone LIKE ? OR c.email LIKE ?)';
+        $like     = '%' . $q . '%';
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+    }
+    if ($has === 'email') {
+        $where[] = "c.email IS NOT NULL AND c.email <> ''";
+    } elseif ($has === 'account') {
+        $where[] = 'c.password_hash IS NOT NULL';
+    } elseif ($has === 'orders') {
+        $where[] = '(SELECT COUNT(*) FROM orders o WHERE o.phone = c.phone) > 0';
+    }
+    // مستخدم الفرع يشوف عملاء فرعه بس
+    if ($branch > 0) {
+        $where[]  = 'EXISTS (SELECT 1 FROM orders o WHERE o.phone = c.phone AND o.branch = ?)';
+        $params[] = $branch;
+    }
+
+    $order = match ($sort) {
+        'spend' => 'spent DESC, c.id DESC',
+        'count' => 'orders_done DESC, c.id DESC',
+        'name'  => 'c.name COLLATE NOCASE ASC',
+        default => 'c.id DESC',
+    };
+    if (db_driver() === 'mysql' && $sort === 'name') {
+        $order = 'c.name ASC';
+    }
+
+    $sql = 'SELECT c.*,
+              (SELECT COUNT(*) FROM orders o WHERE o.phone = c.phone AND o.status <> \'cancelled\') AS orders_done,
+              (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.phone = c.phone AND o.status <> \'cancelled\') AS spent,
+              (SELECT MAX(o.created_at) FROM orders o WHERE o.phone = c.phone) AS last_order
+            FROM customers c
+            WHERE ' . implode(' AND ', $where) . '
+            ORDER BY ' . $order;
+
+    $total = (int) (scalar('SELECT COUNT(*) FROM customers c WHERE ' . implode(' AND ', $where), $params) ?? 0);
+    $rows  = all($sql . ' LIMIT ' . (int) $per . ' OFFSET ' . (int) (($page - 1) * $per), $params);
+
+    return ['rows' => $rows, 'total' => $total];
+}
+
+/** كل العملاء بالفلاتر دي من غير صفحات — للتصدير. */
+function customers_all(array $f = []): array
+{
+    return customers_board($f, 1, 100000)['rows'];
+}
+
+/** أرقام سريعة فوق الصفحة. */
+function customers_stats(int $branch = 0): array
+{
+    $extra  = $branch > 0 ? ' AND EXISTS (SELECT 1 FROM orders o WHERE o.phone = c.phone AND o.branch = ' . (int) $branch . ')' : '';
+    $month  = now() - (30 * 86400);
+    return [
+        'all'     => (int) (scalar('SELECT COUNT(*) FROM customers c WHERE 1 = 1' . $extra) ?? 0),
+        'emails'  => (int) (scalar("SELECT COUNT(*) FROM customers c WHERE c.email IS NOT NULL AND c.email <> ''" . $extra) ?? 0),
+        'account' => (int) (scalar('SELECT COUNT(*) FROM customers c WHERE c.password_hash IS NOT NULL' . $extra) ?? 0),
+        'new30'   => (int) (scalar('SELECT COUNT(*) FROM customers c WHERE c.created_at >= ?' . $extra, [$month]) ?? 0),
+    ];
+}

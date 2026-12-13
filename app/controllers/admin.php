@@ -602,6 +602,74 @@ function admin_order_delete(): void
     redirect(r_raw('admin.orders'));
 }
 
+/* ================= العملاء ================= */
+
+function admin_customers(): void
+{
+    $user   = require_admin();
+    $branch = sees_all_branches() ? (int) ($_GET['branch'] ?? 0) : user_branch();
+    $page   = max(1, (int) ($_GET['page'] ?? 1));
+    $f = [
+        'q'      => clean_text($_GET['q'] ?? '', 60),
+        'has'    => in_array($_GET['has'] ?? '', ['email', 'account', 'orders'], true) ? (string) $_GET['has'] : '',
+        'branch' => $branch,
+        'sort'   => in_array($_GET['sort'] ?? '', ['new', 'spend', 'count', 'name'], true) ? (string) $_GET['sort'] : 'new',
+    ];
+    $per   = 40;
+    $board = customers_board($f, $page, $per);
+
+    render('admin/customers', [
+        'title'   => 'العملاء',
+        'user'    => $user,
+        'rows'    => $board['rows'],
+        'total'   => $board['total'],
+        'pages'   => (int) max(1, ceil($board['total'] / $per)),
+        'page'    => $page,
+        'filters' => $f,
+        'stats'   => customers_stats($branch),
+    ], 'admin/layout');
+}
+
+/** تصدير العملاء CSV — بنفس الفلاتر اللي على الشاشة. */
+function admin_customers_export(): void
+{
+    $user   = require_admin();
+    $branch = sees_all_branches() ? (int) ($_GET['branch'] ?? 0) : user_branch();
+    $f = [
+        'q'      => clean_text($_GET['q'] ?? '', 60),
+        'has'    => in_array($_GET['has'] ?? '', ['email', 'account', 'orders'], true) ? (string) $_GET['has'] : '',
+        'branch' => $branch,
+        'sort'   => in_array($_GET['sort'] ?? '', ['new', 'spend', 'count', 'name'], true) ? (string) $_GET['sort'] : 'new',
+    ];
+    $rows = customers_all($f);
+    audit((string) $user['username'], 'customers_export', count($rows) . ' عميل');
+
+    $name = 'badr-customers-' . date('Y-m-d') . '.csv';
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $name . '"');
+    header('Cache-Control: no-store');
+
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");          // علشان إكسل يقرا العربي صح
+    fputcsv($out, ['الاسم', 'الموبايل', 'الموبايل بالكود الدولي', 'الإيميل', 'عدد الطلبات',
+                   'إجمالي المشتريات', 'آخر طلب', 'عنده حساب', 'تاريخ التسجيل', 'العنوان']);
+    foreach ($rows as $r) {
+        fputcsv($out, [
+            (string) ($r['name'] ?? ''),
+            (string) ($r['phone'] ?? ''),
+            phone_intl((string) ($r['phone'] ?? '')),
+            (string) ($r['email'] ?? ''),
+            (int) ($r['orders_done'] ?? 0),
+            number_format(((int) ($r['spent'] ?? 0)) / 100, 2, '.', ''),
+            !empty($r['last_order']) ? date('Y-m-d', (int) $r['last_order']) : '',
+            !empty($r['password_hash']) ? 'نعم' : 'لا',
+            !empty($r['created_at']) ? date('Y-m-d', (int) $r['created_at']) : '',
+            (string) ($r['address'] ?? ''),
+        ]);
+    }
+    fclose($out);
+}
+
 /* ================= أكواد الخصم ================= */
 
 function admin_coupons(): void

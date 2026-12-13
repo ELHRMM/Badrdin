@@ -10,6 +10,7 @@ $items = [
     'admin.orders'   => 'الطلبات',
     'admin.products' => 'المنتجات والأسعار',
     'admin.alerts'   => 'مستنيين المتاح' . ($waiting > 0 ? ' (' . $waiting . ')' : ''),
+    'admin.customers' => 'العملاء',
     'admin.report'   => 'تقرير المبيعات',
 ];
 if ($isOwner) {

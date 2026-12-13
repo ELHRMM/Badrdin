@@ -12,7 +12,7 @@ function order_create(array $customer, array $lines, int $branch): array
     [$fee, $km] = delivery_fee($branch, $subtotal - $discount, $customer['fulfilment'], $lat, $lng);
     $total    = max(0, $subtotal - $discount) + $fee;
     $now      = now();
-    $token    = bin2hex(random_bytes(16));
+    $token    = order_token();
     $ref      = order_ref();
 
     db()->beginTransaction();
@@ -79,8 +79,15 @@ function order_ref(): string
 
 function order_by_token(string $token): ?array
 {
-    if (preg_match('/^[a-f0-9]{32}$/', $token) !== 1) {
+    $token = trim($token);
+    // الأكواد الجديدة ٨ حروف كبيرة وأرقام، والقديمة ٣٢ hex — الاتنين شغّالين
+    $short = preg_match('/^[A-Z0-9]{6,12}$/', mb_strtoupper($token)) === 1;
+    $long  = preg_match('/^[a-f0-9]{32}$/', $token) === 1;
+    if (!$short && !$long) {
         return null;
+    }
+    if ($short) {
+        $token = mb_strtoupper($token);     // العميل ممكن يكتبه صغير
     }
     return one('SELECT * FROM orders WHERE token = ?', [$token]);
 }
@@ -424,6 +431,26 @@ function bought_with(array $productIds, int $branch, int $limit = 6): array
  * مسح طلب نهائيًا (المالك بس). بيرجّع الكميات للمخزن لو الطلب لسه مش ملغي،
  * وبيشيل كل حاجة مرتبطة بيه.
  */
+/**
+ * كود متابعة قصير: ٨ حروف وأرقام من غير الحروف اللي بتتلخبط (I, L, O, 0, 1)
+ * علشان الرابط يبقى قصير ويتقال في التليفون من غير غلط.
+ */
+function order_token(): string
+{
+    $abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    $max = strlen($abc) - 1;
+    for ($try = 0; $try < 12; $try++) {
+        $token = '';
+        for ($i = 0; $i < 8; $i++) {
+            $token .= $abc[random_int(0, $max)];
+        }
+        if ((int) (scalar('SELECT COUNT(*) FROM orders WHERE token = ?', [$token]) ?? 0) === 0) {
+            return $token;
+        }
+    }
+    return bin2hex(random_bytes(16));   // مستحيل عمليًا، بس احتياطي
+}
+
 function order_delete(int $orderId, string $actor): bool
 {
     $order = order_by_id($orderId);

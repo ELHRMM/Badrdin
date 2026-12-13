@@ -158,3 +158,19 @@ body.admin-plain { background: var(--ink) url("../img/pattern.svg") center / 260
 }
 .danger-form b { display: block; color: #8c2a2a; }
 .danger-form span { font-size: 0.82rem; color: var(--ink-soft); }
+
+/* صفحة العملاء */
+.cust-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px; margin-bottom: 16px;
+}
+.cust-stats .stat {
+  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 14px; text-align: center;
+}
+.cust-stats .stat b { display: block; font-size: 1.5rem; color: var(--flame); line-height: 1.2; }
+.cust-stats .stat span { font-size: 0.8rem; color: var(--ink-soft); }
+.tag-acc {
+  display: inline-block; margin-inline-start: 6px; padding: 1px 7px; border-radius: 999px;
+  background: #efe6d8; color: #6b4a2e; font-size: 0.7rem; font-weight: 600; vertical-align: middle;
+}
