@@ -43,6 +43,14 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
         <input id="wa_template" name="wa_template" maxlength="60" value="<?= e(setting('wa_template')) ?>" autocomplete="off">
       </div>
       <div class="field">
+        <label for="wa_kind">نوع القالب</label>
+        <select id="wa_kind" name="wa_kind">
+          <option value="auth"<?= setting('wa_kind', 'auth') === 'auth' ? ' selected' : '' ?>>تحقق (Authentication) — فيه زرار نسخ الكود</option>
+          <option value="plain"<?= setting('wa_kind', 'auth') === 'plain' ? ' selected' : '' ?>>عادي (Utility) — من غير زرار</option>
+        </select>
+        <small class="hint">لو عملت القالب من نوع Authentication سيبها على «تحقق».</small>
+      </div>
+      <div class="field">
         <label for="wa_lang">لغة القالب</label>
         <input id="wa_lang" name="wa_lang" maxlength="10" value="<?= e(setting('wa_lang', 'ar')) ?>">
       </div>

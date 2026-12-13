@@ -152,6 +152,23 @@ function send_whatsapp(string $phone, string $text): array
         if (preg_match('/\b(\d{6})\b/', $text, $m) === 1) {
             $code = $m[1];
         }
+        $value      = $code !== '' ? $code : mb_substr($text, 0, 120);
+        $components = [[
+            'type'       => 'body',
+            'parameters' => [['type' => 'text', 'text' => $value]],
+        ]];
+
+        // قوالب «التحقق» في واتساب لازم يتبعت معاها زرار نسخ الكود،
+        // وإلا ميتا بترفض الرسالة بخطأ 132000
+        if (setting('wa_kind', 'auth') === 'auth' && $code !== '') {
+            $components[] = [
+                'type'       => 'button',
+                'sub_type'   => 'url',
+                'index'      => '0',
+                'parameters' => [['type' => 'text', 'text' => $code]],
+            ];
+        }
+
         $payload = [
             'messaging_product' => 'whatsapp',
             'to'                => $to,
@@ -159,10 +176,7 @@ function send_whatsapp(string $phone, string $text): array
             'template'          => [
                 'name'       => $template,
                 'language'   => ['code' => setting('wa_lang', 'ar')],
-                'components' => [[
-                    'type'       => 'body',
-                    'parameters' => [['type' => 'text', 'text' => $code !== '' ? $code : mb_substr($text, 0, 120)]],
-                ]],
+                'components' => $components,
             ],
         ];
     } else {
