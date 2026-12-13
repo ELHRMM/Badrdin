@@ -11,8 +11,8 @@ $branchName = tr_branch(current_branch());
     <div class="cta-apps">
       <a class="btn btn-main" href="<?= e(r('shop')) ?>"><?= e(t('اطلب من الموقع')) ?></a>
       <span class="app-btn" aria-disabled="true">
-        <?= e(is_en() ? 'Instashop' : 'انستاشوب') ?> — <?= e($branchName) ?>
-        <small><?= e(t('قريبًا')) ?></small>
+        <?= e(is_en() ? 'Instashop' : 'انستاشوب') ?>
+        <small><?= e($branchName) ?> · <?= e(t('قريبًا')) ?></small>
       </span>
     </div>
   </div>

@@ -692,7 +692,8 @@ input, select, textarea, button { min-width: 0; max-width: 100%; }
 }
 .cta-copy h2 { color: #fff; margin: 0 0 8px; }
 .cta-copy p { margin: 0; color: rgba(255, 255, 255, 0.88); max-width: 40ch; }
-.cta-apps { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.cta-apps { display: flex; flex-wrap: nowrap; gap: 10px; justify-content: flex-end; align-items: stretch; }
+.cta-apps > * { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 .cta-apps .btn-main { background: var(--ink); color: var(--shell); }
 .cta-apps .btn-main:hover { background: #1a0e07; }
 .app-btn {
@@ -762,7 +763,11 @@ input, select, textarea, button { min-width: 0; max-width: 100%; }
 @media (max-width: 1000px) {
   .map-in { grid-template-columns: 1fr; }
   .cta-in { grid-template-columns: 1fr; }
-  .cta-apps { justify-content: flex-start; }
+  .cta-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cta-apps > * { width: 100%; white-space: nowrap; }
+  .cta-apps .btn-main { padding-inline: 12px; font-size: 0.92rem; }
+  .app-btn { padding: 8px 10px; font-size: 0.9rem; }
+  .app-btn small { font-size: 0.68rem; }
   .latte { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
@@ -808,9 +813,11 @@ input, select, textarea, button { min-width: 0; max-width: 100%; }
 
 .tabbar { display: none; }
 .cart-bar { display: none; }
+.cart-bar[hidden] { display: none !important; }
 
 @media (max-width: 860px) {
   body { padding-bottom: 108px; }
+  body:has(.cart-bar[hidden]) { padding-bottom: 78px; }
   .tabbar {
     position: fixed; inset-inline: 10px; bottom: 10px; z-index: 50;
     display: grid; grid-template-columns: repeat(4, 1fr);
