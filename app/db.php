@@ -292,8 +292,30 @@ function db_install(): void
 }
 
 /** أعمدة اتضافت بعد الإصدار الأول — بتتزاد لوحدها على قواعد قديمة. */
+function db_remember_table(): void
+{
+    $mysql = db_driver() === 'mysql';
+    $pk    = $mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $txt   = $mysql ? 'VARCHAR(191)' : 'TEXT';
+    q("CREATE TABLE IF NOT EXISTS remember_tokens (
+        id $pk,
+        customer_id INT NOT NULL,
+        selector $txt NOT NULL UNIQUE,
+        validator_hash $txt NOT NULL,
+        expires_at INT NOT NULL,
+        created_at INT NOT NULL,
+        used_at INT NOT NULL
+    )");
+    try {
+        q('CREATE INDEX idx_remember_customer ON remember_tokens(customer_id)');
+    } catch (PDOException $e) {
+        // الفهرس موجود
+    }
+}
+
 function db_migrate(): void
 {
+    db_remember_table();
     $cols = [
         ['users', 'branch', 'INTEGER NOT NULL DEFAULT 0'],
         ['products', 'name_en', db_driver() === 'mysql' ? 'VARCHAR(191) NULL' : 'TEXT'],
@@ -361,6 +383,7 @@ function db_seed(): void
     setting_set('prep_minutes', '20');
     setting_set('delivery_bands', '3:2500|6:3500|10:4500|99:6000');
     setting_set('delivery_default', '3500');
+    setting_set('site_url', 'https://badralden.com');
     setting_set('open_from', '10:00');
     setting_set('open_to', '00:00');
     setting_set('closed_blocks_orders', '1');

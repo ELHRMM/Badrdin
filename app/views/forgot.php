@@ -3,7 +3,7 @@
   <div class="page-head-in">
     <p class="auth-kicker"><?= e(t('نسيت كلمة المرور')) ?></p>
     <h1><?= e(t('هنرجّعلك حسابك')) ?></h1>
-    <p><?= e(t('هنبعتلك كود على موبايلك، وبعدها تعمل كلمة مرور جديدة.')) ?></p>
+    <p><?= e(t('هنبعتلك كود على الإيميل، وبعدها تعمل كلمة مرور جديدة.')) ?></p>
   </div>
 </section>
 
@@ -13,7 +13,10 @@
       <form method="post" action="<?= e(r('forgot.verify')) ?>">
         <?= csrf_field() ?>
         <h2><?= e(t('اكتب الكود')) ?></h2>
-        <?php if ($channel === 'log'): ?>
+        <?php if (($pending['where'] ?? '') !== ''): ?>
+          <p class="hint"><?= e(t('بعتنا الكود على')) ?> <b dir="ltr"><?= e((string) $pending['where']) ?></b></p>
+        <?php endif; ?>
+        <?php if ($channel === 'log' && ($pending['where'] ?? '') === ''): ?>
           <p class="hint"><?= e(t('وضع التجربة شغّال: الكود بيتسجّل في «سجل الرسائل» بلوحة الإدارة.')) ?></p>
         <?php endif; ?>
         <label class="sr-only" for="code"><?= e(t('الكود')) ?></label>

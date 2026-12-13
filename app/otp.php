@@ -23,7 +23,7 @@ function channel_label(string $c): string
 }
 
 /** توليد كود وإرساله. يرجع [ok, message]. */
-function otp_send(string $phone, ?string $email = null): array
+function otp_send(string $phone, ?string $email = null, ?string $via = null, string $purpose = 'order'): array
 {
     $limits = app_config('limits');
     if (!rate_limit('otp:' . $phone, $limits['otp_per_hour'], 3600)) {
@@ -33,27 +33,43 @@ function otp_send(string $phone, ?string $email = null): array
         return [false, 'طلبات كتير من نفس الجهاز. استنى شوية.'];
     }
 
-    $code = (string) random_int(100000, 999999);
-    $hash = password_hash($code, PASSWORD_DEFAULT);
+    $code    = (string) random_int(100000, 999999);
+    $hash    = password_hash($code, PASSWORD_DEFAULT);
+    $channel = $via !== null && $via !== '' ? $via : otp_channel();
     q('UPDATE otp_codes SET used = 1 WHERE phone = ? AND used = 0', [$phone]);
     q(
         'INSERT INTO otp_codes(phone, code_hash, channel, attempts, used, expires_at, created_at) VALUES(?,?,?,0,0,?,?)',
-        [$phone, $hash, otp_channel(), now() + $limits['otp_ttl'], now()]
+        [$phone, $hash, $channel, now() + $limits['otp_ttl'], now()]
     );
 
     $minutes = (int) ceil($limits['otp_ttl'] / 60);
-    $text    = "كود تأكيد طلبك من محمصة بدر الدين: $code\nصالح لمدة $minutes دقايق. متديهوش لحد.";
-    $target  = otp_channel() === 'email' ? (string) $email : $phone;
 
-    if (otp_channel() === 'email' && ($email === null || $email === '')) {
+    // كود تغيير كلمة المرور بيروح بالبريد بتصميم المحمصة
+    if ($channel === 'email' && $purpose === 'reset') {
+        if ($email === null || valid_email($email) === null) {
+            return [false, 'اكتب إيميل صحيح علشان نبعتلك الكود.'];
+        }
+        [$ok] = mail_reset_code($email, $code, $minutes);
+        if (!$ok) {
+            return [false, 'تعذّر إرسال الكود على الإيميل دلوقتي. جرّب تاني أو كلّمنا على الفرع.'];
+        }
+        return [true, 'بعتنالك الكود على الإيميل. بُص في سبام كمان لو مالقتهوش.'];
+    }
+
+    $text   = $purpose === 'reset'
+        ? "كود تغيير كلمة المرور في محمصة بدر الدين: $code\nصالح لمدة $minutes دقايق. متديهوش لحد."
+        : "كود تأكيد طلبك من محمصة بدر الدين: $code\nصالح لمدة $minutes دقايق. متديهوش لحد.";
+    $target = $channel === 'email' ? (string) $email : $phone;
+
+    if ($channel === 'email' && ($email === null || $email === '')) {
         return [false, 'اكتب إيميل صحيح علشان نبعتلك الكود.'];
     }
 
-    [$ok, $err] = send_message($target, $text, 'otp');
+    [$ok, $err] = send_message($target, $text, 'otp', $channel);
     if (!$ok) {
         return [false, 'تعذّر إرسال الكود دلوقتي. جرّب تاني أو كلّمنا على الفرع.'];
     }
-    return [true, otp_channel() === 'log' ? 'وضع التجربة شغّال: هتلاقي الكود في سجل الرسائل بلوحة الإدارة.' : 'بعتنالك الكود.'];
+    return [true, $channel === 'log' ? 'وضع التجربة شغّال: هتلاقي الكود في سجل الرسائل بلوحة الإدارة.' : 'بعتنالك الكود.'];
 }
 
 /** التحقق من الكود. */
@@ -86,9 +102,9 @@ function otp_verify(string $phone, string $code): array
 }
 
 /** إرسال رسالة عبر القناة المفعّلة. يرجع [ok, error]. */
-function send_message(string $target, string $text, string $purpose = 'general'): array
+function send_message(string $target, string $text, string $purpose = 'general', ?string $via = null): array
 {
-    $channel = otp_channel();
+    $channel = $via !== null && $via !== '' ? $via : otp_channel();
     $ok      = false;
     $error   = null;
 
@@ -210,7 +226,7 @@ function send_sms(string $phone, string $text): array
 }
 
 /** إيميل عبر SMTP أو دالة mail() حسب الإعداد. */
-function send_email(string $to, string $subject, string $text): array
+function send_email(string $to, string $subject, string $text, ?string $html = null): array
 {
     $to = valid_email($to) ?? '';
     if ($to === '') {
@@ -220,18 +236,26 @@ function send_email(string $to, string $subject, string $text): array
     $host = header_safe(setting('smtp_host'));
 
     if ($host === '') {
-        $headers = "From: =?UTF-8?B?" . base64_encode('محمصة بدر الدين') . "?= <$from>\r\n";
-        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-        $headers .= "MIME-Version: 1.0\r\n";
         $subjectEnc = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-        $ok = @mail($to, $subjectEnc, $text, $headers);
+        $headers  = "From: =?UTF-8?B?" . base64_encode('محمصة بدر الدين') . "?= <$from>\r\n";
+        $headers .= "MIME-Version: 1.0\r\n";
+        if ($html !== null) {
+            $boundary = 'bd' . bin2hex(random_bytes(8));
+            $headers .= "Content-Type: multipart/alternative; boundary=\"$boundary\"\r\n";
+            $body  = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n" . $text . "\r\n";
+            $body .= "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n" . $html . "\r\n--$boundary--";
+        } else {
+            $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+            $body = $text;
+        }
+        $ok = @mail($to, $subjectEnc, $body, $headers);
         return [$ok, $ok ? null : 'فشل إرسال البريد من السيرفر'];
     }
-    return smtp_send($to, $subject, $text, $from);
+    return smtp_send($to, $subject, $text, $from, $html);
 }
 
 /** عميل SMTP بسيط يدعم SSL و STARTTLS. */
-function smtp_send(string $to, string $subject, string $text, string $from): array
+function smtp_send(string $to, string $subject, string $text, string $from, ?string $html = null): array
 {
     $host   = header_safe(setting('smtp_host'));
     $port   = setting_int('smtp_port', 587);
@@ -310,11 +334,21 @@ function smtp_send(string $to, string $subject, string $text, string $from): arr
         'To: <' . $to . '>',
         'Subject: =?UTF-8?B?' . base64_encode(header_safe($subject)) . '?=',
         'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: base64',
         'Date: ' . date('r'),
     ];
-    $body = chunk_split(base64_encode($text));
+    if ($html !== null) {
+        $boundary  = 'bd' . bin2hex(random_bytes(8));
+        $headers[] = 'Content-Type: multipart/alternative; boundary="' . $boundary . '"';
+        $body  = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+               . chunk_split(base64_encode($text));
+        $body .= "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+               . chunk_split(base64_encode($html));
+        $body .= "--$boundary--";
+    } else {
+        $headers[] = 'Content-Type: text/plain; charset=UTF-8';
+        $headers[] = 'Content-Transfer-Encoding: base64';
+        $body = chunk_split(base64_encode($text));
+    }
     $resp = $cmd($fp, implode("\r\n", $headers) . "\r\n\r\n" . $body . "\r\n.");
     $cmd($fp, 'QUIT');
     fclose($fp);

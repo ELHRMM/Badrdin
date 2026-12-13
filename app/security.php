@@ -54,9 +54,22 @@ function start_session(): void
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
+    // الجلسة بتعيش ٣٠ يوم، وملفاتها في مجلد الموقع نفسه علشان ماحدش تاني
+    // على نفس السيرفر يمسحها بالـGC بتاعه (ده اللي كان بيطلّع العميل فجأة)
+    $life = 60 * 60 * 24 * 30;
+    $dir  = app_config('storage') . '/sessions';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0770, true);
+    }
+    if (is_dir($dir) && is_writable($dir)) {
+        session_save_path($dir);
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '200');
+    }
+
     session_name('badr_sid');
     session_set_cookie_params([
-        'lifetime' => 0,
+        'lifetime' => $life,
         'path'     => '/',
         'domain'   => '',
         'secure'   => is_https(),
@@ -66,11 +79,26 @@ function start_session(): void
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
     ini_set('session.cookie_httponly', '1');
-    ini_set('session.gc_maxlifetime', '7200');
+    ini_set('session.gc_maxlifetime', (string) $life);
     session_start();
 
-    // تثبيت الجلسة على المتصفح لتقليل خطر سرقة الكوكي
-    $fp = hash('sha256', ($_SERVER['HTTP_USER_AGENT'] ?? '') . '|' . app_key());
+    // تمديد الكوكي مع كل زيارة علشان ما تنتهيش على اللي بيدخل بانتظام
+    if (!headers_sent()) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), session_id(), [
+            'expires'  => time() + $life,
+            'path'     => $params['path'],
+            'domain'   => $params['domain'],
+            'secure'   => $params['secure'],
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+
+    // تثبيت الجلسة على المتصفح لتقليل خطر سرقة الكوكي.
+    // بنشيل أرقام الإصدارات من الـUser-Agent علشان تحديث المتصفح ما يطلّعش العميل.
+    $ua = preg_replace('#[0-9]+(\.[0-9]+)*#', '', (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) ?? '';
+    $fp = hash('sha256', $ua . '|' . app_key());
     if (!isset($_SESSION['_fp'])) {
         $_SESSION['_fp'] = $fp;
     } elseif (!hash_equals((string) $_SESSION['_fp'], $fp)) {

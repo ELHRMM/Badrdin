@@ -68,6 +68,9 @@ function action_register(): void
         redirect(r_raw('login', ['tab' => 'register']));
     }
     audit('customer', 'customer_register', 'حساب جديد');
+    if (is_array($result)) {
+        mail_welcome($result);                     // رسالة ترحيب على الإيميل
+    }
     flash(t('أهلاً بيك في بدر الدين. حسابك جاهز.'));
     redirect(r_raw('orders'));
 }
@@ -107,13 +110,24 @@ function action_forgot_start(): void
         redirect(r_raw('forgot'));
     }
 
-    [$ok, $message] = otp_send((string) $row['phone'], $row['email'] ?? null);
+    // الإيميل هو الأساس في استرجاع كلمة المرور، والموبايل بديل لو مفيش إيميل
+    $email = valid_email((string) ($row['email'] ?? '')) ;
+    $via   = $email !== null && smtp_ready() ? 'email' : null;
+
+    [$ok, $message] = otp_send((string) $row['phone'], $email, $via, 'reset');
     if (!$ok) {
         flash($message, 'warn');
         redirect(r_raw('forgot'));
     }
-    $_SESSION['forgot'] = ['stage' => 'code', 'cid' => (int) $row['id'], 'phone' => $row['phone']];
-    flash(t('لو الرقم ده عندنا، هيوصلك كود دلوقتي.'));
+    $_SESSION['forgot'] = [
+        'stage' => 'code',
+        'cid'   => (int) $row['id'],
+        'phone' => $row['phone'],
+        'where' => $via === 'email' ? mask_email((string) $email) : mask_phone((string) $row['phone']),
+    ];
+    flash($via === 'email'
+        ? t('بعتنالك الكود على الإيميل. بُص في سبام كمان لو مالقتهوش.')
+        : t('لو الرقم ده عندنا، هيوصلك كود دلوقتي.'));
     redirect(r_raw('forgot'));
 }
 
@@ -293,6 +307,7 @@ function action_claim_verify(): void
     unset($_SESSION['claim']);
     if ($row !== null) {
         customer_sign_in($row);
+        mail_welcome($row);
     }
     audit('customer', 'customer_claim', 'ربط حساب برقم عليه طلبات');
     flash(t('تمام، حسابك جاهز وطلباتك القديمة ظهرت.'));

@@ -298,6 +298,8 @@ function admin_settings_save(): void
     setting_set('smtp_secure', in_array($_POST['smtp_secure'] ?? 'tls', ['tls', 'ssl', 'none'], true) ? (string) $_POST['smtp_secure'] : 'tls');
     setting_set('smtp_user', clean_text($_POST['smtp_user'] ?? '', 120));
     setting_set('smtp_from', clean_text($_POST['smtp_from'] ?? '', 120));
+    $siteUrl = trim(clean_text($_POST['site_url'] ?? '', 120));
+    setting_set('site_url', preg_match('#^https?://#i', $siteUrl) === 1 ? rtrim($siteUrl, '/') : '');
     $smtpPass = (string) ($_POST['smtp_pass'] ?? '');
     if ($smtpPass !== '' && $smtpPass !== '********') {
         setting_set('smtp_pass', $smtpPass, true);

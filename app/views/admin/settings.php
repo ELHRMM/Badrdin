@@ -102,6 +102,11 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
         </select>
       </div>
       <div class="field">
+        <label for="site_url">رابط الموقع في الرسايل</label>
+        <input id="site_url" name="site_url" maxlength="120" value="<?= e(setting('site_url')) ?>" placeholder="https://badralden.com" autocomplete="off">
+        <small class="hint">بيظهر في رسايل الترحيب واسترجاع كلمة المرور.</small>
+      </div>
+      <div class="field">
         <label for="smtp_from">الإيميل المرسل منه</label>
         <input id="smtp_from" name="smtp_from" type="email" maxlength="120" value="<?= e(setting('smtp_from')) ?>" autocomplete="off">
       </div>

@@ -21,6 +21,7 @@ require __DIR__ . '/pricing.php';
 require __DIR__ . '/lang.php';
 require __DIR__ . '/alerts.php';
 require __DIR__ . '/otp.php';
+require __DIR__ . '/mail.php';
 require __DIR__ . '/auth.php';
 
 $config = app_config();
@@ -56,4 +57,13 @@ try {
         throw $e;
     }
     abort(500, 'تعذّر الاتصال بقاعدة البيانات.');
+}
+
+// العميل فاضل داخل: لو الجلسة راحت وفيه كوكي «فضّلني داخل» بنرجّعه قبل أي إخراج
+if (empty($_SESSION['cid']) && isset($_COOKIE[REMEMBER_COOKIE])) {
+    try {
+        remember_login();
+    } catch (Throwable $e) {
+        error_log('[badr-remember] ' . $e->getMessage());
+    }
 }

@@ -8,7 +8,7 @@ declare(strict_types=1);
 function customer(): ?array
 {
     if (empty($_SESSION['cid'])) {
-        return null;
+        return remember_login();          // الجلسة راحت؟ نرجّعه من كوكي «فضّلني داخل»
     }
     $row = one('SELECT * FROM customers WHERE id = ?', [(int) $_SESSION['cid']]);
     if ($row === null) {
@@ -39,12 +39,15 @@ function customer_by_identifier(string $identifier): ?array
 }
 
 /** تسجيل الجلسة لعميل. */
-function customer_sign_in(array $row): array
+function customer_sign_in(array $row, bool $remember = true): array
 {
     session_regenerate_id(true);
     $_SESSION['cid'] = (int) $row['id'];
     unset($_SESSION['_csrf']);
     q('UPDATE customers SET last_login = ? WHERE id = ?', [now(), (int) $row['id']]);
+    if ($remember) {
+        remember_issue((int) $row['id']);
+    }
     return $row;
 }
 
@@ -142,6 +145,7 @@ function customer_set_password(int $id, string $password, string $confirm): arra
 
 function customer_logout(): void
 {
+    remember_forget();
     unset($_SESSION['cid']);
     session_regenerate_id(true);
 }
@@ -180,4 +184,112 @@ function active_orders_for_phone(string $phone): array
         "SELECT * FROM orders WHERE phone = ? AND status IN ('new','preparing','ready','shipping') ORDER BY id DESC LIMIT 5",
         [$phone]
     );
+}
+
+/* ================= فضّلني داخل (كوكي طويلة المدى) ================= */
+
+const REMEMBER_COOKIE = 'badr_rm';
+const REMEMBER_DAYS   = 180;
+
+/** إنشاء توكن تذكُّر وحفظه في كوكي. */
+function remember_issue(int $customerId): void
+{
+    $selector  = bin2hex(random_bytes(9));
+    $validator = bin2hex(random_bytes(32));
+    $expires   = now() + (REMEMBER_DAYS * 86400);
+
+    q(
+        'INSERT INTO remember_tokens(customer_id, selector, validator_hash, expires_at, created_at, used_at) VALUES(?,?,?,?,?,?)',
+        [$customerId, $selector, hash('sha256', $validator), $expires, now(), now()]
+    );
+    // مش أكتر من ٨ أجهزة محفوظة للعميل الواحد
+    q(
+        'DELETE FROM remember_tokens WHERE customer_id = ? AND id NOT IN
+         (SELECT id FROM remember_tokens WHERE customer_id = ? ORDER BY id DESC LIMIT 8)',
+        [$customerId, $customerId]
+    );
+    remember_cookie($selector . ':' . $validator, $expires);
+}
+
+/** كتابة أو مسح الكوكي. */
+function remember_cookie(string $value, int $expires): void
+{
+    if (headers_sent()) {
+        return;
+    }
+    setcookie(REMEMBER_COOKIE, $value, [
+        'expires'  => $expires,
+        'path'     => '/',
+        'secure'   => is_https(),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+/** مسح توكن الجهاز الحالي. */
+function remember_forget(): void
+{
+    $raw = (string) ($_COOKIE[REMEMBER_COOKIE] ?? '');
+    if ($raw !== '' && str_contains($raw, ':')) {
+        [$selector] = explode(':', $raw, 2);
+        q('DELETE FROM remember_tokens WHERE selector = ?', [preg_replace('/[^a-f0-9]/', '', $selector) ?? '']);
+    }
+    remember_cookie('', now() - 3600);
+}
+
+/**
+ * محاولة الدخول من الكوكي. بترجع صف العميل أو null.
+ * التوكن بيتغيّر مع كل استخدام، فلو حد سرق الكوكي القديمة مابتنفعش.
+ */
+function remember_login(): ?array
+{
+    $raw = (string) ($_COOKIE[REMEMBER_COOKIE] ?? '');
+    if ($raw === '' || !str_contains($raw, ':')) {
+        return null;
+    }
+    [$selector, $validator] = explode(':', $raw, 2);
+    $selector  = preg_replace('/[^a-f0-9]/', '', $selector) ?? '';
+    $validator = preg_replace('/[^a-f0-9]/', '', $validator) ?? '';
+    if (strlen($selector) !== 18 || strlen($validator) !== 64) {
+        remember_cookie('', now() - 3600);
+        return null;
+    }
+
+    $row = one('SELECT * FROM remember_tokens WHERE selector = ?', [$selector]);
+    if ($row === null) {
+        remember_cookie('', now() - 3600);
+        return null;
+    }
+    if ((int) $row['expires_at'] < now() || !hash_equals((string) $row['validator_hash'], hash('sha256', $validator))) {
+        q('DELETE FROM remember_tokens WHERE selector = ?', [$selector]);
+        remember_cookie('', now() - 3600);
+        return null;
+    }
+
+    $customer = one('SELECT * FROM customers WHERE id = ?', [(int) $row['customer_id']]);
+    if ($customer === null) {
+        q('DELETE FROM remember_tokens WHERE selector = ?', [$selector]);
+        remember_cookie('', now() - 3600);
+        return null;
+    }
+
+    // تدوير التوكن
+    $fresh   = bin2hex(random_bytes(32));
+    $expires = now() + (REMEMBER_DAYS * 86400);
+    q(
+        'UPDATE remember_tokens SET validator_hash = ?, expires_at = ?, used_at = ? WHERE id = ?',
+        [hash('sha256', $fresh), $expires, now(), (int) $row['id']]
+    );
+    remember_cookie($selector . ':' . $fresh, $expires);
+
+    session_regenerate_id(true);
+    $_SESSION['cid'] = (int) $customer['id'];
+    unset($_SESSION['_csrf']);
+    return $customer;
+}
+
+/** تنضيف التوكنات المنتهية. */
+function remember_gc(): void
+{
+    q('DELETE FROM remember_tokens WHERE expires_at < ?', [now()]);
 }
