@@ -50,10 +50,10 @@ function delivery_eta(int $branch, ?float $lat, ?float $lng): array
     $key = setting('maps_api_key');
 
     if ($key !== '') {
-        $minutes = maps_eta_routes($b, $lat, $lng, $key);      // Routes API (الحالي)
-        if ($minutes === null) {
-            $minutes = maps_eta_legacy($b, $lat, $lng, $key);  // Distance Matrix القديم
-        }
+        $minutes = match (setting('maps_provider', 'google')) {
+            'tomtom' => maps_eta_tomtom($b, $lat, $lng, $key),
+            default  => maps_eta_routes($b, $lat, $lng, $key) ?? maps_eta_legacy($b, $lat, $lng, $key),
+        };
         if ($minutes !== null) {
             return [$minutes, 'maps'];
         }
@@ -94,6 +94,28 @@ function maps_eta_routes(array $b, float $lat, float $lng, string $key): ?int
     $data = json_decode($body, true);
     $raw  = $data['routes'][0]['duration'] ?? '';          // بيرجع زي "1830s"
     $secs = (int) rtrim((string) $raw, 's');
+    return $secs > 0 ? max(5, (int) ceil($secs / 60)) : null;
+}
+
+/**
+ * TomTom Routing — مجاني من غير كارت، وبيحسب الزحمة الحقيقية.
+ * الحساب المجاني فيه ٢٠ ألف طلب في الشهر، وده أكتر بكتير من اللي المحمصة محتاجاه.
+ */
+function maps_eta_tomtom(array $b, float $lat, float $lng, string $key): ?int
+{
+    $route = sprintf('%s,%s:%s,%s', $b['lat'], $b['lng'], $lat, $lng);
+    $url   = 'https://api.tomtom.com/routing/1/calculateRoute/' . rawurlencode($route) . '/json?' . http_build_query([
+        'key'        => $key,
+        'traffic'    => 'true',
+        'travelMode' => 'car',
+        'routeType'  => 'fastest',
+    ]);
+    [$status, $body] = http_get($url);
+    if ($status !== 200) {
+        return null;
+    }
+    $data = json_decode($body, true);
+    $secs = (int) ($data['routes'][0]['summary']['travelTimeInSeconds'] ?? 0);
     return $secs > 0 ? max(5, (int) ceil($secs / 60)) : null;
 }
 

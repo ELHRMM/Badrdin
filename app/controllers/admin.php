@@ -274,6 +274,7 @@ function admin_settings_save(): void
     setting_set('wa_template', clean_text($_POST['wa_template'] ?? '', 60));
     setting_set('wa_lang', clean_text($_POST['wa_lang'] ?? 'ar', 10));
     setting_set('wa_kind', ($_POST['wa_kind'] ?? 'auth') === 'plain' ? 'plain' : 'auth');
+    setting_set('maps_provider', ($_POST['maps_provider'] ?? 'google') === 'tomtom' ? 'tomtom' : 'google');
     $waToken = (string) ($_POST['wa_token'] ?? '');
     if ($waToken !== '' && $waToken !== '********') {
         setting_set('wa_token', $waToken, true);

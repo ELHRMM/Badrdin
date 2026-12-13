@@ -181,9 +181,17 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
     <p class="muted">لما تدوس «خرج للتوصيل» الموقع بيحسب الوقت ويبدأ العد عند العميل، وبيتحدّث كل ١٠ ثواني. لو حطيت مفتاح Google Maps هياخد الزمن الحقيقي بالزحمة، ومن غيره بيحسب بالمسافة ومتوسط السرعة.</p>
     <div class="grid-2">
       <div class="field">
-        <label for="maps_key">مفتاح Google Maps <span class="opt">اختياري</span></label>
+        <label for="maps_provider">مزوّد حساب وقت التوصيل</label>
+        <select id="maps_provider" name="maps_provider">
+          <option value="tomtom"<?= setting('maps_provider', 'google') === 'tomtom' ? ' selected' : '' ?>>TomTom — مجاني من غير كارت، وبيحسب الزحمة</option>
+          <option value="google"<?= setting('maps_provider', 'google') === 'google' ? ' selected' : '' ?>>Google Routes API — محتاج كارت</option>
+        </select>
+        <small class="hint">من غير مفتاح خالص الموقع بيحسب الوقت بالمسافة، وشغّال عادي.</small>
+      </div>
+      <div class="field">
+        <label for="maps_key">مفتاح الخريطة <span class="opt">اختياري</span></label>
         <input id="maps_key" name="maps_api_key" type="password" maxlength="200" placeholder="<?= e($mask('maps_api_key')) ?>" autocomplete="off">
-        <small class="hint">فعّل <b>Routes API</b> في Google Cloud وحط المفتاح هنا. من غيره الموقع بيحسب الوقت بالمسافة عادي.</small>
+        <small class="hint">مفتاح المزوّد اللي فوق. TomTom: سجّل على developer.tomtom.com وخد المفتاح على طول.</small>
       </div>
       <div class="field">
         <label for="prep">وقت التجهيز بالدقايق</label>
