@@ -160,6 +160,7 @@ function action_cart_add(): void
             'message' => $msg,
             'count'   => cart_count(),
             'total'   => money_short_l(cart_subtotal()),
+            'full'    => money_l(cart_subtotal()),
             'name'    => $product !== null ? tr_name($product) : '',
         ]);
     }
@@ -224,6 +225,7 @@ function action_cart_remove(): void
             'message'  => t('شلنا الصنف من السلة.'),
             'count'    => cart_count(),
             'empty'    => cart_count() === 0,
+            'total'    => money_short_l(cart_subtotal()),
             'subtotal' => money_l(cart_subtotal()),
         ]);
     }
@@ -526,11 +528,14 @@ function action_track_status(): void
         return;
     }
     $remaining = eta_remaining($order);
+    $total     = max(60, (int) $order['eta_minutes'] * 60);
+    $progress  = $remaining === null ? null : max(0.0, min(1.0, 1 - ($remaining / $total)));
     echo json_encode([
         'status'       => $order['status'],
         'status_label' => status_label((string) $order['status']),
         'remaining'    => $remaining,
         'eta_text'     => $remaining !== null ? eta_text($remaining) : null,
+        'progress'     => $progress,
         'updated'      => (int) $order['updated_at'],
     ], JSON_UNESCAPED_UNICODE);
 }

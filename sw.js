@@ -1,5 +1,5 @@
 /* محمصة بدر الدين — خدمة الكاش. نسخة الكاش بتتغير مع كل تحديث للملفات. */
-const VERSION = 'badr-v6';
+const VERSION = 'badr-v7';
 const SHELL   = VERSION + '-shell';
 const PAGES   = VERSION + '-pages';
 
@@ -28,17 +28,18 @@ self.addEventListener('activate', (event) => {
 });
 
 /** مسارات ممنوع تتخزن: الإدارة، السلة، الحساب، الطلب، أي حاجة فيها بيانات شخصية. */
+/* الصفحات العامة بس هي الي ممكن تتخزّن. أي صفحة تانية (السلة، الحساب،
+   لوحة الإدارة مهما كان مسارها) بتعدّي للشبكة على طول من غير كاش. */
+function isPublicPage(url) {
+  var open = ['', 'shop', 'product', 'branches', 'terms', 'privacy', 'offline.html'];
+  var r = url.searchParams.get('r');
+  if (r !== null) { return open.indexOf(r.split('.')[0]) !== -1; }
+  var first = url.pathname.replace(/^\/+/, '').replace(/^index\.php\/?/, '').split('/')[0];
+  return open.indexOf(first) !== -1;
+}
+
 function isPrivate(url) {
-  var blocked = ['cart', 'checkout', 'done', 'orders', 'profile', 'login', 'register',
-                 'forgot', 'claim', 'track', 'logout', 'lang', 'admin'];
-  var r = url.searchParams.get('r') || '';
-  if (r) {
-    if (r.indexOf('admin') === 0) return true;
-    if (blocked.indexOf(r.split('.')[0]) !== -1) return true;
-  }
-  // الروابط النضيفة: /cart و/admin/orders وهكذا
-  var first = url.pathname.replace(/^\/+/, '').split('/')[0];
-  return blocked.indexOf(first) !== -1;
+  return !isPublicPage(url);
 }
 
 self.addEventListener('fetch', (event) => {
@@ -47,8 +48,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (isPrivate(url)) return;                       // سيبها تعدّي للشبكة من غير كاش
-
   // الملفات الثابتة: من الكاش الأول، وبنحدّثها في الخلفية
   if (url.pathname.indexOf('/assets/') !== -1 || url.pathname.endsWith('.webmanifest')) {
     event.respondWith(
@@ -68,6 +67,7 @@ self.addEventListener('fetch', (event) => {
 
   // الصفحات: الشبكة الأول علشان الأسعار والمتاح يبقوا صح
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') !== -1) {
+    if (isPrivate(url)) return;                     // صفحات خاصة: للشبكة على طول
     event.respondWith(
       fetch(req).then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {

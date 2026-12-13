@@ -42,7 +42,7 @@ function require_admin(): array
 {
     $user = auth_user();
     if ($user === null) {
-        redirect('index.php?r=admin.login');
+        redirect(r_raw('admin.login'));
     }
     return $user;
 }

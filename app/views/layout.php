@@ -176,11 +176,11 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
   </a>
 </nav>
 
-<?php if ($cartCount > 0 && !in_array($route, ['cart', 'checkout'], true)): ?>
-<a class="cart-bar" href="<?= e(r('cart')) ?>">
-  <span class="cart-bar-count"><?= (int) $cartCount ?></span>
+<?php if (!in_array($route, ['cart', 'checkout'], true)): ?>
+<a class="cart-bar" href="<?= e(r('cart')) ?>"<?= $cartCount > 0 ? '' : ' hidden' ?>>
+  <span class="cart-bar-count" data-cart-count><?= (int) $cartCount ?></span>
   <span class="cart-bar-label"><?= e(t('كمّل طلبك')) ?></span>
-  <b class="cart-bar-total"><?= e(money_short_l($cartTotal)) ?></b>
+  <b class="cart-bar-total" data-cart-total><?= e(money_short_l($cartTotal)) ?></b>
 </a>
 <?php endif; ?>
 

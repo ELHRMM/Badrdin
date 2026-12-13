@@ -82,6 +82,18 @@ function url(string $path = '/'): string
 }
 
 /** الروابط النضيفة: /shop بدل index.php?r=shop. */
+/** مسار لوحة الإدارة. بيتظبط من ADMIN_PATH في .env عشان ميبقاش /admin المعروف. */
+function admin_path(): string
+{
+    static $path = null;
+    if ($path === null) {
+        $raw  = strtolower(trim((string) env('ADMIN_PATH', 'bd-office'), '/ '));
+        $raw  = preg_replace('/[^a-z0-9\-_]/', '', $raw) ?? '';
+        $path = $raw === '' ? 'bd-office' : $raw;
+    }
+    return $path;
+}
+
 function pretty_urls(): bool
 {
     static $on = null;
@@ -110,7 +122,7 @@ function route_to_path(string $route, array $params): ?array
         if ($route !== 'admin' && ($sub === '' || !preg_match('/^[a-z]+$/', $sub))) {
             return null;                                // admin.order.status وشبهه يفضل بالطريقة القديمة
         }
-        return [$route === 'admin' ? 'admin' : 'admin/' . $sub, $params];
+        return [$route === 'admin' ? admin_path() : admin_path() . '/' . $sub, $params];
     }
 
     if (!in_array($route, $simple, true)) {

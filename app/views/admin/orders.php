@@ -50,7 +50,7 @@ $pages = max(1, (int) ceil($total / $per));
   <p class="muted">مفيش طلبات بالفلاتر دي.</p>
 <?php else: ?>
 <table class="table">
-  <thead><tr><th>الطلب</th><th>العميل</th><th>الاستلام</th><th>الفرع</th><th>الإجمالي</th><th>الحالة</th><th>الوقت</th></tr></thead>
+  <thead><tr><th>الطلب</th><th>العميل</th><th>الاستلام</th><th>الفرع</th><th>الإجمالي</th><th>الحالة</th><th>الوقت</th><?= sees_all_branches() ? '<th><span class="sr-only">مسح</span></th>' : '' ?></tr></thead>
   <tbody>
     <?php foreach ($orders as $o): ?>
       <tr>
@@ -61,6 +61,16 @@ $pages = max(1, (int) ceil($total / $per));
         <td><?= e(money((int) $o['total'])) ?></td>
         <td><span class="pill pill-<?= e($o['status']) ?>"><?= e(status_label((string) $o['status'])) ?></span></td>
         <td class="muted"><?= e(ar_date((int) $o['created_at'])) ?></td>
+        <?php if (sees_all_branches()): ?>
+          <td class="cell-del">
+            <form method="post" action="<?= e(r('admin.order.delete')) ?>"
+                  data-confirm="تمسح الطلب <?= e((string) $o['ref']) ?> نهائي؟ مفيش رجوع بعد كده.">
+              <?= csrf_field() ?>
+              <input type="hidden" name="id" value="<?= (int) $o['id'] ?>">
+              <button class="btn-del" title="امسح الطلب" aria-label="امسح الطلب <?= e((string) $o['ref']) ?>">🗑</button>
+            </form>
+          </td>
+        <?php endif; ?>
       </tr>
     <?php endforeach; ?>
   </tbody>

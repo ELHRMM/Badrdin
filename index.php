@@ -10,6 +10,12 @@ ensure_owner();
 
 $route  = (string) ($_GET['r'] ?? '');
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$raw    = $route !== '';          // جاي من ?r= مش من رابط نضيف
+
+// صفحات الإدارة متتفتحش من ?r=admin المعروف — المسار السري بس
+if ($raw && pretty_urls() && $method === 'GET' && str_starts_with($route, 'admin')) {
+    abort(404);
+}
 
 // دعم الروابط النظيفة لو كان إعادة الكتابة مفعّلة (/shop/nuts)
 if ($route === '') {
@@ -77,6 +83,7 @@ $routes = [
     'admin.order'        => 'admin_order',
     'admin.order.status' => 'admin_order_status',
     'admin.order.branch' => 'admin_order_branch',
+    'admin.order.delete' => 'admin_order_delete',
     'admin.maintenance'  => 'admin_maintenance_toggle',
     'admin.soon'         => 'admin_soon_toggle',
     'admin.products'     => 'admin_products',
@@ -154,7 +161,6 @@ function path_to_route(array $seg): string
         'checkout'  => 'checkout',
         'track'     => 'track',
         'branches'  => 'branches',
-        'admin'     => 'admin',
         'login'     => 'login',
         'orders'    => 'orders',
         'profile'   => 'profile',
@@ -164,6 +170,9 @@ function path_to_route(array $seg): string
         'privacy'   => 'privacy',
     ];
     $first = $seg[0];
+    if ($first === admin_path()) {
+        return isset($seg[1]) ? 'admin.' . preg_replace('/[^a-z.]/', '', $seg[1]) : 'admin';
+    }
     if (!isset($map[$first])) {
         return 'notfound';
     }
@@ -175,9 +184,6 @@ function path_to_route(array $seg): string
     }
     if ($first === 'track' && isset($seg[1])) {
         $_GET['t'] = $seg[1];
-    }
-    if ($first === 'admin' && isset($seg[1])) {
-        return 'admin.' . preg_replace('/[^a-z.]/', '', $seg[1]);
     }
     return $map[$first];
 }

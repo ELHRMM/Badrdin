@@ -579,6 +579,19 @@ function admin_order_branch(): void
     redirect(r_raw('admin.order', ['id' => $id]));
 }
 
+/** مسح طلب — المالك بس. */
+function admin_order_delete(): void
+{
+    $user = require_owner();
+    $id   = (int) ($_POST['id'] ?? 0);
+    if ($id > 0 && order_delete($id, (string) $user['username'])) {
+        flash('ok', 'الطلب اتمسح خلاص.');
+    } else {
+        flash('err', 'مفيش طلب بالرقم ده.');
+    }
+    redirect(r_raw('admin.orders'));
+}
+
 /* ================= أكواد الخصم ================= */
 
 function admin_coupons(): void

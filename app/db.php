@@ -359,7 +359,7 @@ function db_seed(): void
     setting_set('min_order', '10000');
     setting_set('whatsapp_order_number', '');
     setting_set('prep_minutes', '20');
-    setting_set('delivery_bands', '3:2000|6:3500|10:5500|99:8000');
+    setting_set('delivery_bands', '3:2500|6:3500|10:4500|99:6000');
     setting_set('delivery_default', '3500');
     setting_set('open_from', '10:00');
     setting_set('open_to', '00:00');

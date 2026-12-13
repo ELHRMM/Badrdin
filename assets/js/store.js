@@ -121,31 +121,64 @@
 
     // لوكيشن العميل
     var locate = document.querySelector('[data-locate]');
+    var askLocation = null;
     if (locate) {
       var btn = locate.querySelector('[data-locate-btn]');
       var state = locate.querySelector('[data-locate-state]');
       var latField = locate.querySelector('[data-lat]');
       var lngField = locate.querySelector('[data-lng]');
-      if (!navigator.geolocation) {
-        locate.hidden = true;
+      var secure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+      if (!navigator.geolocation || !secure) {
+        // المتصفح بيمنع اللوكيشن على روابط http — بنقول للعميل بدل ما نسيبه مستني
+        if (locate && !secure) { state.textContent = 'اللوكيشن بيشتغل على الروابط الآمنة (https) بس. اكتب العنوان وهنوصلك عادي.'; btn.hidden = true; }
+        else { locate.hidden = true; }
       } else {
-        btn.addEventListener('click', function () {
+        var blocked = function () {
+          locate.classList.add('is-blocked');
+          state.innerHTML = 'المتصفح قافل اللوكيشن للموقع. افتح علامة القفل 🔒 جنب العنوان فوق ← الأذونات ← الموقع ← اسمح، وجرّب تاني.'
+            + ' <span class="muted-inline">أو اكتب العنوان بالتفصيل وهنوصلك عادي.</span>';
+        };
+
+        var ask = function (fromClick) {
           state.textContent = 'بنجيب مكانك…';
           btn.disabled = true;
           navigator.geolocation.getCurrentPosition(function (p) {
             latField.value = p.coords.latitude.toFixed(6);
             lngField.value = p.coords.longitude.toFixed(6);
             state.textContent = 'تمام، مسكنا لوكيشنك. هنحسب بيه وقت التوصيل.';
+            locate.classList.remove('is-blocked');
             locate.classList.add('is-set');
             btn.disabled = false;
             btn.textContent = 'ابعته تاني';
           }, function (err) {
             btn.disabled = false;
-            state.textContent = err.code === 1
-              ? 'المتصفح رفض يدّينا اللوكيشن. مفيش مشكلة، العنوان المكتوب يكفي.'
-              : 'مقدرناش نجيب مكانك دلوقتي. اكتب العنوان بالتفصيل وهنوصلك.';
-          }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
-        });
+            if (err.code === 1) { blocked(); }
+            else if (err.code === 3) { state.textContent = 'الـGPS واخد وقت. اتأكد إن اللوكيشن مفتوح في الموبايل وجرّب تاني.'; }
+            else { state.textContent = 'مقدرناش نجيب مكانك دلوقتي. اكتب العنوان بالتفصيل وهنوصلك.'; }
+          }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+        };
+
+        btn.addEventListener('click', function () { ask(true); });
+
+        // لو الإذن اتقفل قبل كده، نقول له من الأول بدل ما يدوس ومفيش نافذة بتطلع
+        if (navigator.permissions && navigator.permissions.query) {
+          navigator.permissions.query({ name: 'geolocation' }).then(function (res) {
+            if (res.state === 'denied') { blocked(); }
+            res.onchange = function () { if (res.state === 'granted') { ask(false); } };
+          }).catch(function () {});
+        }
+
+        // أول ما يختار «نوصّلك لحد عندك» نطلب الإذن على طول — الدوسة دي كفاية للمتصفح
+        var asked = false;
+        askLocation = function () {
+          if (asked || !latField || latField.value) { return; }
+          asked = true;
+          if (!navigator.permissions || !navigator.permissions.query) { ask(false); return; }
+          navigator.permissions.query({ name: 'geolocation' }).then(function (res) {
+            if (res.state === 'denied') { blocked(); } else { ask(false); }
+          }).catch(function () { ask(false); });
+        };
       }
     }
 
@@ -172,7 +205,11 @@
           if (feeCell) { feeCell.textContent = fee > 0 ? money(fee) : 'مجاني'; }
         }
       };
-      choice.addEventListener('change', apply);
+      choice.addEventListener('change', function () {
+        apply();
+        var picked = choice.querySelector('input[name="fulfilment"]:checked');
+        if (picked && picked.value !== 'pickup' && askLocation) { askLocation(); }
+      });
       apply();
     }
   });
@@ -243,14 +280,18 @@
 (function () {
   'use strict';
 
-  var counters = function () { return document.querySelectorAll('[data-cart-count], .cart-bar-count'); };
-
-  function setCount(n) {
-    counters().forEach(function (el) { el.textContent = n; });
+  function setCount(n, total) {
+    document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = n; });
     var link = document.querySelector('.cart-link');
     if (link) { link.classList.toggle('has', n > 0); }
     var bar = document.querySelector('.cart-bar');
-    if (bar && n > 0) { bar.hidden = false; }
+    if (bar) {
+      bar.hidden = n === 0;
+      if (n > 0) { bar.classList.remove('pop'); void bar.offsetWidth; bar.classList.add('pop'); }
+    }
+    if (total) {
+      document.querySelectorAll('[data-cart-total]').forEach(function (el) { el.textContent = total; });
+    }
   }
 
   var toastBox = null;
@@ -268,6 +309,28 @@
     setTimeout(function () { t.classList.add('out'); }, 2400);
     setTimeout(function () { if (t.parentNode) { t.parentNode.removeChild(t); } }, 2900);
   }
+
+  /** يحدّث محتوى صفحة السلة من غير ريلود. */
+  function refreshCart() {
+    fetch(location.href, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        ['.cart-items', '.summary', '.with-it'].forEach(function (sel) {
+          var next = doc.querySelector(sel);
+          var now  = document.querySelector(sel);
+          if (next && now) { now.replaceWith(next); }
+          else if (next && !now) {
+            var host = document.querySelector('.cart');
+            if (host) { host.appendChild(next); }
+          }
+          else if (!next && now) { now.remove(); }
+        });
+      })
+      .catch(function () { /* عادي، الصفحة زي ما هي */ });
+  }
+
+  window.badrRefreshCart = refreshCart;
 
   document.addEventListener('submit', function (ev) {
     var form = ev.target;
@@ -288,9 +351,10 @@
         .then(function (d) {
           if (row) { row.style.transition = 'opacity .2s'; row.style.opacity = '0';
                      setTimeout(function () { row.remove(); }, 200); }
-          setCount(d.count || 0);
+          setCount(d.count || 0, d.total);
           toast(d.message || '');
-          setTimeout(function () { location.reload(); }, 350);
+          if (d.empty) { setTimeout(function () { location.reload(); }, 300); }
+          else { refreshCart(); }
         })
         .catch(function () { form.submit(); });
       return;
@@ -313,8 +377,9 @@
     })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (typeof d.count === 'number') { setCount(d.count); }
+        if (typeof d.count === 'number') { setCount(d.count, d.total); }
         toast(d.message || '', !d.ok);
+        if (d.ok && document.querySelector('.cart-items')) { refreshCart(); }
         if (btn) {
           var old = btn.getAttribute('data-done') || btn.textContent;
           btn.setAttribute('data-done', old);
@@ -332,24 +397,30 @@
 /* ====== السلة: الكمية بتتعدل على طول ====== */
 (function () {
   'use strict';
-
-  var form = document.querySelector('.cart-items');
-  if (!form || !window.fetch) { return; }
-
-  var submitBtn = form.querySelector('[data-qty-submit]');
-  if (submitBtn) { submitBtn.hidden = true; }      // مش محتاجينه، التعديل فوري
+  if (!window.fetch) { return; }
 
   function money(el, text) {
     if (el && text) { el.textContent = text; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
   }
 
-  form.addEventListener('change', function (ev) {
+  // زرار «ظبّط الكميات» مش محتاجينه، التعديل بقى فوري
+  function hideSubmit() {
+    var b = document.querySelector('[data-qty-submit]');
+    if (b) { b.hidden = true; }
+  }
+  hideSubmit();
+  new MutationObserver(hideSubmit).observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('change', function (ev) {
     var sel = ev.target;
-    if (!sel || !sel.matches('select[data-line]')) { return; }
+    if (!sel || !sel.matches || !sel.matches('select[data-line]')) { return; }
+    var form = sel.closest('form.cart-items');
+    if (!form) { return; }
 
     var id = sel.getAttribute('data-line');
     var body = new FormData();
-    body.append('_csrf', (form.querySelector('[name=_csrf]') || {}).value || '');
+    var tok = form.querySelector('[name=_csrf]');
+    body.append('_csrf', tok ? tok.value : '');
     body.append('line', id);
     body.append('value', sel.value);
     body.append('ajax', '1');
@@ -362,8 +433,7 @@
         money(document.querySelector('[data-amount="' + id + '"]'), d.amount);
         money(document.querySelector('[data-sum-items]'), d.subtotal);
         money(document.querySelector('[data-sum-total]'), d.total);
-        var warn = document.querySelector('.summary-warn-min');
-        if (warn) { warn.hidden = !d.min_left; }
+        document.querySelectorAll('[data-cart-total]').forEach(function (el) { el.textContent = d.total; });
       })
       .catch(function () { form.submit(); })
       .then(function () { sel.disabled = false; });

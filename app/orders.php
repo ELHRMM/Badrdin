@@ -419,3 +419,28 @@ function bought_with(array $productIds, int $branch, int $limit = 6): array
 
     return $rows;
 }
+
+/**
+ * مسح طلب نهائيًا (المالك بس). بيرجّع الكميات للمخزن لو الطلب لسه مش ملغي،
+ * وبيشيل كل حاجة مرتبطة بيه.
+ */
+function order_delete(int $orderId, string $actor): bool
+{
+    $order = order_by_id($orderId);
+    if ($order === null) {
+        return false;
+    }
+    if ($order['status'] !== 'cancelled') {
+        foreach (order_items($orderId) as $item) {
+            if ($item['product_id'] !== null) {
+                q('UPDATE stock SET grams = grams + ? WHERE product_id = ? AND branch = ?',
+                  [(int) $item['grams'], (int) $item['product_id'], (int) $order['branch']]);
+            }
+        }
+    }
+    q('DELETE FROM order_events WHERE order_id = ?', [$orderId]);
+    q('DELETE FROM order_items WHERE order_id = ?',  [$orderId]);
+    q('DELETE FROM orders WHERE id = ?',             [$orderId]);
+    audit($actor, 'order_delete', (string) $order['ref']);
+    return true;
+}

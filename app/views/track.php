@@ -68,8 +68,49 @@ $flow = ['new', 'preparing', 'ready', 'shipping', 'done'];
         <b class="eta-value" data-eta-value><?= e(eta_text_l($remaining)) ?></b>
         <span class="eta-note"><?= e(t('الوقت تقريبي وبيتحدّث لوحده حسب الزحمة.')) ?></span>
       </div>
+
+      <?php
+      $b = branch_info((int) $order['branch']);
+      $done = $order['eta_minutes'] > 0 ? max(0, min(1, 1 - ($remaining / max(60, (int) $order['eta_minutes'] * 60)))) : 0;
+      ?>
+      <div class="ride" data-ride data-progress="<?= e(number_format($done, 4, '.', '')) ?>"
+           data-km="<?= e(number_format((float) ($order['distance_km'] ?? 0), 1, '.', '')) ?>">
+        <svg viewBox="0 0 360 200" role="img" aria-label="<?= e(t('المندوب في السكة')) ?>">
+          <defs>
+            <linearGradient id="ride-road" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#b8873a"/><stop offset="1" stop-color="#ed6a1e"/>
+            </linearGradient>
+          </defs>
+          <g class="ride-grid" aria-hidden="true">
+            <path d="M0 48h360M0 96h360M0 144h360M60 0v200M140 0v200M220 0v200M300 0v200"/>
+          </g>
+          <g class="ride-blocks" aria-hidden="true">
+            <rect x="14" y="18" width="52" height="34" rx="7"/>
+            <rect x="96" y="128" width="64" height="40" rx="7"/>
+            <rect x="196" y="24" width="48" height="30" rx="7"/>
+            <rect x="268" y="118" width="70" height="46" rx="7"/>
+          </g>
+          <path id="ride-path" class="ride-road" d="M38 160 C 110 160, 120 54, 196 54 S 300 118, 326 60"/>
+          <path class="ride-done" data-ride-done d="M38 160 C 110 160, 120 54, 196 54 S 300 118, 326 60"/>
+          <g class="ride-pin ride-shop" transform="translate(38,160)">
+            <circle class="pin-halo" r="15"/><circle class="pin-dot" r="7"/>
+          </g>
+          <g class="ride-pin ride-home" transform="translate(326,60)">
+            <circle class="pin-wave" r="12"/><circle class="pin-halo" r="15"/><circle class="pin-dot" r="7"/>
+          </g>
+          <g data-ride-bike class="ride-bike">
+            <circle class="bike-glow" r="16"/>
+            <circle class="bike-disc" r="11"/>
+            <text class="bike-ico" y="4" text-anchor="middle">🛵</text>
+          </g>
+        </svg>
+        <div class="ride-legend">
+          <span><i class="ride-dot is-shop"></i><?= e(t('الفرع')) ?> — <?= e($b['name']) ?></span>
+          <span data-ride-km><?= (float) ($order['distance_km'] ?? 0) > 0 ? e(number_format((float) $order['distance_km'], 1) . ' ' . t('كم')) : '' ?></span>
+          <span><i class="ride-dot is-home"></i><?= e(t('مكانك')) ?></span>
+        </div>
+      </div>
     <?php endif; ?>
-    </header>
 
     <?php if ($cancel): ?>
       <p class="track-cancel"><?= e(t('الطلب ده اتلغى. لو ده مش صح كلّمنا على الفرع وهنظبطها.')) ?></p>

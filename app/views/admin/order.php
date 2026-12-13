@@ -56,6 +56,19 @@
       <button class="btn btn-ghost btn-small">حوّل الطلب</button>
     </form>
     <p class="muted">التحويل بيرجّع الكميات للفرع القديم ويخصمها من الجديد، والأسعار المتفق عليها مع العميل مابتتغيرش، وبيوصله رسالة بالتحويل.</p>
+
+    <?php if (sees_all_branches()): ?>
+      <form class="danger-form" method="post" action="<?= e(r('admin.order.delete')) ?>"
+            data-confirm="تمسح الطلب <?= e((string) $order['ref']) ?> نهائي؟ مفيش رجوع بعد كده.">
+        <?= csrf_field() ?>
+        <input type="hidden" name="id" value="<?= (int) $order['id'] ?>">
+        <div>
+          <b>مسح الطلب</b>
+          <span>بيتشال نهائي من اللوحة، والكميات بترجع للمخزن لو الطلب مش ملغي.</span>
+        </div>
+        <button class="btn btn-danger btn-small">امسح الطلب</button>
+      </form>
+    <?php endif; ?>
   </section>
 
   <aside class="block">

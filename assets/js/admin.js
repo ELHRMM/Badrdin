@@ -72,3 +72,14 @@
   setInterval(ask, 20000);
   ask();
 })();
+
+/* تأكيد قبل أي حاجة مش بترجع (مسح طلب مثلًا) */
+(function () {
+  'use strict';
+  document.addEventListener('submit', function (ev) {
+    var f = ev.target;
+    if (!f || !f.getAttribute) { return; }
+    var msg = f.getAttribute('data-confirm');
+    if (msg && !window.confirm(msg)) { ev.preventDefault(); }
+  });
+}());

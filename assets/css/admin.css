@@ -139,3 +139,22 @@ body.admin-plain { background: var(--ink) url("../img/pattern.svg") center / 260
 .table tr.is-off { opacity: .5; }
 .inline { display: inline; }
 .rail-brand .brand-logo { height: 26px; width: auto; }
+
+/* زرار مسح الطلب */
+.cell-del { width: 44px; text-align: center; }
+.btn-del {
+  border: 1px solid #e3c6c6; background: #fff6f6; color: #a33; cursor: pointer;
+  width: 32px; height: 32px; border-radius: 9px; font-size: 0.95rem; line-height: 1;
+  transition: background .15s ease, border-color .15s ease;
+}
+.btn-del:hover { background: #fdeaea; border-color: #d8a0a0; }
+.btn-danger {
+  background: #a33; color: #fff; border: 1px solid #8c2a2a;
+}
+.btn-danger:hover { background: #8c2a2a; }
+.danger-form {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-top: 16px; padding: 12px 14px; border: 1px solid #e8cccc; border-radius: 12px; background: #fff8f8;
+}
+.danger-form b { display: block; color: #8c2a2a; }
+.danger-form span { font-size: 0.82rem; color: var(--ink-soft); }
