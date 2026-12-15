@@ -20,17 +20,23 @@ function is_https(): bool
 /** ترويسات الحماية. سياسة محتوى صارمة بدون سكربت داخل الصفحة. */
 function send_security_headers(): void
 {
+    // بيكسل فيسبوك محتاج نفتحله ٣ عناوين — وبس لما يكون متفعّل فعلًا
+    $pixel = function_exists('setting') && trim((string) setting('fb_pixel', '')) !== '';
+    $fbScript = $pixel ? ' https://connect.facebook.net' : '';
+    $fbImg    = $pixel ? ' https://www.facebook.com' : '';
+    $fbConn   = $pixel ? ' https://www.facebook.com https://connect.facebook.net' : '';
+
     $csp = implode('; ', [
         "default-src 'self'",
         "base-uri 'none'",
         "object-src 'none'",
         "frame-ancestors 'none'",
         "form-action 'self'",
-        "img-src 'self' data:",
-        "script-src 'self' 'wasm-unsafe-eval'",
+        "img-src 'self' data:" . $fbImg,
+        "script-src 'self' 'wasm-unsafe-eval'" . $fbScript,
         "style-src 'self' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com",
-        "connect-src 'self'",
+        "connect-src 'self'" . $fbConn,
         "manifest-src 'self'",
         "worker-src 'self'",
         "upgrade-insecure-requests",

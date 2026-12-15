@@ -1,5 +1,5 @@
 /* محمصة بدر الدين — خدمة الكاش. نسخة الكاش بتتغير مع كل تحديث للملفات. */
-const VERSION = 'badr-v9';
+const VERSION = 'badr-v10';
 const SHELL   = VERSION + '-shell';
 const PAGES   = VERSION + '-pages';
 

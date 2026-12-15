@@ -17,10 +17,23 @@
   } catch (e) { /* المتصفح مانع التخزين */ }
 
   var paint = function () {
-    btn.textContent = sound ? 'التنبيه الصوتي شغّال' : 'فعّل التنبيه الصوتي';
+    btn.textContent = sound ? 'التنبيه شغّال ✓' : 'فعّل التنبيه';
     btn.setAttribute('aria-pressed', sound ? 'true' : 'false');
   };
   paint();
+
+  // إشعار المتصفح — بيوصل حتى لو اللوحة في تاب تاني
+  var notify = function (d) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') { return; }
+    try {
+      var n = new Notification('طلب جديد 🧡 ' + (d.last_ref || ''), {
+        body: (d.last_name || 'عميل') + ' — ' + (d.last_total || '') + (d.last_branch ? ' — ' + d.last_branch : ''),
+        tag: 'badr-order-' + d.last_id,
+        requireInteraction: true
+      });
+      n.onclick = function () { window.focus(); if (d.url) { location.href = d.url; } n.close(); };
+    } catch (e) { /* المتصفح رافض */ }
+  };
 
   var beep = function () {
     if (!sound || !window.AudioContext) { return; }
@@ -46,7 +59,12 @@
     sound = !sound;
     try { localStorage.setItem('badr_sound', sound ? '1' : '0'); } catch (e) { /* تمام */ }
     paint();
-    if (sound) { beep(); }
+    if (sound) {
+      beep();
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+    }
   });
 
   var ask = function () {
@@ -60,6 +78,7 @@
         if (d.last_id > lastId) {
           if (lastId > 0) {
             beep();
+            notify(d);
             bar.classList.add('ping-flash');
             setTimeout(function () { bar.classList.remove('ping-flash'); }, 2500);
           }

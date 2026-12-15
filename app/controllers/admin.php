@@ -300,6 +300,8 @@ function admin_settings_save(): void
     setting_set('smtp_secure', in_array($_POST['smtp_secure'] ?? 'tls', ['tls', 'ssl', 'none'], true) ? (string) $_POST['smtp_secure'] : 'tls');
     setting_set('smtp_user', clean_text($_POST['smtp_user'] ?? '', 120));
     setting_set('smtp_from', clean_text($_POST['smtp_from'] ?? '', 120));
+    setting_set('fb_pixel', preg_replace('/\D+/', '', (string) ($_POST['fb_pixel'] ?? '')) ?? '');
+    setting_set('welcome_coupon', strtoupper(clean_text($_POST['welcome_coupon'] ?? '', 24)));
     $siteUrl = trim(clean_text($_POST['site_url'] ?? '', 120));
     setting_set('site_url', preg_match('#^https?://#i', $siteUrl) === 1 ? rtrim($siteUrl, '/') : '');
     $smtpPass = (string) ($_POST['smtp_pass'] ?? '');
@@ -867,11 +869,19 @@ function admin_orders_ping(): void
         $sql .= ' AND branch = ?';
         $args[] = $branch;
     }
-    $last = one('SELECT id, ref FROM orders ORDER BY id DESC LIMIT 1');
+    $lastSql = 'SELECT id, ref, customer, total, branch FROM orders WHERE verified = 1';
+    if (isset(branches()[$branch])) {
+        $lastSql .= ' AND branch = ' . (int) $branch;
+    }
+    $last = one($lastSql . ' ORDER BY id DESC LIMIT 1');
     echo json_encode([
-        'new'      => (int) scalar($sql, $args),
-        'last_id'  => (int) ($last['id'] ?? 0),
-        'last_ref' => (string) ($last['ref'] ?? ''),
+        'new'        => (int) scalar($sql, $args),
+        'last_id'    => (int) ($last['id'] ?? 0),
+        'last_ref'   => (string) ($last['ref'] ?? ''),
+        'last_name'  => (string) ($last['customer'] ?? ''),
+        'last_total' => $last !== null ? money((int) $last['total']) : '',
+        'last_branch' => $last !== null ? branch_info((int) $last['branch'])['name'] : '',
+        'url'        => url(link_path('admin.orders')),
     ], JSON_UNESCAPED_UNICODE);
 }
 

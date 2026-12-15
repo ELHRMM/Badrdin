@@ -1,14 +1,6 @@
 <?php /** @var array $orders @var int $total @var int $page @var int $per @var array $filters */
 $pages = max(1, (int) ceil($total / $per));
 ?>
-<div class="ping" data-ping data-last-id="<?= (int) ($orders[0]['id'] ?? 0) ?>"
-     data-ping-url="<?= e(r('admin.ping', array_filter(['branch' => (int) $filters['branch']]))) ?>">
-  <span class="ping-dot" aria-hidden="true"></span>
-  <span>طلبات جديدة مستنية: <b data-ping-count>—</b></span>
-  <button type="button" class="btn btn-small" data-ping-toggle aria-pressed="false">فعّل التنبيه الصوتي</button>
-  <span class="ping-note">سيب الصفحة دي مفتوحة في الفرع، هتصوّت أول ما يدخل طلب.</span>
-</div>
-
 <div class="block-head">
   <?php if (sees_all_branches()): ?>
     <nav class="tabs" aria-label="الفرع">

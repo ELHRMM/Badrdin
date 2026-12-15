@@ -137,18 +137,30 @@ function mail_welcome(array $customer): array
     $name  = trim((string) ($customer['name'] ?? ''));
     $first = $name === '' ? 'يا فندم' : (explode(' ', $name)[0]);
 
+    $lines = [
+        'حسابك اتفتح خلاص. من دلوقتي تقدر تطلب لب ومكسرات وبن متحمّص في نفس اليوم، ويتبعتلك لحد باب البيت.',
+        'عندك في الحساب: طلباتك كلها في مكان واحد، تتبع الطلب لحظة بلحظة، وإعادة أي طلب قديم بضغطة واحدة.',
+        'بنحمّص كل يوم على دفعات صغيرة — يعني اللي بيوصلك طازة مش قاعد على الرف.',
+    ];
+
+    // كوبون أول طلب — بيتحط بس لو متظبط وشغّال
+    $code = welcome_coupon();
+    $gift = '';
+    $note = 'لو مش انت اللي سجّلت، اتجاهل الرسالة دي أو كلّمنا على الفرع.';
+    if ($code !== null) {
+        $lines[] = 'وهدية أول طلب: اكتب الكود ده في السلة وخصمه بينزل على طول.';
+        $gift    = $code['code'];
+        $note    = coupon_words($code) . ' — ' . $note;
+    }
+
     return mail_send(
         $email,
         'أهلًا بيك في محمصة بدر الدين 🧡',
         'أهلًا ' . $first . '، نوّرت المحمصة',
-        [
-            'حسابك اتفتح خلاص. من دلوقتي تقدر تطلب لب ومكسرات وبن متحمّص في نفس اليوم، ويتبعتلك لحد باب البيت.',
-            'عندك في الحساب: طلباتك كلها في مكان واحد، تتبع الطلب لحظة بلحظة، وإعادة أي طلب قديم بضغطة واحدة.',
-            'بنحمّص كل يوم على دفعات صغيرة — يعني اللي بيوصلك طازة مش قاعد على الرف.',
-        ],
+        $lines,
         ['label' => 'اطلب دلوقتي', 'url' => mail_site_url() . '/shop'],
-        '',
-        'لو مش انت اللي سجّلت، اتجاهل الرسالة دي أو كلّمنا على الفرع.',
+        $gift,
+        $note,
         'welcome'
     );
 }
@@ -198,4 +210,37 @@ function mask_phone(string $phone): string
         return '•••';
     }
     return substr($digits, 0, 3) . '•••' . substr($digits, -3);
+}
+
+/** كوبون الترحيب لو متظبط في الإعدادات ولسه شغّال. */
+function welcome_coupon(): ?array
+{
+    $code = strtoupper(trim((string) setting('welcome_coupon', '')));
+    if ($code === '') {
+        return null;
+    }
+    $row = one('SELECT * FROM coupons WHERE UPPER(code) = ? AND active = 1', [$code]);
+    if ($row === null) {
+        return null;
+    }
+    if (!empty($row['ends_at']) && (int) $row['ends_at'] < now()) {
+        return null;
+    }
+    return $row;
+}
+
+/** وصف الكوبون بالعامية: «خصم ١٠٪ على أول طلب من ١٥٠ ج.م». */
+function coupon_words(array $c): string
+{
+    $amount = ($c['kind'] ?? 'percent') === 'percent'
+        ? ((int) $c['value']) . '٪'
+        : money((int) $c['value']);
+    $words = 'الكود بيخصم ' . $amount;
+    if ((int) ($c['min_order'] ?? 0) > 0) {
+        $words .= ' على الطلبات من ' . money((int) $c['min_order']) . ' وفوق';
+    }
+    if (!empty($c['ends_at'])) {
+        $words .= '، وساري لحد ' . date('Y/m/d', (int) $c['ends_at']);
+    }
+    return $words;
 }

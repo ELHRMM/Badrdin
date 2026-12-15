@@ -110,6 +110,16 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
         </select>
       </div>
       <div class="field">
+        <label for="welcome_coupon">كوبون الترحيب <span class="opt">اختياري</span></label>
+        <input id="welcome_coupon" name="welcome_coupon" maxlength="24" value="<?= e(setting('welcome_coupon')) ?>" placeholder="WELCOME10" autocomplete="off">
+        <small class="hint">بيتبعت في رسالة الترحيب لكل عميل جديد. لازم يكون معمول في «أكواد الخصم» وشغّال.</small>
+      </div>
+      <div class="field">
+        <label for="fb_pixel">Meta Pixel ID <span class="opt">اختياري</span></label>
+        <input id="fb_pixel" name="fb_pixel" maxlength="30" value="<?= e(setting('fb_pixel')) ?>" placeholder="١٥ رقم من Events Manager" autocomplete="off" inputmode="numeric">
+        <small class="hint">بيخلي إعلانات فيسبوك تعرف مين اشترى وتدوّر على زيّه. سيبه فاضي لو مش بتعلن.</small>
+      </div>
+      <div class="field">
         <label for="site_url">رابط الموقع في الرسايل</label>
         <input id="site_url" name="site_url" maxlength="120" value="<?= e(setting('site_url')) ?>" placeholder="https://badralden.com" autocomplete="off">
         <small class="hint">بيظهر في رسايل الترحيب واسترجاع كلمة المرور.</small>

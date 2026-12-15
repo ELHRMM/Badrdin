@@ -64,6 +64,15 @@ $items['admin.account'] = 'حسابي';
       </p>
     </header>
     <?php if ($flash !== null): ?><div class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></div><?php endif; ?>
+
+    <div class="ping" data-ping data-last-id="<?= (int) (scalar('SELECT MAX(id) FROM orders WHERE verified = 1') ?? 0) ?>"
+         data-ping-url="<?= e(r('admin.ping')) ?>">
+      <span class="ping-dot" aria-hidden="true"></span>
+      <span>طلبات جديدة مستنية: <b data-ping-count>—</b></span>
+      <button type="button" class="btn btn-small" data-ping-toggle aria-pressed="false">فعّل التنبيه</button>
+      <span class="ping-note">سيب اللوحة مفتوحة — هتصوّت ويطلعلك إشعار أول ما يدخل طلب.</span>
+    </div>
+
     <?= $content ?>
   </div>
 </div>

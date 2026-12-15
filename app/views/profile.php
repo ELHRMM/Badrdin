@@ -6,6 +6,62 @@
   </div>
 </section>
 
+<?php if (loyalty_on()):
+  $need  = stamps_needed();
+  $have  = (int) ($me['stamps'] ?? 0);
+  $gifts = (int) ($me['rewards'] ?? 0);
+  $left  = max(0, $need - $have);
+?>
+<section class="panel panel-narrow loyal">
+  <div class="loyal-head">
+    <h2><?= e(t('كارت الولاء')) ?></h2>
+    <?php if ($gifts > 0): ?>
+      <span class="loyal-gifts"><?= e(t('عندك')) ?> <b><?= $gifts ?></b> <?= e($gifts === 1 ? t('هدية') : t('هدايا')) ?> 🎁</span>
+    <?php endif; ?>
+  </div>
+
+  <div class="stamps" role="img" aria-label="<?= e($have . ' ' . t('من') . ' ' . $need) ?>">
+    <?php for ($i = 1; $i <= $need; $i++): ?>
+      <span class="stamp<?= $i <= $have ? ' is-on' : '' ?>"><?= $i <= $have ? '🌰' : '' ?></span>
+    <?php endfor; ?>
+  </div>
+
+  <p class="loyal-note">
+    <?php if ($gifts > 0): ?>
+      <?= e(t('قول للكاشير أو اكتبها في ملاحظات الطلب وهتاخدها.')) ?>
+    <?php elseif ($left === 0): ?>
+      <?= e(t('طلب واحد كمان والهدية تبقى لك.')) ?>
+    <?php else: ?>
+      <?= e(t('فاضلك')) ?> <b><?= $left ?></b> <?= e($left === 1 ? t('طلب') : t('طلبات')) ?> <?= e(t('وتاخد هدية.')) ?>
+    <?php endif; ?>
+  </p>
+</section>
+<?php endif; ?>
+
+<section class="panel panel-narrow">
+  <h2><?= e(t('مكانك المحفوظ')) ?></h2>
+  <p class="hint"><?= e(t('لما نعرف مكانك بنحسب وقت التوصيل صح، وبيتحط لوحده في طلباتك الجاية.')) ?></p>
+  <form method="post" action="<?= e(r('profile.place')) ?>" data-place-form>
+    <?= csrf_field() ?>
+    <div class="locate" data-locate>
+      <input type="hidden" name="lat" value="<?= e((string) ($me['lat'] ?? '')) ?>" data-lat>
+      <input type="hidden" name="lng" value="<?= e((string) ($me['lng'] ?? '')) ?>" data-lng>
+      <button type="button" class="btn btn-ghost btn-small" data-locate-btn data-again="<?= e(t('حدّث مكاني')) ?>">
+        <?= e(!empty($me['lat']) ? t('حدّث مكاني') : t('خد مكاني الحالي')) ?>
+      </button>
+      <span class="locate-state" data-locate-state role="status">
+        <?= !empty($me['lat']) ? e(t('مكانك محفوظ عندنا.')) : e(t('اضغط الزرار وهنمسك مكانك من الموبايل.')) ?>
+      </span>
+    </div>
+    <div class="place-actions">
+      <button class="btn btn-small"><?= e(t('احفظ المكان')) ?></button>
+      <?php if (!empty($me['lat'])): ?>
+        <button class="btn btn-quiet btn-small" name="clear" value="1"><?= e(t('امسحه')) ?></button>
+      <?php endif; ?>
+    </div>
+  </form>
+</section>
+
 <form class="panel panel-narrow" method="post" action="<?= e(r('profile')) ?>">
   <?= csrf_field() ?>
   <div class="field">

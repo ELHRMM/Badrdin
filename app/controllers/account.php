@@ -237,6 +237,33 @@ function page_profile(): void
     render('profile', ['me' => $me, 'title' => t('حسابي')]);
 }
 
+/** حفظ أو مسح مكان العميل من صفحة حسابي. */
+function action_profile_place(): void
+{
+    $me = customer();
+    if ($me === null) {
+        redirect(r_raw('login'));
+    }
+    csrf_check();
+
+    if (!empty($_POST['clear'])) {
+        q('UPDATE customers SET lat = NULL, lng = NULL WHERE id = ?', [(int) $me['id']]);
+        flash(t('مسحنا مكانك المحفوظ.'));
+        redirect(r_raw('profile'));
+    }
+
+    $lat = is_numeric($_POST['lat'] ?? null) ? (float) $_POST['lat'] : null;
+    $lng = is_numeric($_POST['lng'] ?? null) ? (float) $_POST['lng'] : null;
+    if ($lat === null || $lng === null || abs($lat) > 90 || abs($lng) > 180) {
+        flash(t('اضغط «خد مكاني الحالي» الأول.'), 'warn');
+        redirect(r_raw('profile'));
+    }
+
+    q('UPDATE customers SET lat = ?, lng = ? WHERE id = ?', [$lat, $lng, (int) $me['id']]);
+    flash(t('حفظنا مكانك. هنحسب بيه وقت التوصيل.'));
+    redirect(r_raw('profile'));
+}
+
 /* ---------- تتبع سريع برقم الموبايل ---------- */
 
 function action_track_phone(): void

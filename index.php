@@ -84,6 +84,7 @@ $routes = [
     'admin.order.status' => 'admin_order_status',
     'admin.order.branch' => 'admin_order_branch',
     'admin.order.delete' => 'admin_order_delete',
+    'profile.place'      => 'action_profile_place',
     'admin.banner.move'  => 'admin_banner_move',
     'admin.customers'    => 'admin_customers',
     'admin.export'       => 'admin_customers_export',

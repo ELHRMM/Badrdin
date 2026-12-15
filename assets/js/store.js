@@ -158,7 +158,7 @@
             locate.classList.remove('is-blocked');
             locate.classList.add('is-set');
             btn.disabled = false;
-            btn.textContent = 'ابعته تاني';
+            btn.textContent = btn.dataset.again || 'ابعته تاني';
           }, function (err) {
             btn.disabled = false;
             if (err.code === 1) { blocked(); }

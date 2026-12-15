@@ -23,6 +23,30 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
 <meta name="app-base" content="<?= e(url('')) ?>">
 <link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
 <link rel="apple-touch-icon" href="<?= e(url('assets/img/icon-192.png')) ?>">
+
+<?php
+/* شكل اللينك لما يتبعت في واتساب أو فيسبوك */
+$ogDesc  = is_en()
+    ? 'Seeds, nuts and coffee roasted every day. Order online in Cairo.'
+    : 'لب ومكسرات وبن بنحمّصه كل يوم على دفعات صغيرة. اطلب أونلاين ويوصلك البيت.';
+$ogTitle = $title ?? t('محمصة بدر الدين');
+$ogUrl   = mail_site_url() . (string) ($_SERVER['REQUEST_URI'] ?? '/');
+?>
+<meta property="og:site_name" content="<?= e(t('محمصة بدر الدين')) ?>">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="<?= e(is_en() ? 'en_US' : 'ar_EG') ?>">
+<meta property="og:title" content="<?= e($ogTitle) ?>">
+<meta property="og:description" content="<?= e($ogDesc) ?>">
+<meta property="og:url" content="<?= e($ogUrl) ?>">
+<meta property="og:image" content="<?= e(mail_site_url() . '/assets/img/og.png') ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Badr Alden Roastery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e($ogTitle) ?>">
+<meta name="twitter:description" content="<?= e($ogDesc) ?>">
+<meta name="twitter:image" content="<?= e(mail_site_url() . '/assets/img/og.png') ?>">
+<link rel="canonical" href="<?= e($ogUrl) ?>">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="بدر الدين">
 <?php
@@ -36,6 +60,10 @@ if (($_GET['r'] ?? '') === 'home' && $pre !== ''):
       <?= $preSmall !== null ? 'imagesrcset="' . e($preSmall) . ' 800w, ' . e($preBig) . ' 1600w" imagesizes="(max-width: 860px) 100vw, 1180px"' : '' ?>
       fetchpriority="high">
 <?php endif; ?>
+<?php $pixelId = trim((string) setting('fb_pixel', '')); ?>
+<?php if ($pixelId !== ''): ?>
+  <script src="<?= e(url('assets/js/pixel.js')) ?>" data-pixel="<?= e($pixelId) ?>" defer></script>
+<?php endif; ?>
 <script src="<?= e(url('assets/js/store.js')) ?>" defer></script>
 <?php if (!empty($showcase)): ?>
 <script src="<?= e(url('assets/js/showcase.js')) ?>" defer></script>
@@ -45,7 +73,20 @@ if (($_GET['r'] ?? '') === 'home' && $pre !== ''):
 <script src="<?= e(url('assets/js/track.js')) ?>" defer></script>
 <?php endif; ?>
 </head>
-<body>
+<?php
+/* أحداث البيكسل بتتقري من هنا */
+$trk = ['ev' => '', 'val' => '', 'ref' => '', 'name' => ''];
+if ($route === 'done' && isset($order) && is_array($order)) {
+    $trk = ['ev' => 'purchase', 'val' => number_format(((int) $order['total']) / 100, 2, '.', ''),
+            'ref' => (string) $order['ref'], 'name' => ''];
+} elseif ($route === 'checkout') {
+    $trk = ['ev' => 'checkout', 'val' => number_format(cart_subtotal() / 100, 2, '.', ''), 'ref' => '', 'name' => ''];
+} elseif ($route === 'product' && isset($product) && is_array($product)) {
+    $trk = ['ev' => 'product', 'val' => number_format(((int) ($product['price'] ?? 0)) / 100, 2, '.', ''),
+            'ref' => '', 'name' => (string) ($product['name'] ?? '')];
+}
+?>
+<body<?= $trk['ev'] !== '' ? ' data-track="' . e($trk['ev']) . '" data-track-value="' . e($trk['val']) . '" data-track-ref="' . e($trk['ref']) . '" data-track-name="' . e($trk['name']) . '"' : '' ?>>
 <a class="skip" href="#main"><?= e(t('روح للمحتوى')) ?></a>
 
 <form class="branchbar" method="post" action="<?= e(r('branch.set')) ?>">

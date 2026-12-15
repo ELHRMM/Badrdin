@@ -1268,3 +1268,19 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 
 /* بانر صورة من غير كلام: الصورة بس من غير أي تدرّج فوقها */
 .promo-slide.is-bare { background: #efe3d2; }
+
+/* ====== كارت الولاء في حسابي ====== */
+.loyal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.loyal-head h2 { margin: 0; }
+.loyal-gifts {
+  background: #fdf0dd; border: 1px solid #e8c79b; color: #7a4a1c;
+  padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+}
+.stamps { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 12px; }
+.stamp {
+  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px dashed var(--line-strong); background: #fffdf8; font-size: 1.15rem;
+}
+.stamp.is-on { border-style: solid; border-color: var(--flame); background: #fdf0e3; }
+.loyal-note { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+.place-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
