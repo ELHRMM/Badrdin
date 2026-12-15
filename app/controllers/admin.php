@@ -297,7 +297,8 @@ function admin_settings_save(): void
     // إيميل
     setting_set('smtp_host', clean_text($_POST['smtp_host'] ?? '', 120));
     setting_set('smtp_port', (string) max(0, (int) ($_POST['smtp_port'] ?? 587)));
-    setting_set('smtp_secure', in_array($_POST['smtp_secure'] ?? 'tls', ['tls', 'ssl', 'none'], true) ? (string) $_POST['smtp_secure'] : 'tls');
+    $smtpSecure = (string) ($_POST['smtp_secure'] ?? 'tls');
+    setting_set('smtp_secure', in_array($smtpSecure, ['tls', 'ssl', 'none'], true) ? $smtpSecure : 'tls');
     setting_set('smtp_user', clean_text($_POST['smtp_user'] ?? '', 120));
     setting_set('smtp_from', clean_text($_POST['smtp_from'] ?? '', 120));
     setting_set('fb_pixel', preg_replace('/\D+/', '', (string) ($_POST['fb_pixel'] ?? '')) ?? '');
@@ -726,9 +727,9 @@ function admin_customers(): void
     $page   = max(1, (int) ($_GET['page'] ?? 1));
     $f = [
         'q'      => clean_text($_GET['q'] ?? '', 60),
-        'has'    => in_array($_GET['has'] ?? '', ['email', 'account', 'orders'], true) ? (string) $_GET['has'] : '',
+        'has'    => in_array((string) ($_GET['has'] ?? ''), ['email', 'account', 'orders'], true) ? (string) $_GET['has'] : '',
         'branch' => $branch,
-        'sort'   => in_array($_GET['sort'] ?? '', ['new', 'spend', 'count', 'name'], true) ? (string) $_GET['sort'] : 'new',
+        'sort'   => in_array((string) ($_GET['sort'] ?? ''), ['new', 'spend', 'count', 'name'], true) ? (string) $_GET['sort'] : 'new',
     ];
     $per   = 40;
     $board = customers_board($f, $page, $per);
@@ -752,9 +753,9 @@ function admin_customers_export(): void
     $branch = sees_all_branches() ? (int) ($_GET['branch'] ?? 0) : user_branch();
     $f = [
         'q'      => clean_text($_GET['q'] ?? '', 60),
-        'has'    => in_array($_GET['has'] ?? '', ['email', 'account', 'orders'], true) ? (string) $_GET['has'] : '',
+        'has'    => in_array((string) ($_GET['has'] ?? ''), ['email', 'account', 'orders'], true) ? (string) $_GET['has'] : '',
         'branch' => $branch,
-        'sort'   => in_array($_GET['sort'] ?? '', ['new', 'spend', 'count', 'name'], true) ? (string) $_GET['sort'] : 'new',
+        'sort'   => in_array((string) ($_GET['sort'] ?? ''), ['new', 'spend', 'count', 'name'], true) ? (string) $_GET['sort'] : 'new',
     ];
     $rows = customers_all($f);
     audit((string) $user['username'], 'customers_export', count($rows) . ' عميل');
@@ -856,7 +857,8 @@ function admin_coupon_toggle(): void
 function admin_report(): void
 {
     $user  = require_admin();
-    $range = in_array($_GET['range'] ?? 'month', ['today', 'week', 'month', 'all'], true) ? (string) $_GET['range'] : 'month';
+    $wanted = (string) ($_GET['range'] ?? 'month');
+    $range  = in_array($wanted, ['today', 'week', 'month', 'all'], true) ? $wanted : 'month';
     $since = match ($range) {
         'today' => strtotime('today 00:00'),
         'week'  => strtotime('-7 days'),
