@@ -62,6 +62,7 @@ $qs = static fn (array $extra = []): array => array_filter(array_merge([
       <th>الموبايل</th>
       <th>الإيميل</th>
       <th>طلبات</th>
+      <th>هدايا</th>
       <th>إجمالي شرائه</th>
       <th>آخر طلب</th>
       <th>المكان</th>
@@ -78,6 +79,13 @@ $qs = static fn (array $extra = []): array => array_filter(array_merge([
         <td dir="ltr"><a href="tel:<?= e((string) $c['phone']) ?>"><?= e((string) $c['phone']) ?></a></td>
         <td dir="ltr" class="muted"><?= e((string) ($c['email'] ?? '—')) ?></td>
         <td><?= (int) $c['orders_done'] ?></td>
+        <td>
+          <?php if ((int) ($c['rewards'] ?? 0) > 0): ?>
+            <a class="gift-count" href="<?= e(r('admin.gifts')) ?>">🎁 <?= (int) $c['rewards'] ?></a>
+          <?php else: ?>
+            <span class="muted">—</span>
+          <?php endif; ?>
+        </td>
         <td><?= e(money((int) $c['spent'])) ?></td>
         <td class="muted"><?= !empty($c['last_order']) ? e(ar_date((int) $c['last_order'])) : '—' ?></td>
         <td>

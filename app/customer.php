@@ -323,6 +323,8 @@ function customers_board(array $f = [], int $page = 1, int $per = 40): array
         $where[] = 'c.password_hash IS NOT NULL';
     } elseif ($has === 'orders') {
         $where[] = '(SELECT COUNT(*) FROM orders o WHERE o.phone = c.phone) > 0';
+    } elseif ($has === 'gift') {
+        $where[] = 'c.rewards > 0';
     }
     // مستخدم الفرع يشوف عملاء فرعه بس
     if ($branch > 0) {
@@ -331,6 +333,7 @@ function customers_board(array $f = [], int $page = 1, int $per = 40): array
     }
 
     $order = match ($sort) {
+        'gift'  => 'c.rewards DESC, c.id DESC',
         'spend' => 'spent DESC, c.id DESC',
         'count' => 'orders_done DESC, c.id DESC',
         'name'  => 'c.name COLLATE NOCASE ASC',
@@ -370,5 +373,44 @@ function customers_stats(int $branch = 0): array
         'emails'  => (int) (scalar("SELECT COUNT(*) FROM customers c WHERE c.email IS NOT NULL AND c.email <> ''" . $extra) ?? 0),
         'account' => (int) (scalar('SELECT COUNT(*) FROM customers c WHERE c.password_hash IS NOT NULL' . $extra) ?? 0),
         'new30'   => (int) (scalar('SELECT COUNT(*) FROM customers c WHERE c.created_at >= ?' . $extra, [$month]) ?? 0),
+    ];
+}
+
+/** تسليم هدية للعميل: بننقص واحدة ونسجّلها. */
+function reward_give(int $customerId, string $actor): bool
+{
+    $row = one('SELECT id, phone, name, rewards, rewards_given FROM customers WHERE id = ?', [$customerId]);
+    if ($row === null || (int) $row['rewards'] < 1) {
+        return false;
+    }
+    q(
+        'UPDATE customers SET rewards = rewards - 1, rewards_given = rewards_given + 1, reward_at = ? WHERE id = ?',
+        [now(), $customerId]
+    );
+    audit($actor, 'reward_given', ($row['name'] ?: $row['phone']) . ' — فاضل ' . ((int) $row['rewards'] - 1));
+    return true;
+}
+
+/** إلغاء كل هدايا العميل من غير تسليم. */
+function reward_clear(int $customerId, string $actor): bool
+{
+    $row = one('SELECT id, phone, name, rewards FROM customers WHERE id = ?', [$customerId]);
+    if ($row === null || (int) $row['rewards'] < 1) {
+        return false;
+    }
+    q('UPDATE customers SET rewards = 0, reward_at = ? WHERE id = ?', [now(), $customerId]);
+    audit($actor, 'reward_cleared', ($row['name'] ?: $row['phone']) . ' — اتلغت ' . (int) $row['rewards']);
+    return true;
+}
+
+/** أرقام صفحة الهدايا. */
+function rewards_stats(int $branch = 0): array
+{
+    $extra = $branch > 0 ? ' AND EXISTS (SELECT 1 FROM orders o WHERE o.phone = c.phone AND o.branch = ' . (int) $branch . ')' : '';
+    return [
+        'waiting'  => (int) (scalar('SELECT COUNT(*) FROM customers c WHERE c.rewards > 0' . $extra) ?? 0),
+        'gifts'    => (int) (scalar('SELECT COALESCE(SUM(c.rewards), 0) FROM customers c WHERE 1 = 1' . $extra) ?? 0),
+        'given'    => (int) (scalar('SELECT COALESCE(SUM(c.rewards_given), 0) FROM customers c WHERE 1 = 1' . $extra) ?? 0),
+        'close'    => (int) (scalar('SELECT COUNT(*) FROM customers c WHERE c.stamps = ?' . $extra, [stamps_needed() - 1]) ?? 0),
     ];
 }

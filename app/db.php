@@ -316,6 +316,12 @@ function db_remember_table(): void
 function db_migrate(): void
 {
     db_remember_table();
+    if (!db_has_column('customers', 'rewards_given')) {
+        q('ALTER TABLE customers ADD COLUMN rewards_given INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!db_has_column('customers', 'reward_at')) {
+        q('ALTER TABLE customers ADD COLUMN reward_at INTEGER');
+    }
     if (function_exists('media_migrate')) {
         media_migrate();
     }

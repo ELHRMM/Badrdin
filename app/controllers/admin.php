@@ -644,6 +644,55 @@ function admin_banner_move(): void
     redirect(r_raw('admin.banners'));
 }
 
+/* ================= الهدايا ================= */
+
+function admin_gifts(): void
+{
+    $user   = require_admin();
+    $branch = sees_all_branches() ? (int) ($_GET['branch'] ?? 0) : user_branch();
+    $page   = max(1, (int) ($_GET['page'] ?? 1));
+    $per    = 40;
+
+    $f = [
+        'q'      => clean_text($_GET['q'] ?? '', 60),
+        'has'    => 'gift',
+        'branch' => $branch,
+        'sort'   => 'gift',
+    ];
+    $board = customers_board($f, $page, $per);
+
+    render('admin/gifts', [
+        'title'   => 'الهدايا',
+        'user'    => $user,
+        'rows'    => $board['rows'],
+        'total'   => $board['total'],
+        'pages'   => (int) max(1, ceil($board['total'] / $per)),
+        'page'    => $page,
+        'filters' => $f,
+        'stats'   => rewards_stats($branch),
+        'need'    => stamps_needed(),
+    ], 'admin/layout');
+}
+
+/** تسليم هدية أو إلغاؤها. */
+function admin_gift_act(): void
+{
+    $user = require_admin();
+    $id   = (int) ($_POST['id'] ?? 0);
+    $act  = ($_POST['act'] ?? 'give') === 'clear' ? 'clear' : 'give';
+
+    if ($act === 'clear') {
+        if (!sees_all_branches()) {
+            flash('إلغاء الهدايا للمالك بس.', 'warn');
+            redirect(r_raw('admin.gifts'));
+        }
+        flash(reward_clear($id, (string) $user['username']) ? 'اتلغت هدايا العميل.' : 'مفيش هدايا عند العميل ده.', 'ok');
+    } else {
+        flash(reward_give($id, (string) $user['username']) ? 'اتسلّمت. نقصنا هدية من رصيده.' : 'مفيش هدايا عند العميل ده.', 'ok');
+    }
+    redirect(r_raw('admin.gifts'));
+}
+
 /* ================= العملاء ================= */
 
 function admin_customers(): void

@@ -193,3 +193,13 @@ body.admin-plain { background: var(--ink) url("../img/pattern.svg") center / 260
 
 .pin-link { white-space: nowrap; font-size: 0.85rem; text-decoration: none; }
 .pin-link:hover { text-decoration: underline; }
+
+/* الهدايا */
+.gift-count {
+  display: inline-block; padding: 3px 11px; border-radius: 999px;
+  background: #fdf0dd; border: 1px solid #e8c79b; color: #7a4a1c;
+  font-weight: 700; font-size: 0.86rem; text-decoration: none;
+}
+a.gift-count:hover { background: #fae2c4; }
+.gift-acts { white-space: nowrap; }
+.gift-acts .inline-form { display: inline-block; margin-inline-start: 4px; }
