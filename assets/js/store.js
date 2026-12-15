@@ -147,6 +147,40 @@
         setTimeout(function () { placeForm.submit(); }, 350);
       };
 
+      // الخريطة: العميل بيحرّكها والدبوس ثابت في النص
+      var mapBox  = locate.querySelector('[data-pickmap]');
+      var mapOpen = locate.querySelector('[data-map-pick]');
+      var mapUse  = locate.querySelector('[data-map-use]');
+      var picker  = null;
+
+      if (mapBox && mapOpen && window.badrPickMap) {
+        mapOpen.addEventListener('click', function () {
+          mapBox.hidden = false;
+          mapOpen.hidden = true;
+          if (!picker) {
+            if (latField.value && lngField.value) {
+              mapBox.setAttribute('data-lat', latField.value);
+              mapBox.setAttribute('data-lng', lngField.value);
+            }
+            picker = window.badrPickMap(mapBox);
+          }
+          if (picker) { setTimeout(picker.render, 60); }
+        });
+
+        if (mapUse) {
+          mapUse.addEventListener('click', function () {
+            if (!picker) { return; }
+            var c = picker.centre();
+            latField.value = c[0].toFixed(6);
+            lngField.value = c[1].toFixed(6);
+            locate.classList.remove('is-blocked');
+            locate.classList.add('is-set');
+            state.textContent = 'تمام، اخترت مكانك من الخريطة.';
+            autoSave('تمام، اخترت مكانك من الخريطة.');
+          });
+        }
+      }
+
       // خانة لينك خرايط جوجل — شغّالة سواء اللوكيشن متاح أو لأ
       var wirePaste = function () {
           // بديل: الصق لينك مكانك من خرايط جوجل
@@ -257,6 +291,7 @@
             locate.classList.add('is-set');
             btn.disabled = false;
             btn.textContent = btn.dataset.again || 'ابعته تاني';
+            if (picker) { picker.goTo(p.coords.latitude, p.coords.longitude, 16); }
             autoSave('تمام، مسكنا مكانك.');
           }, function (err) {
             btn.disabled = false;

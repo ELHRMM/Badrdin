@@ -86,6 +86,7 @@ $routes = [
     'admin.order.delete' => 'admin_order_delete',
     'profile.place'      => 'action_profile_place',
     'maps.resolve'       => 'action_maps_resolve',
+    'tile'               => 'action_tile',
     'admin.banner.move'  => 'admin_banner_move',
     'admin.gifts'        => 'admin_gifts',
     'admin.gift'         => 'admin_gift_act',

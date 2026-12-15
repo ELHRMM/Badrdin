@@ -105,6 +105,25 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
             <?php endif; ?>
           </span>
 
+
+      <button type="button" class="btn btn-ghost btn-small map-pick-open" data-map-pick>
+        <?= e(t('اختار مكانك على الخريطة')) ?>
+      </button>
+
+      <div class="pickmap" data-pickmap hidden
+           data-lat="<?= e((string) $cLat) ?>" data-lng="<?= e((string) $cLng) ?>" data-zoom="15">
+        <div class="pm-layer" data-tiles></div>
+        <div class="pm-pin" aria-hidden="true"></div>
+        <div class="pm-zoom">
+          <button type="button" data-zoom-in aria-label="<?= e(t('تكبير')) ?>">+</button>
+          <button type="button" data-zoom-out aria-label="<?= e(t('تصغير')) ?>">−</button>
+        </div>
+        <div class="pm-bar">
+          <span><?= e(t('حرّك الخريطة لحد ما الدبوس يبقى على بيتك')) ?></span>
+          <button type="button" class="btn btn-small" data-map-use><?= e(t('المكان ده')) ?></button>
+        </div>
+      </div>
+
       <button type="button" class="map-paste-open" data-map-show><?= e(t('مش شغال؟ الصق لينك مكانك')) ?></button>
       <div class="map-paste" data-map-paste hidden>
         <label for="map-url-checkout"><?= e(t('أو الصق لينك مكانك من خرايط جوجل')) ?></label>

@@ -581,6 +581,60 @@ function action_lang(): void
 
 /** تسجيل تنبيه «رجع المتاح». */
 /**
+ * بروكسي بلاطات الخريطة: بنجيبها من TomTom بمفتاح السيرفر ونخزّنها عندنا.
+ * كده المفتاح مابيظهرش في المتصفح، والبلاطة المتكررة مابتتجابش تاني.
+ */
+function action_tile(): void
+{
+    $key = trim((string) setting('maps_api_key', ''));
+    if ($key === '' || setting('maps_provider', 'google') !== 'tomtom') {
+        abort(404);
+    }
+
+    $z = (int) ($_GET['z'] ?? 0);
+    $x = (int) ($_GET['x'] ?? 0);
+    $y = (int) ($_GET['y'] ?? 0);
+    $max = (1 << $z) - 1;
+    if ($z < 2 || $z > 19 || $x < 0 || $y < 0 || $x > $max || $y > $max) {
+        abort(404);
+    }
+
+    $dir  = app_config('storage') . '/tiles/' . $z . '/' . $x;
+    $file = $dir . '/' . $y . '.png';
+
+    if (!is_file($file)) {
+        if (!rate_limit('tile:' . client_ip(), 400, 600)) {
+            abort(429);
+        }
+        $url = sprintf(
+            'https://api.tomtom.com/map/1/tile/basic/main/%d/%d/%d.png?key=%s&language=ar-SA',
+            $z, $x, $y, rawurlencode($key)
+        );
+        [$status, $body] = http_get($url);
+        if ($status !== 200 || strlen((string) $body) < 100) {
+            abort(404);
+        }
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        @file_put_contents($file, $body);
+    }
+
+    $mtime = (int) @filemtime($file);
+    $etag  = '"t' . $z . '-' . $x . '-' . $y . '-' . $mtime . '"';
+    header('Content-Type: image/png');
+    header('Cache-Control: public, max-age=2592000, immutable');
+    header('ETag: ' . $etag);
+    header('X-Content-Type-Options: nosniff');
+    if ((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
+        http_response_code(304);
+        return;
+    }
+    header('Content-Length: ' . (string) filesize($file));
+    readfile($file);
+}
+
+/**
  * فك لينك خرايط جوجل القصير وإرجاع الإحداثيات.
  * بنقبل نطاقات جوجل بس، وبنتبع التحويلة مرة واحدة.
  */

@@ -64,6 +64,9 @@ if (($_GET['r'] ?? '') === 'home' && $pre !== ''):
 <?php if ($pixelId !== ''): ?>
   <script src="<?= e(url('assets/js/pixel.js')) ?>" data-pixel="<?= e($pixelId) ?>" defer></script>
 <?php endif; ?>
+<?php if (setting('maps_provider', 'google') === 'tomtom' && setting('maps_api_key', '') !== ''): ?>
+  <script src="<?= e(url('assets/js/pickmap.js')) ?>" defer></script>
+<?php endif; ?>
 <script src="<?= e(url('assets/js/store.js')) ?>" defer></script>
 <?php if (!empty($showcase)): ?>
 <script src="<?= e(url('assets/js/showcase.js')) ?>" defer></script>

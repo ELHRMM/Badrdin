@@ -53,6 +53,25 @@
         <?= !empty($me['lat']) ? e(t('مكانك محفوظ عندنا.')) : e(t('اضغط الزرار وهنمسك مكانك من الموبايل.')) ?>
       </span>
 
+
+      <button type="button" class="btn btn-ghost btn-small map-pick-open" data-map-pick>
+        <?= e(t('اختار مكانك على الخريطة')) ?>
+      </button>
+
+      <div class="pickmap" data-pickmap hidden
+           data-lat="<?= e((string) ($me['lat'] ?? '')) ?>" data-lng="<?= e((string) ($me['lng'] ?? '')) ?>" data-zoom="15">
+        <div class="pm-layer" data-tiles></div>
+        <div class="pm-pin" aria-hidden="true"></div>
+        <div class="pm-zoom">
+          <button type="button" data-zoom-in aria-label="<?= e(t('تكبير')) ?>">+</button>
+          <button type="button" data-zoom-out aria-label="<?= e(t('تصغير')) ?>">−</button>
+        </div>
+        <div class="pm-bar">
+          <span><?= e(t('حرّك الخريطة لحد ما الدبوس يبقى على بيتك')) ?></span>
+          <button type="button" class="btn btn-small" data-map-use><?= e(t('المكان ده')) ?></button>
+        </div>
+      </div>
+
       <div class="map-paste" data-map-paste>
         <label for="map-url-profile"><?= e(t('أو الصق لينك مكانك من خرايط جوجل — أو الإحداثيات نفسها')) ?></label>
         <div class="map-paste-row">
