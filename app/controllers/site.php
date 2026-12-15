@@ -606,11 +606,19 @@ function action_tile(): void
         if (!rate_limit('tile:' . client_ip(), 400, 600)) {
             abort(429);
         }
-        $url = sprintf(
-            'https://api.tomtom.com/map/1/tile/basic/main/%d/%d/%d.png?key=%s&language=ar-SA',
+        $base = sprintf(
+            'https://api.tomtom.com/map/1/tile/basic/main/%d/%d/%d.png?key=%s',
             $z, $x, $y, rawurlencode($key)
         );
-        [$status, $body] = http_get($url);
+        // بنجرّب الأسماء بالعربي الأول، ولو الخدمة مارضيتش بناخد الافتراضي
+        $status = 0;
+        $body   = '';
+        foreach ([$base . '&language=ar', $base] as $try) {
+            [$status, $body] = http_get($try);
+            if ($status === 200 && strlen((string) $body) > 100) {
+                break;
+            }
+        }
         if ($status !== 200 || strlen((string) $body) < 100) {
             abort(404);
         }
