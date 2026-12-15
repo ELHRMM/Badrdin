@@ -580,6 +580,86 @@ function action_lang(): void
 }
 
 /** تسجيل تنبيه «رجع المتاح». */
+/**
+ * فك لينك خرايط جوجل القصير وإرجاع الإحداثيات.
+ * بنقبل نطاقات جوجل بس، وبنتبع التحويلة مرة واحدة.
+ */
+function action_maps_resolve(): void
+{
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    csrf_check();
+
+    if (!rate_limit('maps:' . client_ip(), 20, 600)) {
+        echo json_encode(['ok' => false, 'why' => 'slow']);
+        return;
+    }
+
+    $url = trim((string) ($_POST['url'] ?? ''));
+    if ($url === '' || !preg_match('#^https://(maps\.app\.goo\.gl|goo\.gl|maps\.google\.[a-z.]+|www\.google\.[a-z.]+/maps)/#i', $url)) {
+        echo json_encode(['ok' => false, 'why' => 'bad_url']);
+        return;
+    }
+
+    $final = $url;
+    for ($hop = 0; $hop < 4; $hop++) {
+        $safe = safe_url($final);
+        if ($safe === null) {
+            break;
+        }
+        [$target, $ip, $host, $port] = $safe;
+        $ch = curl_init($target);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HEADER         => true,
+            CURLOPT_NOBODY         => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_TIMEOUT        => 8,
+            CURLOPT_RESOLVE        => [$host . ':' . $port . ':' . $ip],
+            CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; BadrAlden/1.0)',
+        ]);
+        $head = (string) curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($code >= 300 && $code < 400 && preg_match('/^location:\s*(\S+)/im', $head, $m)) {
+            $final = trim($m[1]);
+            continue;
+        }
+        break;
+    }
+
+    $coords = maps_coords($final);
+    if ($coords === null) {
+        echo json_encode(['ok' => false, 'why' => 'no_coords']);
+        return;
+    }
+    echo json_encode(['ok' => true, 'lat' => $coords[0], 'lng' => $coords[1]]);
+}
+
+/** استخراج الإحداثيات من أي شكل من أشكال روابط خرايط جوجل. */
+function maps_coords(string $url): ?array
+{
+    $url = urldecode($url);
+    $patterns = [
+        '/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/',   // مكان محدد — أدق من مركز الخريطة
+        '/@(-?\d+\.\d+),(-?\d+\.\d+)/',
+        '/[?&]q=(-?\d+\.\d+),\s*(-?\d+\.\d+)/',
+        '/[?&]ll=(-?\d+\.\d+),\s*(-?\d+\.\d+)/',
+        '/[?&]destination=(-?\d+\.\d+),\s*(-?\d+\.\d+)/',
+    ];
+    foreach ($patterns as $re) {
+        if (preg_match($re, $url, $m) === 1) {
+            $lat = (float) $m[1];
+            $lng = (float) $m[2];
+            if (abs($lat) <= 90 && abs($lng) <= 180 && ($lat !== 0.0 || $lng !== 0.0)) {
+                return [$lat, $lng];
+            }
+        }
+    }
+    return null;
+}
+
 function action_stock_alert(): void
 {
     csrf_check();

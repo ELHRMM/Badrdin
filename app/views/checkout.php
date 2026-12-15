@@ -92,6 +92,19 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
           <span class="locate-state" data-locate-state role="status">
             <?= !empty($pending['lat']) ? 'لوكيشنك اتبعت، هيساعدنا نوصلك أسرع' : 'اضغط الزرار وهنعرف مكانك بالظبط ونحسب وقت التوصيل' ?>
           </span>
+
+      <button type="button" class="map-paste-open" data-map-show><?= e(t('مش شغال؟ الصق لينك مكانك')) ?></button>
+      <div class="map-paste" data-map-paste hidden>
+        <label for="map-url-checkout"><?= e(t('أو الصق لينك مكانك من خرايط جوجل')) ?></label>
+        <div class="map-paste-row">
+          <input id="map-url-checkout" type="url" data-map-url inputmode="url" autocomplete="off"
+                 placeholder="https://maps.app.goo.gl/...">
+          <button type="button" class="btn btn-small" data-map-go><?= e(t('اقرا اللينك')) ?></button>
+        </div>
+        <span class="map-paste-state" data-map-state role="status">
+          <?= e(t('افتح خرايط جوجل على مكانك ← مشاركة ← نسخ الرابط ← الصقه هنا.')) ?>
+        </span>
+      </div>
         </div>
       </div>
 

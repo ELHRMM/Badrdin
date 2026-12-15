@@ -1284,3 +1284,18 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 .stamp.is-on { border-style: solid; border-color: var(--flame); background: #fdf0e3; }
 .loyal-note { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
 .place-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+/* لينك خرايط جوجل كبديل للوكيشن */
+.map-paste-open {
+  background: none; border: 0; padding: 4px 0; cursor: pointer;
+  color: var(--flame); font: inherit; font-size: 0.85rem;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.map-paste { margin-top: 10px; width: 100%; }
+.map-paste label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--ink-soft); }
+.map-paste-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.map-paste-row input {
+  flex: 1 1 200px; min-width: 0; padding: 10px 12px; font: inherit; font-size: 0.9rem;
+  border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; direction: ltr;
+}
+.map-paste-state { display: block; margin-top: 7px; font-size: 0.8rem; color: var(--ink-soft); }
