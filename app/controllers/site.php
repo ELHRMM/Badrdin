@@ -630,6 +630,27 @@ function action_maps_resolve(): void
     }
 
     $coords = maps_coords($final);
+
+    // بعض اللينكات القصيرة الإحداثيات بتبقى جوه الصفحة نفسها مش في الرابط
+    if ($coords === null) {
+        $safe = safe_url($final);
+        if ($safe !== null) {
+            [$target, $ip, $host, $port] = $safe;
+            $ch = curl_init($target);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_TIMEOUT        => 10,
+                CURLOPT_RESOLVE        => [$host . ':' . $port . ':' . $ip],
+                CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; BadrAlden/1.0)',
+                CURLOPT_RANGE          => '0-200000',
+            ]);
+            $body = (string) curl_exec($ch);
+            curl_close($ch);
+            $coords = maps_coords($body);
+        }
+    }
+
     if ($coords === null) {
         echo json_encode(['ok' => false, 'why' => 'no_coords']);
         return;
