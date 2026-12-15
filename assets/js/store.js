@@ -139,19 +139,88 @@
       var lngField = locate.querySelector('[data-lng]');
       var secure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
+      // خانة لينك خرايط جوجل — شغّالة سواء اللوكيشن متاح أو لأ
+      var wirePaste = function () {
+          // بديل: الصق لينك مكانك من خرايط جوجل
+          if (opener && paste) {
+            opener.addEventListener('click', function () {
+              paste.hidden = false;
+              opener.hidden = true;
+              var f = paste.querySelector('[data-map-url]');
+              if (f) { f.focus(); }
+            });
+          }
+
+          if (paste) {
+            var field = paste.querySelector('[data-map-url]');
+            var go    = paste.querySelector('[data-map-go]');
+            var say   = paste.querySelector('[data-map-state]');
+
+            var fromUrl = function (u) {
+              var m = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)       // مكان محدد — الأدق
+                   || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)          // .../@30.03,31.48,17z
+                   || u.match(/[?&]q=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)  // ...?q=30.03,31.48
+                   || u.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/); // إحداثيات مكتوبة
+              return m ? [parseFloat(m[1]), parseFloat(m[2])] : null;
+            };
+
+            var use = function (lat, lng) {
+              latField.value = lat.toFixed(6);
+              lngField.value = lng.toFixed(6);
+              say.textContent = 'تمام، مسكنا مكانك من اللينك.';
+              locate.classList.remove('is-blocked');
+              locate.classList.add('is-set');
+            };
+
+            go.addEventListener('click', function () {
+              var u = (field.value || '').trim();
+              if (u === '') { say.textContent = 'الصق اللينك الأول.'; return; }
+
+              var here = fromUrl(u);
+              if (here) { use(here[0], here[1]); return; }
+
+              // اللينكات القصيرة (maps.app.goo.gl) محتاجة السيرفر يفتحها
+              say.textContent = 'بنفتح اللينك…';
+              go.disabled = true;
+              var body = new FormData();
+              body.append('url', u);
+              var csrf = document.querySelector('input[name="_csrf"]');
+              if (csrf) { body.append('_csrf', csrf.value); }
+              fetch((document.querySelector('meta[name="app-base"]') || {}).content + 'index.php?r=maps.resolve', {
+                method: 'POST', body: body, credentials: 'same-origin'
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                  go.disabled = false;
+                  if (d && d.ok) { use(d.lat, d.lng); }
+                  else { say.textContent = 'مقدرناش نقرا اللينك ده. افتحه في خرايط جوجل واعمل «مشاركة» وانسخ اللينك تاني.'; }
+                })
+                .catch(function () {
+                  go.disabled = false;
+                  say.textContent = 'النت وقع. جرّب تاني.';
+                });
+            });
+          }
+      };
+      wirePaste();
+
       if (!navigator.geolocation || !secure) {
-        // المتصفح بيمنع اللوكيشن على روابط http — بنقول للعميل بدل ما نسيبه مستني
-        if (locate && !secure) { state.textContent = 'اللوكيشن بيشتغل على الروابط الآمنة (https) بس. اكتب العنوان وهنوصلك عادي.'; btn.hidden = true; }
-        else { locate.hidden = true; }
+        state.textContent = !secure
+          ? 'اللوكيشن بيشتغل على الروابط الآمنة (https) بس — الصق لينك مكانك تحت.'
+          : 'متصفحك مش شايل خاصية اللوكيشن — الصق لينك مكانك تحت.';
+        btn.hidden = true;
+        if (paste) { paste.hidden = false; }
+        if (opener) { opener.hidden = true; }
       } else {
-        var blocked = function () {
+        var blocked = function (why) {
           locate.classList.add('is-blocked');
           var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
           var tip = ios
             ? 'افتح إعدادات الآيفون ← الخصوصية والأمان ← خدمات الموقع ← اتأكد إنها مفتوحة وإن المتصفح مسموح له.'
             : 'افتح علامة القفل 🔒 جنب عنوان الموقع فوق ← الأذونات ← الموقع ← اسمح، وجرّب تاني.';
           state.innerHTML = 'اللوكيشن مقفول من إعدادات جهازك. ' + tip
-            + ' <span class="muted-inline">أو الصق لينك مكانك من خرايط جوجل تحت — نفس النتيجة بالظبط.</span>';
+            + ' <span class="muted-inline">أو الصق لينك مكانك من خرايط جوجل تحت — نفس النتيجة بالظبط.</span>'
+            + (why || '');
           if (paste) { paste.hidden = false; }
           if (opener) { opener.hidden = true; }
         };
@@ -169,74 +238,22 @@
             btn.textContent = btn.dataset.again || 'ابعته تاني';
           }, function (err) {
             btn.disabled = false;
-            if (err.code === 1) { blocked(); }
-            else if (err.code === 3) { state.textContent = 'الـGPS واخد وقت. اتأكد إن اللوكيشن مفتوح في الموبايل وجرّب تاني.'; }
-            else { state.textContent = 'مقدرناش نجيب مكانك دلوقتي. اكتب العنوان بالتفصيل وهنوصلك.'; }
-          }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+            var why = ' <span class="muted-inline">(' + (err && err.code ? 'كود ' + err.code : 'مش معروف')
+                    + (err && err.message ? ' — ' + err.message : '') + ')</span>';
+            if (err.code === 1) { blocked(why); }
+            else if (err.code === 3) {
+              state.innerHTML = 'الـGPS واخد وقت. اتأكد إن اللوكيشن مفتوح في الموبايل وجرّب تاني.' + why;
+              if (paste) { paste.hidden = false; }
+              if (opener) { opener.hidden = true; }
+            } else {
+              state.innerHTML = 'مقدرناش نجيب مكانك دلوقتي.' + why;
+              if (paste) { paste.hidden = false; }
+              if (opener) { opener.hidden = true; }
+            }
+          }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
         };
 
         btn.addEventListener('click', function () { ask(true); });
-
-        // بديل: الصق لينك مكانك من خرايط جوجل
-        if (opener && paste) {
-          opener.addEventListener('click', function () {
-            paste.hidden = false;
-            opener.hidden = true;
-            var f = paste.querySelector('[data-map-url]');
-            if (f) { f.focus(); }
-          });
-        }
-
-        if (paste) {
-          var field = paste.querySelector('[data-map-url]');
-          var go    = paste.querySelector('[data-map-go]');
-          var say   = paste.querySelector('[data-map-state]');
-
-          var fromUrl = function (u) {
-            var m = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)       // مكان محدد — الأدق
-                 || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)          // .../@30.03,31.48,17z
-                 || u.match(/[?&]q=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)  // ...?q=30.03,31.48
-                 || u.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/); // إحداثيات مكتوبة
-            return m ? [parseFloat(m[1]), parseFloat(m[2])] : null;
-          };
-
-          var use = function (lat, lng) {
-            latField.value = lat.toFixed(6);
-            lngField.value = lng.toFixed(6);
-            say.textContent = 'تمام، مسكنا مكانك من اللينك.';
-            locate.classList.remove('is-blocked');
-            locate.classList.add('is-set');
-          };
-
-          go.addEventListener('click', function () {
-            var u = (field.value || '').trim();
-            if (u === '') { say.textContent = 'الصق اللينك الأول.'; return; }
-
-            var here = fromUrl(u);
-            if (here) { use(here[0], here[1]); return; }
-
-            // اللينكات القصيرة (maps.app.goo.gl) محتاجة السيرفر يفتحها
-            say.textContent = 'بنفتح اللينك…';
-            go.disabled = true;
-            var body = new FormData();
-            body.append('url', u);
-            var csrf = document.querySelector('input[name="_csrf"]');
-            if (csrf) { body.append('_csrf', csrf.value); }
-            fetch((document.querySelector('meta[name="app-base"]') || {}).content + 'index.php?r=maps.resolve', {
-              method: 'POST', body: body, credentials: 'same-origin'
-            })
-              .then(function (r) { return r.json(); })
-              .then(function (d) {
-                go.disabled = false;
-                if (d && d.ok) { use(d.lat, d.lng); }
-                else { say.textContent = 'مقدرناش نقرا اللينك ده. افتحه في خرايط جوجل واعمل «مشاركة» وانسخ اللينك تاني.'; }
-              })
-              .catch(function () {
-                go.disabled = false;
-                say.textContent = 'النت وقع. جرّب تاني.';
-              });
-          });
-        }
 
         // بنسمع لتغيّر الإذن بس — مابنمنعش المحاولة بناءً عليه،
         // لأن بعض المتصفحات (سفاري) بترجع denied وهي أصلًا هتسأل

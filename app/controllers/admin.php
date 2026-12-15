@@ -644,6 +644,30 @@ function admin_banner_move(): void
     redirect(r_raw('admin.banners'));
 }
 
+/** حذف كود خصم — المالك بس. */
+function admin_coupon_delete(): void
+{
+    $user = require_owner();
+    $id   = (int) ($_POST['id'] ?? 0);
+    $row  = one('SELECT code, used_count FROM coupons WHERE id = ?', [$id]);
+    if ($row === null) {
+        flash('الكود ده مش موجود.', 'warn');
+        redirect(r_raw('admin.coupons'));
+    }
+
+    q('DELETE FROM coupons WHERE id = ?', [$id]);
+    audit((string) $user['username'], 'coupon_delete', (string) $row['code']);
+
+    // لو الكود اتبعت في رسايل الترحيب نوقفها عشان مايتبعتش كود ماشي
+    if (strtoupper(trim((string) setting('welcome_coupon', ''))) === strtoupper((string) $row['code'])) {
+        setting_set('welcome_coupon', '');
+        flash('اتمسح الكود، وشلناه من رسالة الترحيب كمان.');
+    } else {
+        flash('اتمسح الكود.');
+    }
+    redirect(r_raw('admin.coupons'));
+}
+
 /* ================= الهدايا ================= */
 
 function admin_gifts(): void

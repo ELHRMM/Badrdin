@@ -28,6 +28,14 @@
             <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
             <button class="btn btn-quiet btn-small"><?= (int) $c['active'] === 1 ? 'أوقفه' : 'شغّله' ?></button>
           </form>
+          <?php if (sees_all_branches()): ?>
+            <form method="post" action="<?= e(r('admin.coupon.del')) ?>" class="inline-form"
+                  data-confirm="تمسح الكود <?= e((string) $c['code']) ?> نهائي؟<?= (int) $c['used_count'] > 0 ? ' اتستخدم ' . (int) $c['used_count'] . ' مرة قبل كده.' : '' ?>">
+              <?= csrf_field() ?>
+              <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
+              <button class="btn-del" title="امسح الكود" aria-label="امسح الكود <?= e((string) $c['code']) ?>">🗑</button>
+            </form>
+          <?php endif; ?>
         </td>
       </tr>
     <?php endforeach; ?>

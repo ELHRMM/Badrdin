@@ -106,6 +106,7 @@ $routes = [
     'admin.coupons'      => 'admin_coupons',
     'admin.coupon.save'  => 'admin_coupon_save',
     'admin.coupon.flip'  => 'admin_coupon_toggle',
+    'admin.coupon.del'   => 'admin_coupon_delete',
     'admin.alerts'       => 'admin_alerts',
     'admin.users'        => 'admin_users',
     'admin.user.save'    => 'admin_user_save',
