@@ -1265,3 +1265,6 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 
 .locate.is-blocked .locate-state { color: #a33; }
 .locate .muted-inline { color: var(--ink-soft); }
+
+/* بانر صورة من غير كلام: الصورة بس من غير أي تدرّج فوقها */
+.promo-slide.is-bare { background: #efe3d2; }

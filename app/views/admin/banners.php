@@ -1,15 +1,39 @@
 <?php /** @var array $banners @var array $products @var array $categories */ ?>
-<p class="muted">البانر بيظهر فوق في الصفحة الرئيسية، وبيودّي على منتج أو قسم فعلي. أول بانر هو اللي بيبان الأول.</p>
+<p class="muted">البانر بيظهر فوق في الصفحة الرئيسية وبيودّي على منتج أو قسم. الترتيب من الأسهم ▲▼، والبانرات بتلف لوحدها كل ٥ ثواني. تقدر تحط صورة من غير أي كلام عادي.</p>
 
 <?php if ($banners !== []): ?>
 <table class="table">
-  <thead><tr><th>العنوان</th><th>بيودّي على</th><th>الترتيب</th><th>الحالة</th><th></th></tr></thead>
+  <thead><tr><th>الصورة</th><th>العنوان</th><th>بيودّي على</th><th>الترتيب</th><th>الحالة</th><th></th></tr></thead>
   <tbody>
-    <?php foreach ($banners as $b): ?>
+    <?php foreach ($banners as $i => $b): ?>
       <tr>
-        <td><?= e($b['title']) ?><?php if (!empty($b['subtitle'])): ?><br><span class="muted"><?= e($b['subtitle']) ?></span><?php endif; ?></td>
+        <td class="bn-thumb">
+          <?php $thumb = !empty($b['image']) ? product_image(['image' => $b['image']]) : null; ?>
+          <?php if ($thumb !== null): ?>
+            <img src="<?= e($thumb) ?>" alt="" width="72" height="40" loading="lazy">
+          <?php else: ?>
+            <span class="muted">—</span>
+          <?php endif; ?>
+        </td>
+        <td>
+          <?= $b['title'] !== '' ? e($b['title']) : '<span class="muted">صورة بس</span>' ?>
+          <?php if (!empty($b['subtitle'])): ?><br><span class="muted"><?= e($b['subtitle']) ?></span><?php endif; ?>
+        </td>
         <td class="muted"><?= e($b['target_type'] === 'category' ? 'قسم' : 'منتج') ?>: <?= e($b['target_slug'] ?? '—') ?></td>
-        <td><?= (int) $b['sort'] ?></td>
+        <td class="bn-move">
+          <form method="post" action="<?= e(r('admin.banner.move')) ?>" class="inline-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
+            <input type="hidden" name="dir" value="up">
+            <button class="btn-move"<?= $i === 0 ? ' disabled' : '' ?> title="فوق" aria-label="حرّك فوق">▲</button>
+          </form>
+          <form method="post" action="<?= e(r('admin.banner.move')) ?>" class="inline-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
+            <input type="hidden" name="dir" value="down">
+            <button class="btn-move"<?= $i === count($banners) - 1 ? ' disabled' : '' ?> title="تحت" aria-label="حرّك تحت">▼</button>
+          </form>
+        </td>
         <td><?= (int) $b['active'] === 1 ? 'شغّال' : 'متوقف' ?></td>
         <td>
           <form method="post" action="<?= e(r('admin.banner.del')) ?>" class="inline-form">
@@ -31,8 +55,8 @@
   <h2>بانر جديد</h2>
   <div class="grid-2">
     <div class="field">
-      <label for="btitle">العنوان</label>
-      <input id="btitle" name="title" required maxlength="80" placeholder="عرض اللب: ٢ كيلو بسعر واحد">
+      <label for="btitle">العنوان <span class="opt">اختياري</span></label>
+      <input id="btitle" name="title" maxlength="80" placeholder="سيبه فاضي لو الصورة فيها الكلام">
     </div>
     <div class="field">
       <label for="bsub">سطر تحته <span class="opt">اختياري</span></label>

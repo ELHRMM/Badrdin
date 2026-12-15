@@ -515,19 +515,25 @@ function admin_banner_save(): void
     $sort  = max(0, min(99, (int) ($_POST['sort'] ?? 0)));
     $active = isset($_POST['active']) ? 1 : 0;
 
-    if ($title === '') {
-        flash('اكتب عنوان البانر.', 'warn');
-        redirect(r_raw('admin.banners'));
-    }
-
     $image = null;
     if (!empty($_FILES['image']['tmp_name'])) {
         $stored = store_upload($_FILES['image']);
         if ($stored === null) {
-            flash('الصورة لازم تكون JPG أو PNG أو WEBP وأقل من ٣ ميجا.', 'warn');
+            flash('الصورة لازم تكون JPG أو PNG أو WEBP.', 'warn');
             redirect(r_raw('admin.banners'));
         }
         $image = 'u:' . $stored;
+    }
+
+    // صورة من غير كلام تمام، بس لازم يكون فيه حاجة تتعرض
+    $hasImage = $image !== null;
+    if (!$hasImage && $id > 0) {
+        $old      = one('SELECT image FROM banners WHERE id = ?', [$id]);
+        $hasImage = !empty($old['image']);
+    }
+    if ($title === '' && !$hasImage) {
+        flash('حط صورة للبانر، أو اكتب عنوان.', 'warn');
+        redirect(r_raw('admin.banners'));
     }
 
     if ($id > 0) {
@@ -601,6 +607,39 @@ function admin_order_delete(): void
         flash('err', 'مفيش طلب بالرقم ده.');
     }
     redirect(r_raw('admin.orders'));
+}
+
+/** تحريك بانر فوق أو تحت في الترتيب. */
+function admin_banner_move(): void
+{
+    require_owner();
+    $id  = (int) ($_POST['id'] ?? 0);
+    $dir = ($_POST['dir'] ?? 'up') === 'down' ? 'down' : 'up';
+
+    $list = all('SELECT id, sort FROM banners ORDER BY sort, id');
+    $at   = null;
+    foreach ($list as $i => $row) {
+        if ((int) $row['id'] === $id) {
+            $at = $i;
+            break;
+        }
+    }
+    if ($at === null) {
+        redirect(r_raw('admin.banners'));
+    }
+    $swap = $dir === 'up' ? $at - 1 : $at + 1;
+    if ($swap < 0 || $swap >= count($list)) {
+        redirect(r_raw('admin.banners'));
+    }
+
+    // بنعيد ترقيم الكل بالترتيب الجديد علشان ما يحصلش تساوي في الأرقام
+    $order = $list;
+    [$order[$at], $order[$swap]] = [$order[$swap], $order[$at]];
+    foreach ($order as $i => $row) {
+        q('UPDATE banners SET sort = ? WHERE id = ?', [$i + 1, (int) $row['id']]);
+    }
+    flash('اتظبط الترتيب.');
+    redirect(r_raw('admin.banners'));
 }
 
 /* ================= العملاء ================= */

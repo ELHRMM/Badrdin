@@ -174,3 +174,19 @@ body.admin-plain { background: var(--ink) url("../img/pattern.svg") center / 260
   display: inline-block; margin-inline-start: 6px; padding: 1px 7px; border-radius: 999px;
   background: #efe6d8; color: #6b4a2e; font-size: 0.7rem; font-weight: 600; vertical-align: middle;
 }
+
+/* بانرات: صورة مصغّرة وأسهم الترتيب */
+.bn-thumb { width: 84px; }
+.bn-thumb img {
+  display: block; width: 72px; height: 40px; object-fit: cover;
+  border-radius: 8px; border: 1px solid var(--line);
+}
+.bn-move { white-space: nowrap; width: 76px; }
+.bn-move .inline-form { display: inline-block; }
+.btn-move {
+  width: 28px; height: 28px; margin: 0 1px; cursor: pointer; line-height: 1;
+  border: 1px solid var(--line-strong); border-radius: 8px;
+  background: var(--paper); color: var(--ink); font-size: 0.8rem;
+}
+.btn-move:hover:not(:disabled) { background: var(--flame); color: #fff; border-color: var(--flame); }
+.btn-move:disabled { opacity: 0.35; cursor: default; }

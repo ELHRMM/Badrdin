@@ -86,8 +86,7 @@
 
         dots.forEach(function (dot) {
           dot.addEventListener('click', function () {
-            auto = false;
-            clearInterval(timer);
+            pause();
             goTo(parseInt(dot.dataset.go, 10) || 0);
           });
         });
@@ -107,14 +106,23 @@
           }, 90);
         }, { passive: true });
 
+        // لمس أو ضغط بيوقّفها مؤقت بس، وبترجع تلف لوحدها بعد ١٠ ثواني
+        var wake;
+        var pause = function () {
+          auto = false;
+          clearTimeout(wake);
+          wake = setTimeout(function () { auto = true; }, 10000);
+        };
         ['pointerdown', 'touchstart', 'keydown'].forEach(function (evt) {
-          promo.addEventListener(evt, function () { auto = false; clearInterval(timer); }, { passive: true });
+          promo.addEventListener(evt, pause, { passive: true });
         });
+        promo.addEventListener('mouseenter', function () { auto = false; });
+        promo.addEventListener('mouseleave', function () { auto = true; });
 
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           timer = setInterval(function () {
             if (auto && !document.hidden) { goTo(at + 1); }
-          }, 6000);
+          }, 5000);
         }
       }
     }

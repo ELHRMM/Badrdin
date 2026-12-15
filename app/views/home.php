@@ -6,7 +6,8 @@ $first = $showcase[0] ?? null;
 <section class="promo" aria-label="<?= e(t('عروض')) ?>" data-promo>
   <div class="promo-track" data-promo-track>
     <?php foreach ($banners as $i => $banner): ?>
-      <a class="promo-slide" href="<?= e(banner_link($banner)) ?>" data-promo-slide aria-label="<?= e($banner['title']) ?>">
+      <a class="promo-slide<?= $banner['title'] === '' ? ' is-bare' : '' ?>" href="<?= e(banner_link($banner)) ?>" data-promo-slide
+         aria-label="<?= e($banner['title'] !== '' ? $banner['title'] : t('عرض')) ?>">
         <?php if (!empty($banner['image'])):
             $src   = product_image(['image' => $banner['image']]) ?? '';
             $small = banner_small_src((string) $banner['image']);
@@ -17,11 +18,13 @@ $first = $showcase[0] ?? null;
                loading="<?= $i === 0 ? 'eager' : 'lazy' ?>"
                fetchpriority="<?= $i === 0 ? 'high' : 'low' ?>">
         <?php endif; ?>
-        <span class="promo-text">
-          <b><?= e($banner['title']) ?></b>
-          <?php if (!empty($banner['subtitle'])): ?><small><?= e($banner['subtitle']) ?></small><?php endif; ?>
-          <em><?= e(t('اطلب دلوقتي')) ?></em>
-        </span>
+        <?php if ($banner['title'] !== ''): ?>
+          <span class="promo-text">
+            <b><?= e($banner['title']) ?></b>
+            <?php if (!empty($banner['subtitle'])): ?><small><?= e($banner['subtitle']) ?></small><?php endif; ?>
+            <em><?= e(t('اطلب دلوقتي')) ?></em>
+          </span>
+        <?php endif; ?>
       </a>
     <?php endforeach; ?>
   </div>
