@@ -122,7 +122,7 @@ $routes = [
 
 // وضع التطوير: الموقع مقفول للزوار، والإدارة بتشوفه عادي
 if (setting_int('maintenance', 0) === 1) {
-    $openRoutes = ['admin', 'admin.login', 'admin.logout', 'media'];
+    $openRoutes = ['admin', 'admin.login', 'admin.logout', 'media', 'tile', 'maps.resolve'];
     $isAdminArea = str_starts_with($route, 'admin');
     if (!$isAdminArea && auth_user() === null && !in_array($route, $openRoutes, true)) {
         http_response_code(503);
@@ -137,7 +137,7 @@ if (setting_int('maintenance', 0) === 1) {
 
 // وضع الافتتاح: الزوار يشوفوا العدّاد لحد ما المعاد يجي أو تقفلها من اللوحة
 if (soon_on()) {
-    $openRoutes = ['admin', 'admin.login', 'admin.logout', 'media'];
+    $openRoutes = ['admin', 'admin.login', 'admin.logout', 'media', 'tile', 'maps.resolve'];
     if (!str_starts_with($route, 'admin') && auth_user() === null && !in_array($route, $openRoutes, true)) {
         [$left, $span] = soon_countdown();
         render('soon', [
