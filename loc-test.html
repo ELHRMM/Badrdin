@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>فحص اللوكيشن — محمصة بدر الدين</title>
+<style>
+  :root { --ink:#2e1a10; --flame:#ed6a1e; --paper:#fffdf8; --line:#e8dcc8; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px; background: #f7f1e6; color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.7;
+  }
+  .card {
+    max-width: 560px; margin: 0 auto; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 18px; padding: 20px;
+  }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  .sub { color: #8a7466; font-size: 0.9rem; margin: 0 0 18px; }
+  .row {
+    display: flex; justify-content: space-between; gap: 12px; align-items: center;
+    padding: 11px 0; border-bottom: 1px solid #f0e6d6; font-size: 0.95rem;
+  }
+  .row b { font-weight: 700; }
+  .ok { color: #1c7a44; } .bad { color: #b3261e; } .wait { color: #8a7466; }
+  button {
+    width: 100%; margin-top: 18px; padding: 15px; font: inherit; font-weight: 700; font-size: 1.05rem;
+    background: var(--flame); color: #fff; border: 0; border-radius: 999px; cursor: pointer;
+  }
+  button:disabled { opacity: .6; }
+  #verdict {
+    margin-top: 18px; padding: 14px 16px; border-radius: 14px;
+    font-size: 0.95rem; display: none;
+  }
+  #verdict.site { background: #fdeaea; border: 1px solid #e3bcbc; }
+  #verdict.browser { background: #fdf3e6; border: 1px solid #ecd4ac; }
+  #verdict.fine { background: #e9f6ee; border: 1px solid #b9ddc7; }
+  code { background: #f3ece1; padding: 2px 6px; border-radius: 6px; direction: ltr; display: inline-block; }
+  .note { font-size: 0.85rem; color: #8a7466; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>فحص اللوكيشن</h1>
+  <p class="sub">الصفحة دي بتقولك المشكلة في الموقع ولا في المتصفح.</p>
+
+  <div class="row"><span>الاتصال آمن (https)</span><b id="secure" class="wait">…</b></div>
+  <div class="row"><span>المتصفح فيه خاصية اللوكيشن</span><b id="has" class="wait">…</b></div>
+  <div class="row"><span>حالة الإذن المسجّلة</span><b id="perm" class="wait">…</b></div>
+  <div class="row"><span>سياسة الموقع للّوكيشن</span><b id="policy" class="ok">مسموحة</b></div>
+  <div class="row"><span>النتيجة الفعلية</span><b id="result" class="wait">اضغط الزرار</b></div>
+
+  <button id="go">اطلب مكاني دلوقتي</button>
+  <div id="verdict"></div>
+
+  <p class="note" id="ua"></p>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var set = function (id, text, cls) {
+    var el = $(id); el.textContent = text; el.className = cls || '';
+  };
+
+  var secure = window.isSecureContext;
+  set('secure', secure ? 'نعم' : 'لأ', secure ? 'ok' : 'bad');
+
+  var has = !!navigator.geolocation;
+  set('has', has ? 'موجودة' : 'مش موجودة', has ? 'ok' : 'bad');
+
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'geolocation' }).then(function (r) {
+      var map = { granted: ['مسموح', 'ok'], denied: ['مرفوض', 'bad'], prompt: ['هيسأل', 'ok'] };
+      var v = map[r.state] || [r.state, 'wait'];
+      set('perm', v[0], v[1]);
+    }).catch(function () { set('perm', 'المتصفح مش بيقولنا', 'wait'); });
+  } else {
+    set('perm', 'المتصفح مش بيقولنا', 'wait');
+  }
+
+  $('ua').textContent = navigator.userAgent;
+
+  var verdict = function (cls, html) {
+    var v = $('verdict');
+    v.className = cls; v.innerHTML = html; v.style.display = 'block';
+  };
+
+  $('go').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    set('result', 'بنجرّب…', 'wait');
+
+    if (!has) {
+      set('result', 'المتصفح مش شايلها', 'bad');
+      verdict('browser', '<b>المشكلة في المتصفح.</b> جرّب متصفح تاني.');
+      btn.disabled = false;
+      return;
+    }
+
+    var t0 = Date.now();
+    navigator.geolocation.getCurrentPosition(function (p) {
+      set('result', p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4), 'ok');
+      verdict('fine', '<b>اللوكيشن شغّال تمام ✅</b><br>يعني لا الموقع ولا المتصفح فيهم مشكلة. '
+        + 'لو الزرار في صفحة الطلب مش شغّال، قولي.');
+      btn.disabled = false;
+    }, function (err) {
+      var ms = Date.now() - t0;
+      set('result', 'كود ' + err.code + ' — ' + err.message, 'bad');
+
+      if (err.code === 1) {
+        verdict('browser',
+          '<b>المشكلة في المتصفح/الجهاز مش في الموقع.</b><br>'
+          + 'المتصفح رفض ' + (ms < 1500 ? 'على طول من غير ما يسألك' : 'بعد ما سألك')
+          + '، يعني الإذن مرفوض ومحفوظ.<br><br>'
+          + '<b>آيفون:</b> الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← اتأكد إنها مفتوحة، '
+          + 'وسفاري يبقى «أثناء استخدام التطبيق». وبعدين في سفاري على الصفحة دي: '
+          + '<code>AA</code> جنب العنوان ← إعدادات الموقع ← الموقع ← <b>اسأل</b>.<br><br>'
+          + '<b>أندرويد:</b> إعدادات الموبايل ← التطبيقات ← كروم ← الأذونات ← الموقع ← اسمح. '
+          + 'وفي كروم: ⋮ ← الإعدادات ← إعدادات المواقع ← الموقع ← شيل الموقع ده من المحظورة.');
+      } else if (err.code === 2) {
+        verdict('browser', '<b>الجهاز مش لاقي إشارة.</b> افتح الـGPS وجرّب برّه المبنى، '
+          + 'أو استخدم لصق لينك الخرايط في صفحة الطلب.');
+      } else {
+        verdict('browser', '<b>الجهاز أخد وقت طويل.</b> افتح الـGPS وجرّب تاني، '
+          + 'أو استخدم لصق لينك الخرايط في صفحة الطلب.');
+      }
+      btn.disabled = false;
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+}());
+</script>
+</body>
+</html>
