@@ -139,6 +139,14 @@
       var lngField = locate.querySelector('[data-lng]');
       var secure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
+      // في صفحة «حسابي» بنحفظ على طول — العميل مش لازم يدوس زرار تاني
+      var placeForm = locate.closest('[data-place-form]');
+      var autoSave = function (msg) {
+        if (!placeForm) { return; }
+        if (state) { state.textContent = msg + ' بنحفظه…'; }
+        setTimeout(function () { placeForm.submit(); }, 350);
+      };
+
       // خانة لينك خرايط جوجل — شغّالة سواء اللوكيشن متاح أو لأ
       var wirePaste = function () {
           // بديل: الصق لينك مكانك من خرايط جوجل
@@ -156,11 +164,20 @@
             var go    = paste.querySelector('[data-map-go]');
             var say   = paste.querySelector('[data-map-state]');
 
-            var fromUrl = function (u) {
+            // الأرقام العربية ← إنجليزية، عشان اللي بيكتب من كيبورد عربي
+            var latin = function (t) {
+              return String(t || '')
+                .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+                .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+                .replace(/٫/g, '.');
+            };
+
+            var fromUrl = function (raw) {
+              var u = latin(raw);
               var m = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)       // مكان محدد — الأدق
                    || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)          // .../@30.03,31.48,17z
                    || u.match(/[?&]q=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)  // ...?q=30.03,31.48
-                   || u.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/); // إحداثيات مكتوبة
+                   || u.match(/^[^\d-]*(-?\d{1,3}\.\d+)\s*[,،]\s*(-?\d{1,3}\.\d+)[^\d]*$/); // إحداثيات مكتوبة
               return m ? [parseFloat(m[1]), parseFloat(m[2])] : null;
             };
 
@@ -170,10 +187,11 @@
               say.textContent = 'تمام، مسكنا مكانك من اللينك.';
               locate.classList.remove('is-blocked');
               locate.classList.add('is-set');
+              autoSave('تمام، مسكنا مكانك من اللينك.');
             };
 
             go.addEventListener('click', function () {
-              var u = (field.value || '').trim();
+              var u = latin((field.value || '').trim());
               if (u === '') { say.textContent = 'الصق اللينك الأول.'; return; }
 
               var here = fromUrl(u);
@@ -193,7 +211,10 @@
                 .then(function (d) {
                   go.disabled = false;
                   if (d && d.ok) { use(d.lat, d.lng); }
-                  else { say.textContent = 'مقدرناش نقرا اللينك ده. افتحه في خرايط جوجل واعمل «مشاركة» وانسخ اللينك تاني.'; }
+                  else {
+                  say.innerHTML = 'اللينك ده مفيهوش مكان محدد. افتح خرايط جوجل ← دوس مطوّل على مكانك لحد ما يطلع دبوس أحمر '
+                    + '← هتلاقي أرقام فوق زي <b dir="ltr">30.0305, 31.4880</b> ← انسخها والصقها هنا.';
+                }
                 })
                 .catch(function () {
                   go.disabled = false;
@@ -236,6 +257,7 @@
             locate.classList.add('is-set');
             btn.disabled = false;
             btn.textContent = btn.dataset.again || 'ابعته تاني';
+            autoSave('تمام، مسكنا مكانك.');
           }, function (err) {
             btn.disabled = false;
             var why = ' <span class="muted-inline">(' + (err && err.code ? 'كود ' + err.code : 'مش معروف')
