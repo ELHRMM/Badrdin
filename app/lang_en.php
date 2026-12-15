@@ -263,6 +263,8 @@ return [
     'بعتنالك الكود على الإيميل. بُص في سبام كمان لو مالقتهوش.' => 'Code sent to your email. Check spam too if you cannot find it.',
     'بعتنا الكود على' => 'Code sent to',
     'فضّلني داخل' => 'Keep me signed in',
+    '(اختياري)' => '(optional)',
+    'بس هتخسر أي أكواد خصم بتنزل لو مكتبتوش.' => "But you'll miss any discount codes we send out.",
     'وضع التجربة شغّال: الكود بيتسجّل في «سجل الرسائل» بلوحة الإدارة.' => 'Test mode is on: the code goes to the message log in the admin panel.',
     'تأكيد' => 'Confirm',
     'كلمة مرور جديدة' => 'New password',

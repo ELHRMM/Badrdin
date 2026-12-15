@@ -28,8 +28,10 @@
           <?php if (isset($errors['phone'])): ?><p class="field-error"><?= e($errors['phone']) ?></p><?php endif; ?>
         </div>
         <div class="field">
-          <label for="email"><?= e(t('البريد الإلكتروني')) ?> <span class="opt"><?= e(t('اختياري')) ?></span></label>
-          <input id="email" name="email" type="email" maxlength="80" value="<?= e(old('email')) ?>" autocomplete="email">
+          <label for="email"><?= e(t('البريد الإلكتروني')) ?> <span class="opt"><?= e(t('(اختياري)')) ?></span></label>
+          <input id="email" name="email" type="email" maxlength="80" value="<?= e(old('email')) ?>" autocomplete="email"
+                 aria-describedby="email-why">
+          <p class="hint hint-warm" id="email-why"><?= e(t('بس هتخسر أي أكواد خصم بتنزل لو مكتبتوش.')) ?></p>
           <?php if (isset($errors['email'])): ?><p class="field-error"><?= e($errors['email']) ?></p><?php endif; ?>
         </div>
         <div class="field">
