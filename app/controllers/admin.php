@@ -694,7 +694,7 @@ function admin_customers_export(): void
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");          // علشان إكسل يقرا العربي صح
     fputcsv($out, ['الاسم', 'الموبايل', 'الموبايل بالكود الدولي', 'الإيميل', 'عدد الطلبات',
-                   'إجمالي المشتريات', 'آخر طلب', 'عنده حساب', 'تاريخ التسجيل', 'العنوان']);
+                   'إجمالي المشتريات', 'آخر طلب', 'عنده حساب', 'تاريخ التسجيل', 'العنوان', 'لينك المكان']);
     foreach ($rows as $r) {
         fputcsv($out, [
             (string) ($r['name'] ?? ''),
@@ -707,6 +707,7 @@ function admin_customers_export(): void
             !empty($r['password_hash']) ? 'نعم' : 'لا',
             !empty($r['created_at']) ? date('Y-m-d', (int) $r['created_at']) : '',
             (string) ($r['address'] ?? ''),
+            ($r['lat'] !== null && $r['lng'] !== null) ? map_link((float) $r['lat'], (float) $r['lng']) : '',
         ]);
     }
     fclose($out);

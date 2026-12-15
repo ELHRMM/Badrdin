@@ -190,3 +190,6 @@ body.admin-plain { background: var(--ink) url("../img/pattern.svg") center / 260
 }
 .btn-move:hover:not(:disabled) { background: var(--flame); color: #fff; border-color: var(--flame); }
 .btn-move:disabled { opacity: 0.35; cursor: default; }
+
+.pin-link { white-space: nowrap; font-size: 0.85rem; text-decoration: none; }
+.pin-link:hover { text-decoration: underline; }

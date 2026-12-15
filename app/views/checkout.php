@@ -86,11 +86,23 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
         <?php if (isset($errors['address'])): ?><p class="field-error"><?= e($errors['address']) ?></p><?php endif; ?>
 
         <div class="locate" data-locate>
-          <input type="hidden" name="lat" value="<?= e((string) ($pending['lat'] ?? '')) ?>" data-lat>
-          <input type="hidden" name="lng" value="<?= e((string) ($pending['lng'] ?? '')) ?>" data-lng>
+          <?php
+          /* لو العميل حافظ مكانه في حسابه بنستخدمه على طول */
+          $cLat = $pending['lat'] ?? ($me['lat'] ?? '');
+          $cLng = $pending['lng'] ?? ($me['lng'] ?? '');
+          $saved = empty($pending['lat']) && !empty($me['lat']);
+          ?>
+          <input type="hidden" name="lat" value="<?= e((string) $cLat) ?>" data-lat>
+          <input type="hidden" name="lng" value="<?= e((string) $cLng) ?>" data-lng>
           <button type="button" class="btn btn-ghost btn-small" data-locate-btn><?= e(t('ابعت لوكيشنك')) ?></button>
           <span class="locate-state" data-locate-state role="status">
-            <?= !empty($pending['lat']) ? 'لوكيشنك اتبعت، هيساعدنا نوصلك أسرع' : 'اضغط الزرار وهنعرف مكانك بالظبط ونحسب وقت التوصيل' ?>
+            <?php if (!empty($pending['lat'])): ?>
+              لوكيشنك اتبعت، هيساعدنا نوصلك أسرع
+            <?php elseif ($saved): ?>
+              شغّالين على المكان المحفوظ في حسابك. اضغط الزرار لو انت في مكان تاني.
+            <?php else: ?>
+              اضغط الزرار وهنعرف مكانك بالظبط ونحسب وقت التوصيل
+            <?php endif; ?>
           </span>
 
       <button type="button" class="map-paste-open" data-map-show><?= e(t('مش شغال؟ الصق لينك مكانك')) ?></button>

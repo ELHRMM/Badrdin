@@ -64,6 +64,7 @@ $qs = static fn (array $extra = []): array => array_filter(array_merge([
       <th>طلبات</th>
       <th>إجمالي شرائه</th>
       <th>آخر طلب</th>
+      <th>المكان</th>
       <th>مسجّل من</th>
     </tr>
   </thead>
@@ -79,6 +80,14 @@ $qs = static fn (array $extra = []): array => array_filter(array_merge([
         <td><?= (int) $c['orders_done'] ?></td>
         <td><?= e(money((int) $c['spent'])) ?></td>
         <td class="muted"><?= !empty($c['last_order']) ? e(ar_date((int) $c['last_order'])) : '—' ?></td>
+        <td>
+          <?php if ($c['lat'] !== null && $c['lng'] !== null): ?>
+            <a class="pin-link" href="<?= e(map_link((float) $c['lat'], (float) $c['lng'])) ?>"
+               target="_blank" rel="noopener nofollow" title="افتح على الخرايط">📍 الخريطة</a>
+          <?php else: ?>
+            <span class="muted">—</span>
+          <?php endif; ?>
+        </td>
         <td class="muted"><?= !empty($c['created_at']) ? e(ar_date((int) $c['created_at'])) : '—' ?></td>
       </tr>
     <?php endforeach; ?>
