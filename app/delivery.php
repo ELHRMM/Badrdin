@@ -104,19 +104,36 @@ function maps_eta_routes(array $b, float $lat, float $lng, string $key): ?int
 function maps_eta_tomtom(array $b, float $lat, float $lng, string $key): ?int
 {
     $route = sprintf('%s,%s:%s,%s', $b['lat'], $b['lng'], $lat, $lng);
-    $url   = 'https://api.tomtom.com/routing/1/calculateRoute/' . rawurlencode($route) . '/json?' . http_build_query([
-        'key'        => $key,
-        'traffic'    => 'true',
-        'travelMode' => 'car',
-        'routeType'  => 'fastest',
-    ]);
-    [$status, $body] = http_get($url);
-    if ($status !== 200) {
-        return null;
+
+    // الحسابات الجديدة على خرايط Orbis، والقديمة على الكلاسيك — بنجرّب الاتنين
+    $tries = [
+        'https://api.tomtom.com/routing/1/calculateRoute/' . $route . '/json?' . http_build_query([
+            'key'        => $key,
+            'traffic'    => 'true',
+            'travelMode' => 'car',
+            'routeType'  => 'fastest',
+        ]),
+        'https://api.tomtom.com/maps/orbis/routing/calculateRoute/' . $route . '/json?' . http_build_query([
+            'apiVersion' => '2',
+            'key'        => $key,
+            'traffic'    => 'true',
+            'travelMode' => 'car',
+            'routeType'  => 'fastest',
+        ]),
+    ];
+
+    foreach ($tries as $url) {
+        [$status, $body] = http_get($url);
+        if ($status !== 200) {
+            continue;
+        }
+        $data = json_decode($body, true);
+        $secs = (int) ($data['routes'][0]['summary']['travelTimeInSeconds'] ?? 0);
+        if ($secs > 0) {
+            return max(5, (int) ceil($secs / 60));
+        }
     }
-    $data = json_decode($body, true);
-    $secs = (int) ($data['routes'][0]['summary']['travelTimeInSeconds'] ?? 0);
-    return $secs > 0 ? max(5, (int) ceil($secs / 60)) : null;
+    return null;
 }
 
 /** Distance Matrix القديم — للمشاريع اللي مفعّلاه من زمان. */
