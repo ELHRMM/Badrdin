@@ -1,5 +1,11 @@
 package com.badralden.app.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import com.badralden.app.ui.components.ListSkeleton
+import com.badralden.app.ui.components.LoadSwitch
+import com.badralden.app.ui.components.SuccessCheck
+import com.badralden.app.ui.components.enter
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -212,10 +218,12 @@ fun CheckoutScreen(
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Badr.Shell2).padding(4.dp)) {
                 listOf(false to "توصيل لحد البيت", true to "هستلم من الفرع").forEach { (isPickup, label) ->
                     val on = pickup == isPickup
+                    val fg by animateColorAsState(if (on) Badr.Paper else Badr.Ink, tween(240), label = "modeFg")
+                    val bg by animateColorAsState(if (on) Badr.Ink else Badr.Shell2, tween(240), label = "modeBg")
                     Text(
                         label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge,
-                        color = if (on) Badr.Paper else Badr.Ink,
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(if (on) Badr.Ink else Badr.Shell2)
+                        color = fg,
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(bg)
                             .clickable { pickup = isPickup }.padding(vertical = 11.dp).testTag(if (isPickup) "mode-pickup" else "mode-delivery"),
                     )
                 }
@@ -363,7 +371,7 @@ fun OtpScreen(checkoutId: String, onBack: () -> Unit, onPlaced: (String) -> Unit
                 Notice("وضع التجربة شغّال: الكود في سجل الرسايل بلوحة الإدارة.", tone = Badr.Brass)
             }
             Spacer(Modifier.height(24.dp))
-            OtpBoxes(code, { code = it; error = null }, { verify(it) }, enabled = !busy)
+            OtpBoxes(code, { code = it; error = null }, { verify(it) }, enabled = !busy, error = error != null)
             Spacer(Modifier.height(12.dp))
             if (error != null) Text(error!!, color = Badr.Ember, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, modifier = Modifier.testTag("otp-error"))
             Spacer(Modifier.height(16.dp))
@@ -393,18 +401,14 @@ fun DoneScreen(token: String, openTrack: () -> Unit, goHome: () -> Unit) {
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(30.dp))
-        Box(Modifier.size(96.dp).clip(CircleShape).background(Badr.Olive.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) { Text("✓", fontSize = 48.sp, color = Badr.Olive) }
-        Spacer(Modifier.height(18.dp))
-        Text("طلبك اتأكد 🧡", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag("done-title"))
+        Spacer(Modifier.height(4.dp))
+        SuccessCheck()
+        Text("طلبك اتأكد 🧡", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.enter(4).testTag("done-title"))
         Spacer(Modifier.height(6.dp))
-        Text("بدأنا نجهّزه دلوقتي. تقدر تتابعه لحظة بلحظة.", style = MaterialTheme.typography.bodyLarge, color = Badr.InkSoft, textAlign = TextAlign.Center)
+        Text("بدأنا نجهّزه دلوقتي. تقدر تتابعه لحظة بلحظة.", style = MaterialTheme.typography.bodyLarge, color = Badr.InkSoft, textAlign = TextAlign.Center, modifier = Modifier.enter(5))
         Spacer(Modifier.height(22.dp))
-        when (val s = load.state) {
-            Load.Loading -> Loading()
-            is Load.Err -> ErrorBox(s.error, load.reload)
-            is Load.Ok -> Panel {
-                val o = s.data
+        LoadSwitch(load.state, Modifier.enter(6), loading = { ListSkeleton(1) }, error = { ErrorBox(it, load.reload) }) { o ->
+            Panel {
                 SumRow("رقم الطلب", o.ref)
                 SumRow("الفرع", o.branchName)
                 SumRow("الاستلام", if (o.fulfilment == "pickup") "من الفرع" else "توصيل")
@@ -413,8 +417,8 @@ fun DoneScreen(token: String, openTrack: () -> Unit, goHome: () -> Unit) {
             }
         }
         Spacer(Modifier.height(22.dp))
-        MainButton("تابع طلبك", openTrack, tag = "open-track")
+        MainButton("تابع طلبك", openTrack, modifier = Modifier.enter(7), tag = "open-track")
         Spacer(Modifier.height(10.dp))
-        GhostButton("رجوع للرئيسية", goHome, modifier = Modifier.fillMaxWidth(), tag = "go-home")
+        GhostButton("رجوع للرئيسية", goHome, modifier = Modifier.enter(8).fillMaxWidth(), tag = "go-home")
     }
 }

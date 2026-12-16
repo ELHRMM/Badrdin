@@ -1,5 +1,19 @@
 package com.badralden.app.ui
 
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.navigation.NavBackStackEntry
+import com.badralden.app.ui.components.Motion
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
@@ -88,13 +102,20 @@ fun BadrRoot(state: AppState, onReady: () -> Unit) {
 
     val snack = remember { SnackbarHostState() }
     CompositionLocalProvider(LocalApp provides state, LocalSnack provides snack) {
-        when (val g = gate) {
-            Gate.Loading -> Box(Modifier.fillMaxSize()) { Loading() }
+        AnimatedContent(
+            gate,
+            contentKey = { it::class },
+            transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(180)) },
+            label = "gate",
+        ) { g ->
+        when (g) {
+            Gate.Loading -> Box(Modifier.fillMaxSize().padding(top = 80.dp)) { Loading() }
             is Gate.Failed -> Box(Modifier.fillMaxSize().padding(top = 120.dp)) { ErrorBox(g.error, onRetry = { gate = Gate.Loading; attempt++ }) }
             is Gate.Soon -> SoonScreen(g.seconds, onOpened = { gate = Gate.Loading; attempt++ })
             is Gate.Maintenance -> MaintenanceScreen(g.note, onRetry = { gate = Gate.Loading; attempt++ })
             Gate.Update -> UpdateScreen()
             Gate.Open -> MainShell(snack, onGateClosed = { gate = Gate.Loading; attempt++ })
+        }
         }
     }
 }
@@ -110,17 +131,38 @@ private fun MainShell(snack: SnackbarHostState, onGateClosed: () -> Unit) {
     val route = entry?.destination?.route?.substringBefore("?")?.substringBefore("/")
     val showBar = route in tabs
 
+    // رقم السلة بينطّ لما صنف يتضاف (مش لما يتشال)
+    val bump = remember { Animatable(1f) }
+    var lastSize by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(cart) {
+        val grew = lastSize >= 0 && (cart.size > lastSize || (route != "cart" && cart.isNotEmpty()))
+        lastSize = cart.size
+        if (grew) {
+            bump.snapTo(1.45f)
+            bump.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f))
+        }
+    }
+
     Scaffold(
         containerColor = Badr.Shell,
         snackbarHost = { SnackbarHost(snack) },
         bottomBar = {
-            if (showBar) {
+            AnimatedVisibility(
+                showBar,
+                enter = slideInVertically(tween(Motion.MEDIUM, easing = Motion.Emphasized)) { it } + fadeIn(tween(200)),
+                exit = slideOutVertically(tween(200, easing = Motion.Exit)) { it } + fadeOut(tween(160)),
+            ) {
                 NavigationBar(containerColor = Badr.Paper, tonalElevation = 0.dp) {
                     TabItem("home", "الرئيسية", route, nav) { Icon(Icons.Filled.Home, null) }
                     TabItem("shop", "الأصناف", route, nav) { Icon(Icons.Filled.Search, null) }
                     TabItem("cart", "السلة", route, nav) {
-                        BadgedBox(badge = { if (cart.isNotEmpty()) Badge(containerColor = Badr.Flame) { Text("${cart.size}") } }) {
-                            Icon(Icons.Filled.ShoppingCart, null)
+                        BadgedBox(badge = {
+                            if (cart.isNotEmpty()) Badge(
+                                containerColor = Badr.Flame,
+                                modifier = Modifier.graphicsLayer { scaleX = bump.value; scaleY = bump.value },
+                            ) { Text("${cart.size}") }
+                        }) {
+                            Icon(Icons.Filled.ShoppingCart, null, Modifier.graphicsLayer { rotationZ = (bump.value - 1f) * 30f })
                         }
                     }
                     TabItem("account", "حسابي", route, nav) { Icon(Icons.Filled.Person, null) }
@@ -167,6 +209,8 @@ fun NavHostController.goTab(key: String) {
     }
 }
 
+private fun isTab(e: NavBackStackEntry) = e.destination.route?.substringBefore("?")?.substringBefore("/") in tabs
+
 @Composable
 private fun BadrNav(nav: NavHostController, onGateClosed: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -178,7 +222,26 @@ private fun BadrNav(nav: NavHostController, onGateClosed: () -> Unit) {
         if (code == "soon" || code == "maintenance") { onGateClosed(); true } else false
     }
 
-    NavHost(nav, startDestination = "home") {
+    NavHost(
+        nav,
+        startDestination = "home",
+        // التنقّل: الشاشة الجديدة بتدخل من الشمال (التطبيق عربي)، والرجوع بيعكس الاتجاه.
+        // بين التبويبات: تلاشي هادي من غير انزلاق.
+        enterTransition = {
+            if (isTab(initialState) && isTab(targetState)) fadeIn(tween(220, delayMillis = 60))
+            else slideIntoContainer(SlideDirection.Start, tween(Motion.MEDIUM, easing = Motion.Emphasized)) { it / 4 } + fadeIn(tween(240))
+        },
+        exitTransition = {
+            if (isTab(initialState) && isTab(targetState)) fadeOut(tween(120))
+            else slideOutOfContainer(SlideDirection.Start, tween(Motion.MEDIUM, easing = Motion.Emphasized)) { it / 10 } + fadeOut(tween(200))
+        },
+        popEnterTransition = {
+            slideIntoContainer(SlideDirection.End, tween(Motion.MEDIUM, easing = Motion.Emphasized)) { it / 10 } + fadeIn(tween(240))
+        },
+        popExitTransition = {
+            slideOutOfContainer(SlideDirection.End, tween(Motion.MEDIUM, easing = Motion.Emphasized)) { it / 4 } + fadeOut(tween(200))
+        },
+    ) {
         composable("home") {
             HomeScreen(
                 openProduct = { nav.navigate("product/$it") },

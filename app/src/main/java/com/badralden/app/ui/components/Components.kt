@@ -1,6 +1,28 @@
 package com.badralden.app.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -126,10 +148,12 @@ private fun Medal(mark: String, size: Dp, alpha: Float) {
 /** بطاقة منتج على الرف. */
 @Composable
 fun ProductCard(p: Product, onOpen: () -> Unit, onQuickAdd: (() -> Unit)?, modifier: Modifier = Modifier, compact: Boolean = false) {
+    val source = remember { MutableInteractionSource() }
     Column(
         modifier
+            .pressScale(source, 0.97f)
             .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onOpen)
+            .clickable(interactionSource = source, indication = LocalIndication.current, onClick = onOpen)
             .testTag("product-${p.slug}"),
     ) {
         ProductArt(p.image, p.mark, Modifier.fillMaxWidth().aspectRatio(if (compact) 0.95f else 1.1f), medal = if (compact) 70.dp else 92.dp, dim = !p.inStock)
@@ -151,18 +175,38 @@ fun ProductCard(p: Product, onOpen: () -> Unit, onQuickAdd: (() -> Unit)?, modif
                 }
             }
             if (onQuickAdd != null && p.inStock) {
-                Box(
-                    Modifier
-                        .size(if (compact) 32.dp else 36.dp)
-                        .clip(CircleShape)
-                        .background(Badr.Flame)
-                        .clickable(onClick = onQuickAdd)
-                        .semantics { contentDescription = "أضف ${p.name} للسلة" }
-                        .testTag("quick-add-${p.slug}"),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.Add, null, Modifier.size(20.dp), tint = Color.White) }
+                QuickAdd(p.name, p.slug, compact, onQuickAdd)
             }
         }
+    }
+}
+
+/** زرار «+» السريع: بيتحوّل لعلامة صح لحظة، مع اهتزازة خفيفة. */
+@Composable
+private fun QuickAdd(name: String, slug: String, compact: Boolean, onAdd: () -> Unit) {
+    val view = LocalView.current
+    val source = remember { MutableInteractionSource() }
+    var added by remember { mutableStateOf(false) }
+    LaunchedEffect(added) { if (added) { delay(1300); added = false } }
+    val bg by animateColorAsState(if (added) Badr.Olive else Badr.Flame, tween(220), label = "qa")
+    Box(
+        Modifier
+            .pressScale(source, 0.86f)
+            .size(if (compact) 32.dp else 36.dp)
+            .clip(CircleShape)
+            .background(bg)
+            .clickable(interactionSource = source, indication = LocalIndication.current) {
+                view.confirmTick(); added = true; onAdd()
+            }
+            .semantics { contentDescription = "أضف $name للسلة" }
+            .testTag("quick-add-$slug"),
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(
+            added,
+            transitionSpec = { (scaleIn(spring(dampingRatio = 0.5f, stiffness = 600f), initialScale = 0.4f) + fadeIn(tween(120))) togetherWith (scaleOut(tween(120), targetScale = 0.4f) + fadeOut(tween(100))) },
+            label = "qaIcon",
+        ) { on -> Icon(if (on) Icons.Filled.Check else Icons.Filled.Add, null, Modifier.size(20.dp), tint = Color.White) }
     }
 }
 
@@ -200,33 +244,64 @@ fun TopBar(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit
 }
 
 @Composable
-fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, busy: Boolean = false, tag: String? = null) {
+fun MainButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    busy: Boolean = false,
+    tag: String? = null,
+    doneText: String? = null,
+) {
+    val source = remember { MutableInteractionSource() }
+    val bg by animateColorAsState(if (doneText != null) Badr.Olive else Badr.Flame, tween(240), label = "btnBg")
     Button(
         onClick = onClick,
         enabled = enabled && !busy,
         shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Badr.Flame, contentColor = Color.White, disabledContainerColor = Badr.Shell2, disabledContentColor = Badr.InkSoft),
+        colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = Color.White, disabledContainerColor = Badr.Shell2, disabledContentColor = Badr.InkSoft),
         contentPadding = PaddingValues(vertical = 14.dp, horizontal = 20.dp),
-        modifier = modifier.fillMaxWidth().then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        interactionSource = source,
+        modifier = modifier.pressScale(source, 0.97f).fillMaxWidth().then(if (tag != null) Modifier.testTag(tag) else Modifier),
     ) {
-        if (busy) {
-            CircularProgressIndicator(Modifier.size(20.dp), color = Badr.Ink, strokeWidth = 2.dp)
-        } else {
-            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp))
+        val key = when {
+            busy -> "\u0000busy"
+            doneText != null -> "\u0000done$doneText"
+            else -> text
+        }
+        AnimatedContent(
+            key,
+            transitionSpec = {
+                (slideInVertically(tween(260, easing = Motion.Emphasized)) { it / 2 } + fadeIn(tween(200))) togetherWith
+                    (slideOutVertically(tween(160)) { -it / 2 } + fadeOut(tween(120))) using SizeTransform(clip = false)
+            },
+            label = "btnText",
+        ) { k ->
+            when {
+                k == "\u0000busy" -> CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+                k.startsWith("\u0000done") -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Check, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(k.removePrefix("\u0000done"), style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp))
+                }
+                else -> Text(k, style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp))
+            }
         }
     }
 }
 
 @Composable
 fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tag: String? = null) {
+    val source = remember { MutableInteractionSource() }
     OutlinedButton(
+        interactionSource = source,
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, Badr.LineStrong),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = Badr.Ink),
         contentPadding = PaddingValues(vertical = 12.dp, horizontal = 18.dp),
-        modifier = modifier.then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        modifier = modifier.pressScale(source, 0.97f).then(if (tag != null) Modifier.testTag(tag) else Modifier),
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
@@ -281,9 +356,7 @@ fun Field(
 
 @Composable
 fun Loading(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = Badr.Flame)
-    }
+    Box(modifier.fillMaxWidth()) { ListSkeleton() }
 }
 
 /** رسالة خطأ واضحة وزرار «جرّب تاني». */

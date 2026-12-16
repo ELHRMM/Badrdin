@@ -1,5 +1,11 @@
 package com.badralden.app.ui.screens
 
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.unit.IntOffset
+import com.badralden.app.ui.components.ListSkeleton
+import com.badralden.app.ui.components.RollingText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,7 +56,6 @@ import com.badralden.app.ui.components.Empty
 import com.badralden.app.ui.components.ErrorBox
 import com.badralden.app.ui.components.Field
 import com.badralden.app.ui.components.GhostButton
-import com.badralden.app.ui.components.Loading
 import com.badralden.app.ui.components.MainButton
 import com.badralden.app.ui.components.Notice
 import com.badralden.app.ui.components.Panel
@@ -128,10 +133,13 @@ fun CartScreen(
             }
             when {
                 error != null && q == null -> item { ErrorBox(error!!, { tick++ }) }
-                q == null -> item { Loading() }
+                q == null -> item { ListSkeleton(2) }
                 else -> {
                     items(q.lines, key = { it.product.id }) { line ->
-                        CartLine(line, config?.grindOptions.orEmpty(), openProduct)
+                        CartLine(
+                            line, config?.grindOptions.orEmpty(), openProduct,
+                            Modifier.animateItem(fadeInSpec = tween(260), placementSpec = spring(dampingRatio = 0.85f, stiffness = 420f, visibilityThreshold = IntOffset.VisibilityThreshold), fadeOutSpec = tween(180)),
+                        )
                     }
                     item { CouponBox() }
                     item { Totals(q) }
@@ -169,7 +177,7 @@ fun CartScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("الإجمالي", style = MaterialTheme.typography.labelMedium, color = Badr.InkSoft)
-                        Text(money(q.totals.subtotal - q.totals.discount), style = MaterialTheme.typography.titleLarge, color = Badr.FlameDeep)
+                        RollingText(money(q.totals.subtotal - q.totals.discount), style = MaterialTheme.typography.titleLarge, color = Badr.FlameDeep)
                         Text("+ التوصيل", style = MaterialTheme.typography.labelSmall, color = Badr.InkSoft)
                     }
                     MainButton(
@@ -185,11 +193,11 @@ fun CartScreen(
 }
 
 @Composable
-private fun CartLine(line: QuoteLine, grinds: List<com.badralden.app.data.GrindOption>, openProduct: (String) -> Unit) {
+private fun CartLine(line: QuoteLine, grinds: List<com.badralden.app.data.GrindOption>, openProduct: (String) -> Unit, modifier: Modifier = Modifier) {
     val app = LocalApp.current
     val p = line.product
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(18.dp)).background(Badr.Paper).border(1.dp, Badr.Line, RoundedCornerShape(18.dp))
             .padding(12.dp)
             .testTag("line-${p.slug}"),
@@ -200,7 +208,7 @@ private fun CartLine(line: QuoteLine, grinds: List<com.badralden.app.data.GrindO
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.Top) {
                 Text(p.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Text(money(line.amount), style = MaterialTheme.typography.titleSmall, color = Badr.Ink)
+                RollingText(money(line.amount), style = MaterialTheme.typography.titleSmall, color = Badr.Ink)
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

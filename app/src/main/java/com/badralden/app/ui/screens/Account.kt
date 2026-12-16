@@ -1,5 +1,17 @@
 package com.badralden.app.ui.screens
 
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.ui.graphics.graphicsLayer
+import com.badralden.app.ui.components.LoadSwitch
+import com.badralden.app.ui.components.enter
+import com.badralden.app.ui.components.pressScale
+import com.badralden.app.ui.components.progressTo
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -173,7 +185,7 @@ fun AccountScreen(
 @Composable
 private fun LoyaltyCard(stamps: Int, rewards: Int, needed: Int) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Badr.Ink).padding(18.dp).testTag("loyalty"),
+        Modifier.enter(1).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Badr.Ink).padding(18.dp).testTag("loyalty"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("كارت الولاء", style = MaterialTheme.typography.titleLarge, color = Badr.Shell, modifier = Modifier.weight(1f))
@@ -183,8 +195,11 @@ private fun LoyaltyCard(stamps: Int, rewards: Int, needed: Int) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             repeat(needed) { i ->
                 val on = i < stamps
+                // الأختام بتتختم واحد ورا التاني
+                val k = if (on) progressTo(1f, delayMs = 250 + i * 110, durationMs = 300) else 1f
                 Box(
-                    Modifier.size(46.dp).clip(CircleShape).background(if (on) Badr.Flame.copy(alpha = 0.18f) else Badr.Shell.copy(alpha = 0.06f))
+                    Modifier.size(46.dp).graphicsLayer { val z = 0.6f + 0.4f * k; scaleX = z; scaleY = z; alpha = 0.3f + 0.7f * k; rotationZ = (1f - k) * -25f }
+                        .clip(CircleShape).background(if (on) Badr.Flame.copy(alpha = 0.18f) else Badr.Shell.copy(alpha = 0.06f))
                         .border(1.5.dp, if (on) Badr.Flame else Badr.Shell.copy(alpha = 0.2f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) { if (on) Text("🌰", fontSize = 20.sp) }
@@ -338,7 +353,7 @@ fun ClaimScreen(claimId: String, onBack: () -> Unit, onDone: () -> Unit, say: (S
             Text("الرقم ده عليه طلبات قبل كده. اكتب الكود اللي وصلك علشان نربطها بحسابك.", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = Badr.InkSoft)
             if (Session.sentTo.isNotBlank()) Text("بعتناه على ${Session.sentTo}", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
             Spacer(Modifier.height(22.dp))
-            OtpBoxes(code, { code = it; error = null }, { go(it) }, enabled = !busy)
+            OtpBoxes(code, { code = it; error = null }, { go(it) }, enabled = !busy, error = error != null)
             Spacer(Modifier.height(12.dp))
             if (error != null) Text(error!!, color = Badr.Ember, textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
@@ -392,7 +407,7 @@ fun ForgotScreen(onBack: () -> Unit, onDone: () -> Unit, say: (String) -> Unit) 
                 "code" -> {
                     if (msg != null) Text(msg!!, style = MaterialTheme.typography.bodyLarge, color = Badr.InkSoft, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(20.dp))
-                    OtpBoxes(code, { code = it; error = null }, { verify(it) }, enabled = !busy)
+                    OtpBoxes(code, { code = it; error = null }, { verify(it) }, enabled = !busy, error = error != null)
                     Spacer(Modifier.height(12.dp))
                     if (error != null) Text(error!!, color = Badr.Ember, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(14.dp))
@@ -419,31 +434,42 @@ fun ForgotScreen(onBack: () -> Unit, onDone: () -> Unit, say: (String) -> Unit) 
 
 /* ---------------- طلباتي ---------------- */
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrdersScreen(onBack: () -> Unit, openOrder: (String) -> Unit, openShop: () -> Unit, onApiError: (Throwable) -> Boolean) {
     val app = LocalApp.current
     val load = rememberLoader(Unit, onApiError = onApiError) { app.api.myOrders().orders }
+    val ptr = rememberPullToRefreshState()
     Column(Modifier.fillMaxSize()) {
         TopBar("طلباتي", onBack)
-        when (val s = load.state) {
-            Load.Loading -> Loading()
-            is Load.Err -> ErrorBox(s.error, load.reload)
-            is Load.Ok -> if (s.data.isEmpty()) {
+        PullToRefreshBox(
+            isRefreshing = load.refreshing, onRefresh = load.refresh, state = ptr, modifier = Modifier.fillMaxSize(),
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = ptr, isRefreshing = load.refreshing, containerColor = Badr.Paper, color = Badr.Flame,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            },
+        ) {
+        LoadSwitch(load.state, Modifier.fillMaxSize(), error = { ErrorBox(it, load.reload) }) { data ->
+            if (data.isEmpty()) {
                 Empty("🧾", "لسه ماطلبتش", "أول طلب هيظهر هنا، وتقدر تطلبه تاني بضغطة.") { MainButton("اطلب دلوقتي", openShop, Modifier.width(220.dp)) }
             } else {
                 LazyColumn(Modifier.fillMaxSize().testTag("orders")) {
-                    items(s.data, key = { it.token }) { o -> OrderRow(o) { openOrder(o.token) } }
+                    itemsIndexed(data, key = { _, it -> it.token }) { i, o -> Box(Modifier.enter(i)) { OrderRow(o) { openOrder(o.token) } } }
                 }
             }
+        }
         }
     }
 }
 
 @Composable
 private fun OrderRow(o: Order, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp)).background(Badr.Paper)
-            .border(1.dp, Badr.Line, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(16.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).pressScale(source, 0.98f).clip(RoundedCornerShape(18.dp)).background(Badr.Paper)
+            .border(1.dp, Badr.Line, RoundedCornerShape(18.dp)).clickable(interactionSource = source, indication = LocalIndication.current, onClick = onClick).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -477,11 +503,9 @@ fun OrderScreen(token: String, onBack: () -> Unit, openTrack: () -> Unit, openCa
     val load = rememberLoader(token, onApiError = onApiError) { app.api.myOrder(token).order }
     Column(Modifier.fillMaxSize()) {
         TopBar("تفاصيل الطلب", onBack)
-        when (val s = load.state) {
-            Load.Loading -> Loading()
-            is Load.Err -> ErrorBox(s.error, load.reload)
-            is Load.Ok -> OrderTimeline(s.data) {
-                val o = s.data
+        LoadSwitch(load.state, Modifier.fillMaxSize(), error = { ErrorBox(it, load.reload) }) { od ->
+            OrderTimeline(od) {
+                val o = od
                 Column(Modifier.fillMaxWidth()) {
                     if (o.status !in listOf("done", "cancelled")) { MainButton("تابعه لحظة بلحظة", openTrack); Spacer(Modifier.height(10.dp)) }
                     GhostButton("اطلبه تاني", {

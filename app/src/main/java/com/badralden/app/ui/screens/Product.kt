@@ -31,6 +31,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalView
+import com.badralden.app.ui.components.LoadSwitch
+import com.badralden.app.ui.components.ProductSkeleton
+import com.badralden.app.ui.components.confirmTick
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -43,7 +49,6 @@ import com.badralden.app.ui.LocalSnack
 import com.badralden.app.ui.components.ErrorBox
 import com.badralden.app.ui.components.Field
 import com.badralden.app.ui.components.GhostButton
-import com.badralden.app.ui.components.Loading
 import com.badralden.app.ui.components.MainButton
 import com.badralden.app.ui.components.Panel
 import com.badralden.app.ui.components.ProductArt
@@ -70,10 +75,8 @@ fun ProductScreen(
 
     Column(Modifier.fillMaxSize()) {
         TopBar((load.state as? Load.Ok)?.data?.product?.name ?: "", onBack)
-        when (val s = load.state) {
-            Load.Loading -> Loading()
-            is Load.Err -> ErrorBox(s.error, load.reload)
-            is Load.Ok -> ProductBody(s.data.product, s.data.related, openProduct, openCart, say)
+        LoadSwitch(load.state, Modifier.fillMaxSize(), loading = { ProductSkeleton() }, error = { ErrorBox(it, load.reload) }) { d ->
+            ProductBody(d.product, d.related, openProduct, openCart, say)
         }
     }
 }
@@ -90,6 +93,9 @@ private fun ProductBody(p: Product, related: List<Product>, openProduct: (String
     var qty by rememberSaveable(p.id) { mutableStateOf(p.defaultQty) }
     var grind by rememberSaveable(p.id) { mutableStateOf(grinds.firstOrNull()?.code) }
     val chosen = p.weights.firstOrNull { it.qty == qty }
+    val view = LocalView.current
+    var added by remember { mutableStateOf(false) }
+    LaunchedEffect(added) { if (added) { delay(1600); added = false } }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
         ProductArt(p.image, p.mark, Modifier.fillMaxWidth().padding(horizontal = 16.dp).aspectRatio(1.25f), medal = 150.dp, dim = !p.inStock)
@@ -131,6 +137,8 @@ private fun ProductBody(p: Product, related: List<Product>, openProduct: (String
                         onClick = {
                             if (chosen == null || !chosen.available) return@MainButton
                             app.addToCart(p, qty, grind)
+                            view.confirmTick()
+                            added = true
                             scope.launch(Dispatchers.Main) {
                                 snack.currentSnackbarData?.dismiss()
                                 val r = snack.showSnackbar("اتضاف ${p.name} (${chosen.label})", actionLabel = "روح للسلة", duration = SnackbarDuration.Short)
@@ -139,6 +147,7 @@ private fun ProductBody(p: Product, related: List<Product>, openProduct: (String
                         },
                         enabled = chosen?.available == true,
                         tag = "add-to-cart",
+                        doneText = if (added) "اتضافت للسلة" else null,
                     )
                 }
             } else {

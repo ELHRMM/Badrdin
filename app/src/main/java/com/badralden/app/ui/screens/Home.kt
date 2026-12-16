@@ -1,5 +1,19 @@
 package com.badralden.app.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.runtime.remember
+import com.badralden.app.ui.components.HomeSkeleton
+import com.badralden.app.ui.components.enter
+import com.badralden.app.ui.components.pressScale
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,12 +61,12 @@ import com.badralden.app.data.Banner
 import com.badralden.app.data.Product
 import com.badralden.app.ui.LocalApp
 import com.badralden.app.ui.components.ErrorBox
-import com.badralden.app.ui.components.Loading
 import com.badralden.app.ui.components.ProductCard
 import com.badralden.app.ui.components.SectionHeader
 import com.badralden.app.ui.theme.Badr
 import kotlinx.coroutines.delay
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     openProduct: (String) -> Unit,
@@ -72,33 +86,47 @@ fun HomeScreen(
         say("اتضاف ${p.name} (${p.weights.firstOrNull { it.qty == p.defaultQty }?.label ?: ""}) للسلة")
     }
 
+    val ptr = rememberPullToRefreshState()
+    PullToRefreshBox(
+        isRefreshing = load.refreshing,
+        onRefresh = load.refresh,
+        state = ptr,
+        modifier = Modifier.fillMaxSize(),
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = ptr, isRefreshing = load.refreshing,
+                containerColor = Badr.Paper, color = Badr.Flame,
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
+            )
+        },
+    ) {
     LazyColumn(Modifier.fillMaxSize().testTag("home"), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { HomeHeader(branch, config?.branches?.map { it.id to it.name } ?: emptyList(), onBranch = { app.setBranch(it) }) }
 
         when (val s = load.state) {
-            Load.Loading -> item { Loading() }
+            Load.Loading -> item { HomeSkeleton() }
             is Load.Err -> item { ErrorBox(s.error, load.reload) }
             is Load.Ok -> {
                 val home = s.data
                 item {
                     val open = config?.open ?: home.open
-                    StatusStrip(open, config?.hours?.text.orEmpty(), app.branchInfo()?.short.orEmpty())
+                    Box(Modifier.enter(0)) { StatusStrip(open, config?.hours?.text.orEmpty(), app.branchInfo()?.short.orEmpty()) }
                 }
                 if (home.banners.isNotEmpty()) {
-                    item { Banners(home.banners, onTap = { b -> if (b.target.type == "category") openCategory(b.target.slug) else if (b.target.slug.isNotBlank()) openProduct(b.target.slug) }) }
+                    item { Box(Modifier.enter(1)) { Banners(home.banners, onTap = { b -> if (b.target.type == "category") openCategory(b.target.slug) else if (b.target.slug.isNotBlank()) openProduct(b.target.slug) }) } }
                 }
                 if (home.best.isNotEmpty()) {
-                    item { Column { Spacer(Modifier.height(22.dp)); SectionHeader("الأكتر طلبًا") } }
+                    item { Column(Modifier.enter(2)) { Spacer(Modifier.height(22.dp)); SectionHeader("الأكتر طلبًا") } }
                     item {
-                        LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        LazyRow(modifier = Modifier.enter(3), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             items(home.best, key = { it.id }) { p ->
                                 ProductCard(p, onOpen = { openProduct(p.slug) }, onQuickAdd = { quickAdd(p) }, modifier = Modifier.width(158.dp))
                             }
                         }
                     }
                 }
-                home.shelves.forEach { shelf ->
-                    item(key = "shelf-${shelf.category.slug}") { Column {
+                home.shelves.forEachIndexed { si, shelf ->
+                    item(key = "shelf-${shelf.category.slug}") { Column(Modifier.enter(4 + si)) {
                         Spacer(Modifier.height(26.dp))
                         SectionHeader(shelf.category.name, action = if (shelf.total > shelf.items.size) "عرض الكل (${shelf.total})" else "عرض الكل", onAction = { openCategory(shelf.category.slug) })
                         Spacer(Modifier.height(6.dp))
@@ -111,13 +139,14 @@ fun HomeScreen(
                     } }
                 }
                 item {
-                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 28.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.enter(6).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 28.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         QuickTile("📦", "تابع طلبك", Modifier.weight(1f), openTrack)
                         QuickTile("📍", "فرعينا", Modifier.weight(1f), openBranches)
                     }
                 }
             }
         }
+    }
     }
 }
 
@@ -148,13 +177,15 @@ private fun HomeHeader(branch: Int, branches: List<Pair<Int, String>>, onBranch:
             ) {
                 branches.forEach { (id, name) ->
                     val on = id == branch
+                    val bg by animateColorAsState(if (on) Badr.Shell else Color.Transparent, tween(260), label = "branchBg")
+                    val fg by animateColorAsState(if (on) Badr.Ink else Badr.Shell2, tween(260), label = "branchFg")
                     Text(
                         "فرع $name",
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (on) Badr.Ink else Badr.Shell2,
+                        color = fg,
                         modifier = Modifier
                             .clip(RoundedCornerShape(11.dp))
-                            .background(if (on) Badr.Shell else Color.Transparent)
+                            .background(bg)
                             .clickable { onBranch(id) }
                             .testTag("branch-$id")
                             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -218,10 +249,10 @@ private fun Banners(list: List<Banner>, onTap: (Banner) -> Unit) {
         if (list.size > 1) {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center) {
                 repeat(list.size) { i ->
-                    Box(
-                        Modifier.padding(3.dp).size(if (i == pager.currentPage) 18.dp else 7.dp, 7.dp)
-                            .clip(CircleShape).background(if (i == pager.currentPage) Badr.Flame else Badr.LineStrong),
-                    )
+                    val on = i == pager.currentPage
+                    val w by animateDpAsState(if (on) 18.dp else 7.dp, spring(dampingRatio = 0.7f, stiffness = 500f), label = "dotW")
+                    val c by animateColorAsState(if (on) Badr.Flame else Badr.LineStrong, tween(240), label = "dotC")
+                    Box(Modifier.padding(3.dp).size(w, 7.dp).clip(CircleShape).background(c))
                 }
             }
         }
@@ -230,9 +261,10 @@ private fun Banners(list: List<Banner>, onTap: (Banner) -> Unit) {
 
 @Composable
 private fun QuickTile(icon: String, label: String, modifier: Modifier, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
     Row(
-        modifier.clip(RoundedCornerShape(18.dp)).background(Badr.Paper).border(1.dp, Badr.Line, RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick).padding(16.dp),
+        modifier.pressScale(source).clip(RoundedCornerShape(18.dp)).background(Badr.Paper).border(1.dp, Badr.Line, RoundedCornerShape(18.dp))
+            .clickable(interactionSource = source, indication = LocalIndication.current, onClick = onClick).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(icon, style = MaterialTheme.typography.titleLarge)

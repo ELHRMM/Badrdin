@@ -1,5 +1,11 @@
 package com.badralden.app.ui.screens
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import com.badralden.app.ui.components.ListSkeleton
+import com.badralden.app.ui.components.PulseRing
+import com.badralden.app.ui.components.progressTo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +49,6 @@ import com.badralden.app.data.Order
 import com.badralden.app.ui.LocalApp
 import com.badralden.app.ui.components.ErrorBox
 import com.badralden.app.ui.components.Field
-import com.badralden.app.ui.components.Loading
 import com.badralden.app.ui.components.MainButton
 import com.badralden.app.ui.components.Notice
 import com.badralden.app.ui.components.Panel
@@ -87,7 +92,7 @@ fun TrackScreen(token: String, onBack: () -> Unit, onApiError: (Throwable) -> Bo
         when {
             o != null -> OrderTimeline(o)
             error != null -> ErrorBox(error!!, { tick++ })
-            else -> Loading()
+            else -> ListSkeleton()
         }
     }
 }
@@ -113,18 +118,7 @@ fun OrderTimeline(o: Order, extra: @Composable () -> Unit = {}) {
                 val order = steps.map { it.first }
                 val current = order.indexOf(o.status).let { if (it < 0 && o.status == "ready") 1 else it }.coerceAtLeast(0)
                 steps.forEachIndexed { i, (_, label) ->
-                    val done = i <= current
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
-                        Box(
-                            Modifier.size(26.dp).clip(CircleShape).background(if (done) Badr.Flame else Badr.Shell2),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = Badr.Paper, modifier = Modifier.size(16.dp))
-                            else Text("${i + 1}", color = Badr.InkSoft, fontSize = 13.sp)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Text(label, style = if (i == current) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge, color = if (done) Badr.Ink else Badr.InkSoft)
-                    }
+                    Step(i, label, done = i <= current, now = i == current && o.status != "done", last = i == steps.lastIndex, fill = i < current)
                 }
                 if (o.status == "shipping" && left >= 0) {
                     Spacer(Modifier.height(12.dp))
@@ -162,6 +156,43 @@ fun OrderTimeline(o: Order, extra: @Composable () -> Unit = {}) {
         Spacer(Modifier.height(12.dp))
         extra()
         Spacer(Modifier.height(20.dp))
+    }
+}
+
+/**
+ * مرحلة في خط التتبع: الدواير بتنوّر واحدة ورا التانية، والخط بينهم بيتملي،
+ * والمرحلة الحالية حواليها نبضة.
+ */
+@Composable
+private fun Step(i: Int, label: String, done: Boolean, now: Boolean, last: Boolean, fill: Boolean) {
+    val lit = progressTo(if (done) 1f else 0f, delayMs = i * 260, durationMs = 360)
+    val line = progressTo(if (fill) 1f else 0f, delayMs = i * 260 + 200, durationMs = 380)
+    Row {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                if (now && lit > 0.99f) PulseRing(Badr.Flame, Modifier.size(28.dp))
+                Box(
+                    Modifier.size(28.dp).graphicsLayer { val k = 0.85f + 0.15f * lit; scaleX = k; scaleY = k }
+                        .clip(CircleShape).background(lerp(Badr.Shell2, Badr.Flame, lit)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = Badr.Paper, modifier = Modifier.size(16.dp).graphicsLayer { alpha = lit; scaleX = lit; scaleY = lit })
+                    else Text("${i + 1}", color = Badr.InkSoft, fontSize = 13.sp)
+                }
+            }
+            if (!last) {
+                Box(Modifier.padding(vertical = 3.dp).width(3.dp).height(22.dp).clip(CircleShape).background(Badr.Shell2)) {
+                    Box(Modifier.fillMaxWidth().fillMaxHeight(line).background(Badr.Flame))
+                }
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(
+            label,
+            style = if (now) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+            color = if (done) Badr.Ink else Badr.InkSoft,
+            modifier = Modifier.padding(top = 3.dp),
+        )
     }
 }
 

@@ -39,7 +39,10 @@ import androidx.compose.ui.unit.dp
 import com.badralden.app.ui.LocalApp
 import com.badralden.app.ui.components.Empty
 import com.badralden.app.ui.components.ErrorBox
-import com.badralden.app.ui.components.Loading
+import com.badralden.app.ui.components.GridSkeleton
+import com.badralden.app.ui.components.LoadSwitch
+import com.badralden.app.ui.components.enter
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import com.badralden.app.ui.components.ProductCard
 import com.badralden.app.ui.theme.Badr
 import kotlinx.coroutines.delay
@@ -89,10 +92,8 @@ fun ShopScreen(
             }
         }
 
-        when (val s = list.state) {
-            Load.Loading -> Loading()
-            is Load.Err -> ErrorBox(s.error, list.reload)
-            is Load.Ok -> if (s.data.isEmpty()) {
+        LoadSwitch(list.state, Modifier.fillMaxSize(), loading = { GridSkeleton() }, error = { ErrorBox(it, list.reload) }) { data ->
+            if (data.isEmpty()) {
                 Empty("🔎", "مالقيناش حاجة", if (query.isNotBlank()) "جرّب كلمة تانية أو شيل البحث." else "القسم ده فاضي في الفرع ده دلوقتي.")
             } else {
                 LazyVerticalGrid(
@@ -103,10 +104,10 @@ fun ShopScreen(
                     modifier = Modifier.fillMaxSize().testTag("grid"),
                 ) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text("${s.data.size} صنف", style = MaterialTheme.typography.labelMedium, color = Badr.InkSoft)
+                        Text("${data.size} صنف", style = MaterialTheme.typography.labelMedium, color = Badr.InkSoft)
                     }
-                    items(s.data, key = { it.id }) { p ->
-                        ProductCard(p, onOpen = { openProduct(p.slug) }, onQuickAdd = {
+                    itemsIndexed(data, key = { _, it -> it.id }) { i, p ->
+                        ProductCard(p, modifier = Modifier.enter(i), onOpen = { openProduct(p.slug) }, onQuickAdd = {
                             app.addToCart(p, p.defaultQty, config?.grindOptions?.firstOrNull()?.code)
                             say("اتضاف ${p.name} للسلة")
                         })

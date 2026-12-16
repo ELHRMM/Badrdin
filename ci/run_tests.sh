@@ -18,6 +18,22 @@ adb shell am instrument -w -r -e class com.badralden.app.FlowTest com.badralden.
 adb pull /sdcard/Android/data/com.badralden.app.staging/files/shots/. ci-out/shots/ || true
 adb logcat -d > ci-out/logcat-staging.txt
 
+# فيديو عرض بإيقاع إنسان (الحركة على حقيقتها) — من بيانات نضيفة
+adb shell pm clear com.badralden.app.staging || true
+adb shell settings put global window_animation_scale 1
+adb shell settings put global transition_animation_scale 1
+adb shell settings put global animator_duration_scale 1
+adb shell screenrecord --bit-rate 10000000 --time-limit 175 /sdcard/demo.mp4 &
+REC=$!
+sleep 1
+adb shell am instrument -w -r -e class com.badralden.app.DemoVideo com.badralden.app.staging.test/androidx.test.runner.AndroidJUnitRunner | tee ci-out/demo-instrument.txt
+sleep 2
+adb shell pkill -INT screenrecord || true
+wait $REC || true
+sleep 2
+adb pull /sdcard/demo.mp4 ci-out/demo.mp4 || true
+adb exec-out screencap -p > ci-out/shots/91-demo-end.png || true
+
 # نسخة الإصدار الحقيقية (مضغوطة بـR8) على الموقع الحقيقي: لازم تفتح من غير ما تقع
 adb uninstall com.badralden.app.staging || true
 adb install -r ci-out/badr-alden-preview.apk
