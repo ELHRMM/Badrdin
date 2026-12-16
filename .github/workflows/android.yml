@@ -25,6 +25,15 @@ jobs:
       - name: Fonts
         run: bash ci/fonts.sh
 
+      - name: Store graphics
+        run: |
+          mkdir -p ci-out/store
+          google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1024,500 --screenshot=$PWD/ci-out/store/feature-raw.png "file://$PWD/ci/feature.html"
+          convert ci-out/store/feature-raw.png -alpha off -resize 1024x500! ci-out/store/feature-graphic-1024x500.png
+          rm ci-out/store/feature-raw.png
+          cp store/icon-512.png ci-out/store/icon-512.png
+          identify ci-out/store/*.png
+
       - name: Build, lint and unit tests
         run: |
           set -o pipefail

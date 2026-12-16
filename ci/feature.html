@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Almarai"; font-weight: 800; src: url("../app/src/main/res/font/almarai_extrabold.ttf"); }
+  @font-face { font-family: "Plex"; font-weight: 500; src: url("../app/src/main/res/font/plex_medium.ttf"); }
+  html, body { margin: 0; width: 1024px; height: 500px; overflow: hidden; }
+  body {
+    background: radial-gradient(120% 140% at 85% 20%, #4a2a1a 0%, #2e1a10 55%, #241409 100%);
+    color: #faf3e6; position: relative; font-family: "Plex", "DejaVu Sans", sans-serif;
+  }
+  .arc { position: absolute; left: -190px; bottom: -330px; width: 640px; height: 640px; border-radius: 50%;
+         border: 46px solid #ed6a1e; box-sizing: border-box; }
+  .seal { position: absolute; left: 118px; top: 104px; width: 292px; height: 292px; border-radius: 50%;
+          background: #fffaf1; display: grid; place-items: center; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
+  .seal img { width: 360px; }
+  .copy { position: absolute; right: 80px; top: 0; bottom: 0; width: 500px; display: flex; flex-direction: column; justify-content: center; }
+  h1 { font-family: "Almarai", "DejaVu Sans", sans-serif; font-weight: 800; font-size: 70px; line-height: 1.12; margin: 0; letter-spacing: -0.5px; }
+  .rule { width: 92px; height: 6px; background: #ed6a1e; border-radius: 3px; margin: 26px 0 22px; }
+  p { margin: 0; font-size: 29px; line-height: 1.55; color: #f3e8d2; }
+</style>
+</head>
+<body>
+  <div class="arc"></div>
+  <div class="seal"><img src="../app/src/main/res/drawable-xxxhdpi/splash_logo.png" alt=""></div>
+  <div class="copy">
+    <h1>محمصة بدر الدين</h1>
+    <div class="rule"></div>
+    <p>لب ومكسرات وبن متحمّص كل يوم<br>واطلبه لحد باب البيت</p>
+  </div>
+</body>
+</html>

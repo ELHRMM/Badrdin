@@ -10,6 +10,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -95,6 +97,17 @@ class FlowTest {
 
     @Test
     fun a_fullCustomerJourney() {
+        try {
+            journey()
+        } catch (t: Throwable) {
+            // صورة + شجرة الشاشة وقت الفشل علشان نعرف السبب من غير تخمين
+            runCatching { device.takeScreenshot(File(shots, "zz-failure.png")) }
+            runCatching { File(shots, "zz-tree.txt").writeText(rule.onRoot(useUnmergedTree = true).printToString(maxDepth = 60)) }
+            throw t
+        }
+    }
+
+    private fun journey() {
         // ١. الرئيسية
         waitTag("home", 40_000)
         waitTag("tab-home")

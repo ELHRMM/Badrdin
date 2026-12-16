@@ -90,8 +90,8 @@ fun ProductArt(image: String?, mark: String, modifier: Modifier = Modifier, meda
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().padding(10.dp),
                 alpha = alpha,
-                loading = { Medal(mark, medal, alpha) },
-                error = { Medal(mark, medal, alpha) },
+                loading = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Medal(mark, medal, alpha) } },
+                error = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Medal(mark, medal, alpha) } },
             )
         } else {
             Medal(mark, medal, alpha)
