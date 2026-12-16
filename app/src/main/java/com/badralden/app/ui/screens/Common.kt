@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -94,7 +95,10 @@ fun OtpBoxes(value: String, onChange: (String) -> Unit, onComplete: (String) -> 
             enabled = enabled,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             modifier = Modifier.focusRequester(focus).testTag("otp-input"),
-            decorationBox = {
+            decorationBox = { innerTextField ->
+                Box(contentAlignment = Alignment.Center) {
+                // الخانة الحقيقية موجودة بس مش ظاهرة — هي اللي بتاخد الكيبورد واللصق
+                Box(Modifier.matchParentSize().alpha(0f)) { innerTextField() }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
                     repeat(6) { i ->
                         val ch = value.getOrNull(i)?.toString() ?: ""
@@ -110,6 +114,7 @@ fun OtpBoxes(value: String, onChange: (String) -> Unit, onComplete: (String) -> 
                             Text(ch, fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = Badr.Ink)
                         }
                     }
+                }
                 }
             },
         )

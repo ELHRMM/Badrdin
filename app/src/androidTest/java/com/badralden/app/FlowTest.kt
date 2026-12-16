@@ -101,6 +101,7 @@ class FlowTest {
             journey()
         } catch (t: Throwable) {
             // صورة + شجرة الشاشة وقت الفشل علشان نعرف السبب من غير تخمين
+            runCatching { File(shots, "zz-error.txt").writeText(t.stackTraceToString()) }
             runCatching { device.takeScreenshot(File(shots, "zz-failure.png")) }
             runCatching { File(shots, "zz-tree.txt").writeText(rule.onRoot(useUnmergedTree = true).printToString(maxDepth = 60)) }
             throw t
