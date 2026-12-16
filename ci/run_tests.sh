@@ -27,6 +27,7 @@ adb shell am instrument -w -r -e class com.badralden.app.FilmTest com.badralden.
 mkdir -p film
 adb pull /sdcard/Android/data/com.badralden.app.staging/files/film/. film/ || true
 ls film | wc -l
+cp film/zz-*.txt ci-out/ 2>/dev/null || true
 ffmpeg -v error -y -framerate 30 -i film/f%05d.jpg -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart ci-out/demo.mp4 || true
 adb shell settings put global animator_duration_scale 0
 

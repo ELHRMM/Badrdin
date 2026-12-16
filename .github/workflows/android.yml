@@ -61,6 +61,9 @@ jobs:
           php-version: '8.3'
           extensions: pdo_sqlite, mbstring, gd, curl, zip
 
+      - name: Video tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && ffmpeg -version | head -1
+
       - name: Test server
         run: |
           php ci/server_setup.php

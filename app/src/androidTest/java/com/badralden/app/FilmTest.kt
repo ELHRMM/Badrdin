@@ -15,6 +15,9 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.printToString
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
@@ -90,8 +93,18 @@ class FilmTest {
 
     private fun press(tag: String, hold: Long = 140, after: Long = 700) = press(node(tag), hold, after)
 
+    /** ضغطة لازم توصّل لشاشة تانية؛ لو الضغطة اتبلعت (مثلاً وقفت سحبة) بنضغط تاني. */
+    private fun go(tag: String, next: String) {
+        press(tag, after = 200)
+        var t = 0L
+        while (count(next) == 0 && t < 3000) { film(step); t += step }
+        if (count(next) == 0 && count(tag) == 1) {
+            rule.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        }
+    }
+
     /** سحبة بالصباع على الشاشة (موجب = لتحت). */
-    private fun drag(dy: Float, steps: Int = 12, after: Long = 700) {
+    private fun drag(dy: Float, steps: Int = 18, after: Long = 1300) {
         val root = rule.onRoot()
         root.performTouchInput { down(Offset(width * 0.5f, if (dy < 0) height * 0.7f else height * 0.3f)) }
         repeat(steps) {
@@ -108,7 +121,7 @@ class FilmTest {
         repeat(6) {
             val b = node(tag).fetchSemanticsNode().boundsInRoot
             if (b.bottom < h * 0.8f) return
-            drag(-h * 0.35f, after = 400)
+            drag(-h * 0.35f)
         }
     }
 
@@ -141,6 +154,18 @@ class FilmTest {
     @Test
     fun tour() {
         rule.mainClock.autoAdvance = false
+        try {
+            scenes()
+        } catch (t: Throwable) {
+            // نكمّل نصوّر ثانيتين علشان نشوف الشاشة وقت المشكلة، ونسيب السبب مكتوب
+            runCatching { film(2000) }
+            runCatching { File(dir, "zz-error.txt").writeText(t.stackTraceToString()) }
+            runCatching { File(dir, "zz-tree.txt").writeText(rule.onRoot(useUnmergedTree = true).printToString(maxDepth = 60)) }
+            throw t
+        }
+    }
+
+    private fun scenes() {
 
         // الرئيسية: الهيكل اللامع، بعدين المحتوى بيدخل متتابع
         until("tab-home", 40_000)
@@ -172,7 +197,7 @@ class FilmTest {
         // السلة
         press("tab-cart", after = 300)
         until("go-checkout"); film(1500)
-        press("go-checkout", after = 500)
+        go("go-checkout", "f-name")
 
         // إتمام الطلب
         until("f-name"); film(400)
@@ -183,7 +208,7 @@ class FilmTest {
         reveal("f-address")
         type("f-address", "التجمع الخامس، شارع التسعين، عمارة ١٢")
         reveal("send-code")
-        press("send-code", after = 300)
+        go("send-code", "otp-input")
 
         // الكود: الأرقام بتتكتب واحد واحد
         until("otp-input", 30_000); film(700)
@@ -194,7 +219,7 @@ class FilmTest {
         // نجاح الطلب
         until("done-title", 30_000)
         film(2800)
-        press("open-track", after = 200)
+        go("open-track", "track-ref")
         until("track-ref"); film(3400)
         press("back", after = 600)
         press("go-home", after = 1200)
