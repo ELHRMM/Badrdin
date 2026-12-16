@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -113,51 +114,70 @@ fun CartScreen(
     }
 
     val q = quote
-    LazyColumn(Modifier.fillMaxSize().testTag("cart"), contentPadding = PaddingValues(bottom = 28.dp)) {
-        item {
-            Row(Modifier.statusBarsPadding().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("السلة", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                Text("فرع ${app.branchInfo()?.name.orEmpty()}", style = MaterialTheme.typography.labelMedium, color = Badr.InkSoft)
+    val paused = q?.ordersPaused == true || config?.ordersPaused == true
+    Column(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxWidth().weight(1f).testTag("cart"), contentPadding = PaddingValues(bottom = 20.dp)) {
+            item {
+                Row(Modifier.statusBarsPadding().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("السلة", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                    Text("فرع ${app.branchInfo()?.name.orEmpty()}", style = MaterialTheme.typography.labelMedium, color = Badr.InkSoft)
+                }
             }
-        }
-        if (notes.isNotEmpty()) {
-            item { Column(Modifier.padding(horizontal = 16.dp)) { notes.forEach { Notice(it); Spacer(Modifier.height(6.dp)) } } }
-        }
-        when {
-            error != null && q == null -> item { ErrorBox(error!!, { tick++ }) }
-            q == null -> item { Loading() }
-            else -> {
-                items(q.lines, key = { it.product.id }) { line ->
-                    CartLine(line, config?.grindOptions.orEmpty(), openProduct)
-                }
-                item { CouponBox() }
-                item { Totals(q) }
-                item {
-                    Column(Modifier.padding(horizontal = 16.dp)) {
-                        val paused = q.ordersPaused || config?.ordersPaused == true
-                        if (paused) {
-                            Notice("الفرع قافل دلوقتي. بناخد الطلبات ${config?.hours?.text.orEmpty()}.")
-                            Spacer(Modifier.height(10.dp))
-                        }
-                        if (!q.totals.meetsMin) {
-                            Notice("أقل طلب ${money(q.totals.minOrder)}. زوّد شوية وكمّل.", tone = Badr.FlameDeep)
-                            Spacer(Modifier.height(10.dp))
-                        }
-                        MainButton("كمّل الطلب", checkout, enabled = q.lines.isNotEmpty() && q.totals.meetsMin && !paused, tag = "go-checkout")
+            if (notes.isNotEmpty()) {
+                item { Column(Modifier.padding(horizontal = 16.dp)) { notes.forEach { Notice(it); Spacer(Modifier.height(6.dp)) } } }
+            }
+            when {
+                error != null && q == null -> item { ErrorBox(error!!, { tick++ }) }
+                q == null -> item { Loading() }
+                else -> {
+                    items(q.lines, key = { it.product.id }) { line ->
+                        CartLine(line, config?.grindOptions.orEmpty(), openProduct)
                     }
-                }
-                if (q.with.isNotEmpty()) {
-                    item { Column { Spacer(Modifier.height(26.dp)); SectionHeader("دايمًا بيتطلب معاه") } }
-                    item {
-                        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            items(q.with, key = { it.id }) { p ->
-                                ProductCard(p, onOpen = { openProduct(p.slug) }, onQuickAdd = {
-                                    app.addToCart(p, p.defaultQty, config?.grindOptions?.firstOrNull()?.code)
-                                    say("اتضاف ${p.name}")
-                                }, modifier = Modifier.width(150.dp), compact = true)
+                    item { CouponBox() }
+                    item { Totals(q) }
+                    if (q.with.isNotEmpty()) {
+                        item { Column { Spacer(Modifier.height(18.dp)); SectionHeader("دايمًا بيتطلب معاه") } }
+                        item {
+                            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                items(q.with, key = { it.id }) { p ->
+                                    ProductCard(p, onOpen = { openProduct(p.slug) }, onQuickAdd = {
+                                        app.addToCart(p, p.defaultQty, config?.grindOptions?.firstOrNull()?.code)
+                                        say("اتضاف ${p.name}")
+                                    }, modifier = Modifier.width(150.dp), compact = true)
+                                }
                             }
                         }
                     }
+                }
+            }
+        }
+
+        // الإجمالي وزرار الطلب ثابتين تحت — مش محتاج تنزل تدوّر عليهم
+        if (q != null) {
+            Column(
+                Modifier.fillMaxWidth().background(Badr.Paper)
+                    .drawBehind { drawLine(Badr.Line, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            ) {
+                if (paused) {
+                    Notice("الفرع قافل دلوقتي. بناخد الطلبات ${config?.hours?.text.orEmpty()}.")
+                    Spacer(Modifier.height(8.dp))
+                } else if (!q.totals.meetsMin) {
+                    Notice("أقل طلب ${money(q.totals.minOrder)}. زوّد شوية وكمّل.", tone = Badr.FlameDeep)
+                    Spacer(Modifier.height(8.dp))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("الإجمالي", style = MaterialTheme.typography.labelMedium, color = Badr.InkSoft)
+                        Text(money(q.totals.subtotal - q.totals.discount), style = MaterialTheme.typography.titleLarge, color = Badr.FlameDeep)
+                        Text("+ التوصيل", style = MaterialTheme.typography.labelSmall, color = Badr.InkSoft)
+                    }
+                    MainButton(
+                        "كمّل الطلب", checkout,
+                        modifier = Modifier.width(190.dp),
+                        enabled = q.lines.isNotEmpty() && q.totals.meetsMin && !paused,
+                        tag = "go-checkout",
+                    )
                 }
             }
         }
