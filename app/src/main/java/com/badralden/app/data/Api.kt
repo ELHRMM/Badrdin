@@ -17,12 +17,15 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.net.Inet4Address
+import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
 /** خطأ راجع من السيرفر برسالة جاهزة للعرض. */
@@ -48,8 +51,18 @@ class Api(private val token: () -> String?) {
     private val base = BuildConfig.API_BASE
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
+    /**
+     * بعض الشبكات بيبان عندها IPv6 بس مابيشتغلش — من غيرها الاتصال يفضل مستني.
+     * بنجرّب عناوين IPv4 الأول، وبعدين IPv6 لو احتجنا.
+     */
+    private val ipv4First = object : Dns {
+        override fun lookup(hostname: String): List<InetAddress> =
+            Dns.SYSTEM.lookup(hostname).sortedBy { if (it is Inet4Address) 0 else 1 }
+    }
+
     private val client = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
+        .dns(ipv4First)
+        .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
         .writeTimeout(25, TimeUnit.SECONDS)
         .callTimeout(45, TimeUnit.SECONDS)

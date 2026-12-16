@@ -23,7 +23,7 @@ adb uninstall com.badralden.app.staging || true
 adb install -r ci-out/badr-alden-preview.apk
 adb logcat -c
 adb shell am start -W -n com.badralden.app/.MainActivity
-sleep 15
+sleep 25
 adb exec-out screencap -p > ci-out/shots/90-release-on-live-site.png
 adb shell pidof com.badralden.app > ci-out/release-pid.txt || true
 adb logcat -d > ci-out/logcat-release.txt
