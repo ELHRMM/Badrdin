@@ -119,8 +119,10 @@ class FilmTest {
     private fun reveal(tag: String) {
         val h = rule.onRoot().fetchSemanticsNode().size.height
         repeat(6) {
-            val b = node(tag).fetchSemanticsNode().boundsInRoot
-            if (b.bottom < h * 0.8f) return
+            // مكان العنصر الحقيقي حتى لو برّه الشاشة (boundsInRoot بيتقص على حدود الشاشة)
+            val sn = node(tag).fetchSemanticsNode()
+            val bottom = sn.positionInRoot.y + sn.size.height
+            if (bottom < h * 0.8f && sn.positionInRoot.y > h * 0.12f) return
             drag(-h * 0.35f)
         }
     }
