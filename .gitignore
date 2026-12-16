@@ -1,0 +1,12 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+.idea/
+captures/
+app/src/main/res/font/
+licenses/
+server/storage/
+ci-out/

@@ -1,0 +1,48 @@
+# الصفحة الافتراضية والروابط النظيفة
+DirectoryIndex index.php
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# فولدرات التطبيق مش بتتفتح من المتصفح
+RedirectMatch 404 ^/(app|storage|_up)(/|$)
+
+# الملفات الحساسة لا تُقدَّم أبدًا
+<FilesMatch "(?i)\.(env|sqlite|sqlite-wal|sqlite-shm|key|log|md|sql|ini)$">
+  Require all denied
+</FilesMatch>
+
+# ملفات لوج من غير امتداد (زي error_log اللي السيرفر نفسه بيكتبه)
+<FilesMatch "(?i)^(error_log|.*_log)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ملفات التطبيق (PWA)
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "no-cache, max-age=0, must-revalidate"
+    Header set Service-Worker-Allowed "/"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>

@@ -1,0 +1,86 @@
+name: android
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Fonts
+        run: bash ci/fonts.sh
+
+      - name: Build, lint and unit tests
+        run: |
+          set -o pipefail
+          mkdir -p ci-out
+          ./gradlew --no-daemon --stacktrace testDebugUnitTest lintRelease assembleRelease bundleRelease assembleStaging assembleStagingAndroidTest 2>&1 | tee ci-out/build.log
+
+      - name: Preview APK (throwaway key, for trying on a phone)
+        run: |
+          BT=$ANDROID_HOME/build-tools/36.0.0
+          keytool -genkeypair -keystore preview.jks -storepass previewpass -keypass previewpass -alias preview -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Badr Alden Preview"
+          $BT/zipalign -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $BT/apksigner sign --ks preview.jks --ks-pass pass:previewpass --out ci-out/badr-alden-preview.apk aligned.apk
+          $BT/apksigner verify ci-out/badr-alden-preview.apk
+          cp app/build/outputs/bundle/release/app-release.aab ci-out/app-release-unsigned.aab
+          ls -la ci-out
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, mbstring, gd, curl, zip
+
+      - name: Test server
+        run: |
+          php ci/server_setup.php
+          nohup php -S 0.0.0.0:8081 -t server/public ci/router.php > ci-out/php.log 2>&1 &
+          nohup python3 ci/otp_helper.py server/storage/badr.sqlite > ci-out/otp.log 2>&1 &
+          sleep 2
+          curl -s http://127.0.0.1:8081/api/v1/config | head -c 200; echo
+
+      - name: Emulator journey
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/run_tests.sh
+
+      - name: Publish results
+        if: always()
+        run: |
+          mkdir -p ci-out/reports
+          cp -r app/build/reports/lint-results-release.* ci-out/reports/ 2>/dev/null || true
+          cp -r app/build/test-results ci-out/reports/ 2>/dev/null || true
+          echo "${{ job.status }} $(date -u)" > ci-out/STATUS.txt
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-results
+          git rm -rfq --cached . > /dev/null
+          git add -f ci-out
+          git commit -qm "android ci ${{ github.sha }}"
+          git push -f origin ci-results

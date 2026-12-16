@@ -1,0 +1,13 @@
+# صور بس — ممنوع تشغيل أي كود هنا
+Options -Indexes -ExecCGI
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .pl .py .cgi
+AddType text/plain .php .phtml .php3 .php4 .php5 .php7 .php8
+<FilesMatch "(?i)\.(webp|jpe?g|png|gif|avif)$">
+  Require all granted
+</FilesMatch>
+<FilesMatch "(?i)\.(php|phtml|pl|py|cgi|sh|env|ini|htaccess)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

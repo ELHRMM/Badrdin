@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# صفحات مالهاش لازمة في نتايج البحث
+Disallow: /cart
+Disallow: /checkout
+Disallow: /track
+Disallow: /profile
+Disallow: /orders
+Disallow: /login
+Disallow: /forgot
+Disallow: /claim
+Disallow: /index.php?r=
+
+Sitemap: https://badralden.com/sitemap.xml

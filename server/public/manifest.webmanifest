@@ -1,0 +1,24 @@
+{
+  "name": "محمصة بدر الدين",
+  "short_name": "بدر الدين",
+  "description": "لب ومكسرات وبن محمّص كل يوم — اطلب أونلاين من التجمع أو زهراء المعادي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?r=home&src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf3e6",
+  "theme_color": "#2e1a10",
+  "categories": ["food", "shopping"],
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "كل الأصناف", "url": "./?r=shop" },
+    { "name": "تتبع طلبك", "url": "./?r=track" },
+    { "name": "سلتي", "url": "./?r=cart" }
+  ]
+}
