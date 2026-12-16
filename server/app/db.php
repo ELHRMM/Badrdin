@@ -288,6 +288,8 @@ function db_install(): void
 
     if ((int) scalar('SELECT COUNT(*) FROM categories') === 0) {
         db_seed();
+        // تحديثات الترحيل اشتغلت على جداول فاضية — البن بيتطحن على الطلب
+        q("UPDATE products SET grind = 1 WHERE category_id IN (SELECT id FROM categories WHERE slug = 'coffee' OR name LIKE '%بن%')");
     }
 }
 
