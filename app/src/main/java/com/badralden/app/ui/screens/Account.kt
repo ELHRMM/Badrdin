@@ -77,6 +77,7 @@ import com.badralden.app.util.hasLocationPermission
 import com.badralden.app.util.money
 import com.badralden.app.util.openUrl
 import com.badralden.app.util.whatsapp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /* ---------------- حسابي ---------------- */
@@ -159,7 +160,7 @@ fun AccountScreen(
             confirmButton = {
                 TextButton(onClick = {
                     askLogout = false
-                    scope.launch { app.logout(); say("خرجت من حسابك.") }
+                    scope.launch(Dispatchers.Main) { app.logout(); say("خرجت من حسابك.") }
                 }, modifier = Modifier.testTag("confirm-logout")) { Text("خروج", color = Badr.Ember) }
             },
             dismissButton = { TextButton(onClick = { askLogout = false }) { Text("لأ") } },
@@ -262,7 +263,7 @@ fun AuthScreen(initialTab: String, onBack: () -> Unit, onDone: () -> Unit, openF
                 Field(password, { password = it }, "كلمة المرور", password = true, maxLength = 100, ime = ImeAction.Done, tag = "l-pass")
                 MainButton("دخول", {
                     busy = true; top = null
-                    scope.launch {
+                    scope.launch(Dispatchers.Main) {
                         try {
                             app.signedIn(app.api.login(identifier.trim(), password))
                             say("أهلاً بيك تاني.")
@@ -292,7 +293,7 @@ fun AuthScreen(initialTab: String, onBack: () -> Unit, onDone: () -> Unit, openF
                 Spacer(Modifier.height(14.dp))
                 MainButton("اعمل الحساب", {
                     busy = true; top = null; errors = emptyMap()
-                    scope.launch {
+                    scope.launch(Dispatchers.Main) {
                         try {
                             val r = app.api.register(name.trim(), phone.trim(), email.trim(), newPass, confirm, terms)
                             if (r.claimId != null) {
@@ -325,7 +326,7 @@ fun ClaimScreen(claimId: String, onBack: () -> Unit, onDone: () -> Unit, say: (S
     fun go(c: String) {
         if (busy || c.length != 6) return
         busy = true; error = null
-        scope.launch {
+        scope.launch(Dispatchers.Main) {
             try { app.signedIn(app.api.claim(claimId, c)); say("تمام، حسابك جاهز وطلباتك القديمة ظهرت."); onDone() }
             catch (e: ApiError) { error = e.message; code = "" }
             finally { busy = false }
@@ -364,7 +365,7 @@ fun ForgotScreen(onBack: () -> Unit, onDone: () -> Unit, say: (String) -> Unit) 
     fun verify(c: String) {
         if (busy || c.length != 6) return
         busy = true; error = null
-        scope.launch {
+        scope.launch(Dispatchers.Main) {
             try { app.api.forgotVerify(resetId, c); stage = "reset" }
             catch (e: ApiError) { error = e.message; code = ""; if (e.code == "expired") stage = "ask" }
             finally { busy = false }
@@ -382,7 +383,7 @@ fun ForgotScreen(onBack: () -> Unit, onDone: () -> Unit, say: (String) -> Unit) 
                     if (error != null) { Text(error!!, color = Badr.Ember); Spacer(Modifier.height(8.dp)) }
                     MainButton("ابعتلي كود", {
                         busy = true; error = null
-                        scope.launch {
+                        scope.launch(Dispatchers.Main) {
                             try { val r = app.api.forgotStart(identifier.trim()); resetId = r.resetId; msg = r.message; stage = "code" }
                             catch (e: ApiError) { error = e.message } finally { busy = false }
                         }
@@ -405,7 +406,7 @@ fun ForgotScreen(onBack: () -> Unit, onDone: () -> Unit, say: (String) -> Unit) 
                     if (error != null) { Text(error!!, color = Badr.Ember); Spacer(Modifier.height(8.dp)) }
                     MainButton("احفظ وادخل", {
                         busy = true; error = null
-                        scope.launch {
+                        scope.launch(Dispatchers.Main) {
                             try { app.signedIn(app.api.forgotReset(resetId, pass, confirm)); say("غيّرنا كلمة المرور ودخلناك على حسابك."); onDone() }
                             catch (e: ApiError) { error = e.message; if (e.code == "expired") stage = "ask" } finally { busy = false }
                         }
@@ -541,7 +542,7 @@ fun ProfileScreen(onBack: () -> Unit, pickedPlace: String, openMap: (String, Str
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.values.any { it }) {
-            scope.launch { locateAndSave() }
+            scope.launch(Dispatchers.Main) { locateAndSave() }
         } else {
             placeMsg = "من غير إذن المكان، اختار مكانك على الخريطة."
         }
@@ -557,7 +558,7 @@ fun ProfileScreen(onBack: () -> Unit, pickedPlace: String, openMap: (String, Str
             Spacer(Modifier.height(14.dp))
             MainButton("احفظ", {
                 busy = true; errors = emptyMap()
-                scope.launch {
+                scope.launch(Dispatchers.Main) {
                     try { val r = app.api.updateMe(name.trim(), address.trim(), email.trim()); app.setMe(r.me); say(r.message ?: "حفظنا بياناتك.") }
                     catch (e: ApiError) { errors = e.fields; say(e.message) } finally { busy = false }
                 }
@@ -575,7 +576,7 @@ fun ProfileScreen(onBack: () -> Unit, pickedPlace: String, openMap: (String, Str
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GhostButton("📍 مكاني الحالي", {
                         if (hasLocationPermission(ctx)) {
-                            scope.launch { locateAndSave() }
+                            scope.launch(Dispatchers.Main) { locateAndSave() }
                         } else {
                             permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                         }
@@ -590,7 +591,7 @@ fun ProfileScreen(onBack: () -> Unit, pickedPlace: String, openMap: (String, Str
                 if (me?.lat != null) {
                     Text("امسح المكان", color = Badr.Ember, style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).clickable {
-                            scope.launch { try { placeMsg = app.api.clearPlace().message; app.refreshMe() } catch (e: ApiError) { placeMsg = e.message } }
+                            scope.launch(Dispatchers.Main) { try { placeMsg = app.api.clearPlace().message; app.refreshMe() } catch (e: ApiError) { placeMsg = e.message } }
                         }.padding(8.dp))
                 }
             }
@@ -619,7 +620,7 @@ fun PasswordScreen(onBack: () -> Unit, say: (String) -> Unit) {
             Spacer(Modifier.height(14.dp))
             MainButton("غيّرها", {
                 busy = true; errors = emptyMap(); top = null
-                scope.launch {
+                scope.launch(Dispatchers.Main) {
                     try { say(app.api.changePassword(current, pass, confirm).message); onBack() }
                     catch (e: ApiError) { errors = e.fields; top = e.message } finally { busy = false }
                 }
@@ -664,7 +665,7 @@ fun DeleteAccountScreen(onBack: () -> Unit, onDeleted: () -> Unit, say: (String)
             Spacer(Modifier.height(14.dp))
             MainButton("امسح حسابي نهائيًا", {
                 busy = true; error = null
-                scope.launch {
+                scope.launch(Dispatchers.Main) {
                     try {
                         val msg = app.api.deleteAccount(pass).message
                         app.forgetSession()

@@ -49,6 +49,7 @@ import com.badralden.app.ui.components.ErrorBox
 import com.badralden.app.ui.components.Loading
 import com.badralden.app.ui.screens.*
 import com.badralden.app.ui.theme.Badr
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 val LocalApp = staticCompositionLocalOf<AppState> { error("no app") }
@@ -164,7 +165,7 @@ fun NavHostController.goTab(key: String) {
 private fun BadrNav(nav: NavHostController, onGateClosed: () -> Unit) {
     val scope = rememberCoroutineScope()
     val snack = LocalSnack.current
-    val say: (String) -> Unit = { msg -> scope.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(msg) } }
+    val say: (String) -> Unit = { msg -> scope.launch(Dispatchers.Main) { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(msg) } }
     /** لو السيرفر قال «قفلنا» أو «بنظبط» في نص الاستخدام، نرجع لشاشة البوابة. */
     val onApiError: (Throwable) -> Boolean = { e ->
         val code = (e as? ApiError)?.code

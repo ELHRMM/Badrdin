@@ -65,6 +65,7 @@ import com.badralden.app.util.hasLocationPermission
 import com.badralden.app.util.money
 import com.badralden.app.util.normalizePhone
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable
@@ -154,7 +155,7 @@ fun CheckoutScreen(
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.values.any { it }) {
-            scope.launch { locateNow() }
+            scope.launch(Dispatchers.Main) { locateNow() }
         } else {
             placeMsg = "من غير إذن المكان، اختار مكانك على الخريطة أو اكتب العنوان بالتفصيل."
         }
@@ -162,7 +163,7 @@ fun CheckoutScreen(
 
     fun locate() {
         if (hasLocationPermission(ctx)) {
-            scope.launch { locateNow() }
+            scope.launch(Dispatchers.Main) { locateNow() }
         } else {
             permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
         }
@@ -177,7 +178,7 @@ fun CheckoutScreen(
         errors = e
         if (e.isNotEmpty()) { say("راجع البيانات اللي باللون الأحمر."); return }
         busy = true
-        scope.launch {
+        scope.launch(Dispatchers.Main) {
             try {
                 val r = app.api.checkoutStart(branch, cart, coupon, name.trim(), phone.trim(), email.trim(), fulfilment, address.trim(), note.trim(), if (pickup) null else lat, if (pickup) null else lng)
                 app.store.setContact(Store.Contact(name.trim(), phone.trim(), email.trim(), address.trim()))
@@ -327,7 +328,7 @@ fun OtpScreen(checkoutId: String, onBack: () -> Unit, onPlaced: (String) -> Unit
     fun verify(c: String) {
         if (busy || c.length != 6) return
         busy = true; error = null
-        scope.launch {
+        scope.launch(Dispatchers.Main) {
             try {
                 val order = app.api.checkoutVerify(checkoutId, c).order
                 app.clearCart()
@@ -373,7 +374,7 @@ fun OtpScreen(checkoutId: String, onBack: () -> Unit, onPlaced: (String) -> Unit
                 style = MaterialTheme.typography.labelLarge,
                 color = if (wait > 0) Badr.InkSoft else Badr.FlameDeep,
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(enabled = wait == 0) {
-                    scope.launch {
+                    scope.launch(Dispatchers.Main) {
                         try { say(app.api.checkoutResend(checkoutId).message); wait = 30 } catch (e: ApiError) { say(e.message); if (e.code == "expired") onExpired() }
                     }
                 }.padding(10.dp),

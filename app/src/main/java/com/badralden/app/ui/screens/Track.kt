@@ -51,6 +51,7 @@ import com.badralden.app.util.arDate
 import com.badralden.app.util.etaText
 import com.badralden.app.util.money
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /** متابعة الطلب — بتتحدّث لوحدها كل ١٥ ثانية. */
@@ -177,7 +178,7 @@ fun TrackFindScreen(onBack: () -> Unit, openTrack: (String) -> Unit) {
             if (error != null) { Text(error!!, color = Badr.Ember, style = MaterialTheme.typography.bodyMedium); Spacer(Modifier.height(10.dp)) }
             MainButton("دوّر على الطلب", {
                 busy = true; error = null
-                scope.launch {
+                scope.launch(Dispatchers.Main) {
                     try { openTrack(app.api.trackFind(ref.trim(), phone.trim()).token) } catch (e: ApiError) { error = e.message } finally { busy = false }
                 }
             }, enabled = ref.isNotBlank() && phone.isNotBlank(), busy = busy, tag = "t-go")

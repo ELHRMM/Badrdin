@@ -60,6 +60,7 @@ import com.badralden.app.ui.components.TopBar
 import com.badralden.app.ui.theme.Badr
 import com.badralden.app.util.currentLocation
 import com.badralden.app.util.hasLocationPermission
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.atan
@@ -123,7 +124,7 @@ fun MapPickerScreen(startLat: Double?, startLng: Double?, onBack: () -> Unit, on
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.values.any { it }) {
-            scope.launch { recenter() }
+            scope.launch(Dispatchers.Main) { recenter() }
         } else {
             msg = "من غير إذن المكان، حرّك الخريطة لحد ما الدبوس يبقى على بيتك."
         }
@@ -178,7 +179,7 @@ fun MapPickerScreen(startLat: Double?, startLng: Double?, onBack: () -> Unit, on
                     ZoomBtn("−") { setZoom(z - 1) }
                     ZoomBtn("◎") {
                         if (hasLocationPermission(ctx)) {
-                            scope.launch { recenter() }
+                            scope.launch(Dispatchers.Main) { recenter() }
                         } else {
                             permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                         }

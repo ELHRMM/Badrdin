@@ -52,6 +52,7 @@ import com.badralden.app.ui.components.SectionHeader
 import com.badralden.app.ui.components.TopBar
 import com.badralden.app.ui.theme.Badr
 import com.badralden.app.util.money
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable
@@ -130,7 +131,7 @@ private fun ProductBody(p: Product, related: List<Product>, openProduct: (String
                         onClick = {
                             if (chosen == null || !chosen.available) return@MainButton
                             app.addToCart(p, qty, grind)
-                            scope.launch {
+                            scope.launch(Dispatchers.Main) {
                                 snack.currentSnackbarData?.dismiss()
                                 val r = snack.showSnackbar("اتضاف ${p.name} (${chosen.label})", actionLabel = "روح للسلة", duration = SnackbarDuration.Short)
                                 if (r == SnackbarResult.ActionPerformed) openCart()
@@ -174,7 +175,7 @@ private fun StockAlert(p: Product, say: (String) -> Unit) {
         Field(phone, { phone = it }, "رقم الموبايل", error = error, keyboard = KeyboardType.Phone, maxLength = 20)
         GhostButton("نبّهني لما يرجع", onClick = {
             busy = true; error = null
-            scope.launch {
+            scope.launch(Dispatchers.Main) {
                 try {
                     say(app.api.stockAlert(p.id, app.branch.value, phone).message)
                 } catch (e: ApiError) {
