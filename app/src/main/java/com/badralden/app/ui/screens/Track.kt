@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -115,7 +118,10 @@ fun OrderTimeline(o: Order, extra: @Composable () -> Unit = {}) {
                         Box(
                             Modifier.size(26.dp).clip(CircleShape).background(if (done) Badr.Flame else Badr.Shell2),
                             contentAlignment = Alignment.Center,
-                        ) { Text(if (done) "✓" else "${i + 1}", color = if (done) Badr.Paper else Badr.InkSoft, fontSize = 13.sp) }
+                        ) {
+                            if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = Badr.Paper, modifier = Modifier.size(16.dp))
+                            else Text("${i + 1}", color = Badr.InkSoft, fontSize = 13.sp)
+                        }
                         Spacer(Modifier.width(12.dp))
                         Text(label, style = if (i == current) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge, color = if (done) Badr.Ink else Badr.InkSoft)
                     }

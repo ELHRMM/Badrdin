@@ -34,7 +34,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -153,11 +152,18 @@ private fun RowScope.TabItem(key: String, label: String, route: String?, nav: Na
     )
 }
 
+/**
+ * التنقل بين التبويبات: الرئيسية دايمًا أول الشاشات، وأي تبويب بيتفتح فوقها مباشرة.
+ * (مش بنرجّع تاريخ التبويب القديم — ده كان بيرجّع شاشات المفروض تكون اتقفلت، زي شاشة مسح الحساب)
+ */
 fun NavHostController.goTab(key: String) {
+    if (key == "home") {
+        if (!popBackStack("home", inclusive = false)) navigate("home")
+        return
+    }
     navigate(key) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        popUpTo("home") { inclusive = false }
         launchSingleTop = true
-        restoreState = true
     }
 }
 
