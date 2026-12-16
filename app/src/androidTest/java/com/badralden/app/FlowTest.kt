@@ -1,6 +1,7 @@
 package com.badralden.app
 
 import android.os.SystemClock
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -65,9 +67,15 @@ class FlowTest {
         device.takeScreenshot(File(shots, "$name.png"))
     }
 
+    /** بينفّذ ضغطة الزرار نفسه — حتى لو رسالة مؤقتة (سناك بار) غطّته في اللحظة دي. */
     private fun click(tag: String) {
         waitTag(tag)
-        rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollToSafe().performClick()
+        val node = rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollToSafe()
+        if (node.fetchSemanticsNode().config.contains(SemanticsActions.OnClick)) {
+            node.performSemanticsAction(SemanticsActions.OnClick)
+        } else {
+            node.performClick()
+        }
         rule.waitForIdle()
     }
 
