@@ -174,14 +174,25 @@ class Api(private val token: () -> String?) {
     })
 
     suspend fun checkoutResend(id: String) = post("checkout/resend", MessageData.serializer(), buildJsonObject { put("checkout_id", id) })
-    suspend fun checkoutVerify(id: String, code: String) =
-        post("checkout/verify", OrderData.serializer(), buildJsonObject { put("checkout_id", id); put("code", code) })
+    suspend fun checkoutVerify(id: String, code: String, pushToken: String?) =
+        post("checkout/verify", OrderData.serializer(), buildJsonObject {
+            put("checkout_id", id); put("code", code)
+            if (pushToken != null) put("push_token", pushToken)
+        })
 
     suspend fun track(token: String) = get("track", OrderData.serializer(), mapOf("t" to token))
     suspend fun trackFind(ref: String, phone: String) =
         post("track/find", TokenOnly.serializer(), buildJsonObject { put("ref", ref); put("phone", phone) })
-    suspend fun stockAlert(productId: Int, branch: Int, phone: String) =
-        post("stock-alert", MessageData.serializer(), buildJsonObject { put("product_id", productId); put("branch", branch); put("phone", phone) })
+    suspend fun stockAlert(productId: Int, branch: Int, phone: String, pushToken: String?) =
+        post("stock-alert", MessageData.serializer(), buildJsonObject {
+            put("product_id", productId); put("branch", branch); put("phone", phone)
+            if (pushToken != null) put("push_token", pushToken)
+        })
+
+    suspend fun pushRegister(token: String, branch: Int) =
+        post("push/register", JsonObject.serializer(), buildJsonObject { put("push_token", token); put("branch", branch) })
+    suspend fun pushForget(token: String) =
+        post("push/forget", JsonObject.serializer(), buildJsonObject { put("push_token", token) })
 
     suspend fun login(identifier: String, password: String) =
         post("auth/login", AuthData.serializer(), buildJsonObject { put("identifier", identifier); put("password", password); put("device", device()) })

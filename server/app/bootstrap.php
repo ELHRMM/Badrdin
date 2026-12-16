@@ -20,6 +20,7 @@ require __DIR__ . '/customer.php';
 require __DIR__ . '/pricing.php';
 require __DIR__ . '/lang.php';
 require __DIR__ . '/alerts.php';
+require __DIR__ . '/push.php';
 require __DIR__ . '/otp.php';
 require __DIR__ . '/mail.php';
 require __DIR__ . '/images.php';

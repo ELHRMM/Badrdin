@@ -18,6 +18,12 @@ adb shell am instrument -w -r -e class com.badralden.app.FlowTest com.badralden.
 adb pull /sdcard/Android/data/com.badralden.app.staging/files/shots/. ci-out/shots/ || true
 adb logcat -d > ci-out/logcat-staging.txt
 
+# الإشعارات: الموبايل اتسجّل عند السيرفر؟ + اختبارات الإشعار والفتح منه
+php -r 'require "server/app/bootstrap.php"; echo "push devices: ", scalar("SELECT COUNT(*) FROM push_devices"), "\n"; echo "push orders: ", scalar("SELECT COUNT(*) FROM push_orders"), "\n";' | tee ci-out/push.txt
+adb shell am instrument -w -r -e class com.badralden.app.NotifTest com.badralden.app.staging.test/androidx.test.runner.AndroidJUnitRunner | tee ci-out/notif-instrument.txt
+adb pull /sdcard/Android/data/com.badralden.app.staging/files/shots/. ci-out/shots/ || true
+adb shell pm revoke com.badralden.app.staging android.permission.POST_NOTIFICATIONS || true
+
 # فيديو عرض: بنصوّر كادر كادر بساعة الحركة نفسها (٣٠ كادر/ث بالظبط) — من بيانات نضيفة
 adb shell pm clear com.badralden.app.staging || true
 adb shell settings put global window_animation_scale 1

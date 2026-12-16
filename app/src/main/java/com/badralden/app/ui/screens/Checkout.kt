@@ -1,5 +1,6 @@
 package com.badralden.app.ui.screens
 
+import com.badralden.app.ui.components.NotifOffer
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import com.badralden.app.ui.components.ListSkeleton
@@ -338,7 +339,7 @@ fun OtpScreen(checkoutId: String, onBack: () -> Unit, onPlaced: (String) -> Unit
         busy = true; error = null
         scope.launch(Dispatchers.Main) {
             try {
-                val order = app.api.checkoutVerify(checkoutId, c).order
+                val order = app.api.checkoutVerify(checkoutId, c, app.pushTokenForUse()).order
                 app.clearCart()
                 app.refreshMe()
                 onPlaced(order.token)
@@ -416,7 +417,9 @@ fun DoneScreen(token: String, openTrack: () -> Unit, goHome: () -> Unit) {
                 Text("الدفع كاش عند الاستلام.", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
             }
         }
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(16.dp))
+        NotifOffer("تحب نبلغك أول بأول؟", "هيوصلك إشعار لما طلبك يتجهّز ويخرج للتوصيل.", Modifier.enter(7))
+        Spacer(Modifier.height(16.dp))
         MainButton("تابع طلبك", openTrack, modifier = Modifier.enter(7), tag = "open-track")
         Spacer(Modifier.height(10.dp))
         GhostButton("رجوع للرئيسية", goHome, modifier = Modifier.enter(8).fillMaxWidth(), tag = "go-home")

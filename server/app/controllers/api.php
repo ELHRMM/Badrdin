@@ -36,6 +36,8 @@ function api_dispatch(string $path, string $method): never
         'GET v1/track'             => 'api_track',
         'POST v1/track/find'       => 'api_track_find',
         'POST v1/stock-alert'      => 'api_stock_alert',
+        'POST v1/push/register'    => 'api_push_register',
+        'POST v1/push/forget'      => 'api_push_forget',
         'POST v1/auth/login'       => 'api_auth_login',
         'POST v1/auth/register'    => 'api_auth_register',
         'POST v1/auth/claim'       => 'api_auth_claim',
@@ -385,6 +387,17 @@ function api_checkout_verify(): never
     }
     api_flow_drop((int) $flow['id']);
 
+    // الموبايل اللي اتعمل منه الطلب يوصله إشعار بكل تغيير في حالته
+    $pushToken = api_push_token();
+    if ($pushToken !== null) {
+        try {
+            $device = push_device_save($pushToken, $branch, $flow['customer_id'] !== null ? (int) $flow['customer_id'] : null);
+            push_link_order((int) $order['id'], $device);
+        } catch (Throwable $e) {
+            error_log('[badr-push] ' . $e->getMessage());
+        }
+    }
+
     $text = sprintf(
         "تم تأكيد طلبك من محمصة بدر الدين.\nرقم الطلب: %s\nالإجمالي: %s\nمتابعة الطلب: %s",
         $order['ref'],
@@ -436,11 +449,77 @@ function api_track_find(): never
 function api_stock_alert(): never
 {
     api_throttle('alert', 20, 3600);
-    [$ok, $message] = alert_add(api_int('product_id'), api_branch(api_body()['branch'] ?? 1), api_str('phone', 20));
+    $productId = api_int('product_id');
+    $branch    = api_branch(api_body()['branch'] ?? 1);
+    $phone     = api_str('phone', 20);
+    $pushToken = api_push_token();
+
+    // على الموبايل بس (من غير رقم): إشعار لما يرجع
+    if ($phone === '' && $pushToken !== null) {
+        if (one('SELECT id FROM products WHERE id = ? AND active = 1', [$productId]) === null) {
+            api_fail('invalid', 'المنتج ده مش موجود.', 422);
+        }
+        $me = api_customer();
+        $device = push_device_save($pushToken, $branch, $me !== null ? (int) $me['id'] : null);
+        push_stock_add($productId, $branch, $device);
+        api_ok(['message' => 'تمام، أول ما يرجع هيوصلك إشعار على طول.']);
+    }
+
+    [$ok, $message] = alert_add($productId, $branch, $phone);
     if (!$ok) {
         api_fail('invalid', $message, 422);
     }
+    if ($pushToken !== null) {
+        try {
+            $me = api_customer();
+            push_stock_add($productId, $branch, push_device_save($pushToken, $branch, $me !== null ? (int) $me['id'] : null));
+        } catch (Throwable $e) {
+            error_log('[badr-push] ' . $e->getMessage());
+        }
+    }
     api_ok(['message' => $message]);
+}
+
+/* ---------------- الإشعارات ---------------- */
+
+/** عنوان الإشعارات اللي التطبيق بعته (لو موجود وشكله سليم). */
+function api_push_token(): ?string
+{
+    $v = api_body()['push_token'] ?? null;
+    if (!is_string($v) || !push_valid_token($v)) {
+        return null;
+    }
+    return $v;
+}
+
+/**
+ * التطبيق بيسجّل الموبايل أول ما يفتح، ولما العميل يدخل أو يخرج أو يغيّر الفرع.
+ * لو داخل بحسابه بنربط الموبايل بيه، ولو خرج بنفك الربط.
+ */
+function api_push_register(): never
+{
+    api_throttle('push', 30, 3600);
+    $token = api_push_token();
+    if ($token === null) {
+        api_fail('invalid', 'عنوان الإشعارات مش سليم.', 422);
+    }
+    $me = api_customer();
+    push_device_save($token, api_branch(api_body()['branch'] ?? 1), $me !== null ? (int) $me['id'] : null);
+    api_ok(['topic' => 'all']);
+}
+
+/** العميل قفل الإشعارات من التطبيق: بنمسح الموبايل وكل اللي مربوط بيه. */
+function api_push_forget(): never
+{
+    api_throttle('push', 30, 3600);
+    $token = api_push_token();
+    if ($token !== null) {
+        $id = push_device_id($token);
+        if ($id !== null) {
+            push_device_drop($id);
+        }
+    }
+    api_ok();
 }
 
 /* ---------------- الدخول والحساب ---------------- */

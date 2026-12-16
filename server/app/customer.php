@@ -188,6 +188,7 @@ function customer_delete(int $id): array
         );
         q('DELETE FROM remember_tokens WHERE customer_id = ?', [$id]);
         q('DELETE FROM api_tokens WHERE customer_id = ?', [$id]);
+        push_forget_customer($id);
         q('DELETE FROM api_flows WHERE customer_id = ?', [$id]);
         q('DELETE FROM otp_codes WHERE phone = ?', [$phone]);
         q('DELETE FROM stock_alerts WHERE phone = ?', [$phone]);

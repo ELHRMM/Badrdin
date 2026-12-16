@@ -6,6 +6,7 @@ import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import com.badralden.app.data.AppState
+import com.badralden.app.push.Push
 
 class BadrApp : Application(), ImageLoaderFactory {
 
@@ -14,6 +15,7 @@ class BadrApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        Push.init(this)
         state = AppState(this)
     }
 

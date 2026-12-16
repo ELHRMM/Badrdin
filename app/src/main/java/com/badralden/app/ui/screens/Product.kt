@@ -1,5 +1,6 @@
 package com.badralden.app.ui.screens
 
+import com.badralden.app.ui.components.rememberEnableNotifications
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -176,17 +177,41 @@ private fun StockAlert(p: Product, say: (String) -> Unit) {
     var phone by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val available by app.pushAvailable.collectAsState()
+    var pushBusy by remember { mutableStateOf(false) }
+    val enable = rememberEnableNotifications { ok ->
+        if (!ok) { say("فعّل الإشعارات من إعدادات الموبايل، أو سيب رقمك."); return@rememberEnableNotifications }
+        val t = app.pushTokenForUse() ?: return@rememberEnableNotifications
+        pushBusy = true
+        scope.launch(Dispatchers.Main) {
+            try {
+                say(app.api.stockAlert(p.id, app.branch.value, "", t).message)
+            } catch (e: ApiError) {
+                say(e.message)
+            } finally {
+                pushBusy = false
+            }
+        }
+    }
     Panel {
         Text("خلص من الفرع ده دلوقتي", style = MaterialTheme.typography.titleMedium, color = Badr.Ember)
         Spacer(Modifier.height(6.dp))
-        Text("سيب رقمك وأول ما يرجع هنبعتلك رسالة.", style = MaterialTheme.typography.bodyMedium, color = Badr.InkSoft)
+        if (available) {
+            Text("أول ما يرجع يوصلك إشعار على طول.", style = MaterialTheme.typography.bodyMedium, color = Badr.InkSoft)
+            Spacer(Modifier.height(12.dp))
+            MainButton("🔔 ابعتلي إشعار لما يرجع", enable, busy = pushBusy, tag = "alert-push")
+            Spacer(Modifier.height(14.dp))
+            Text("أو سيب رقمك ونبعتلك رسالة:", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
+        } else {
+            Text("سيب رقمك وأول ما يرجع هنبعتلك رسالة.", style = MaterialTheme.typography.bodyMedium, color = Badr.InkSoft)
+        }
         Spacer(Modifier.height(12.dp))
         Field(phone, { phone = it }, "رقم الموبايل", error = error, keyboard = KeyboardType.Phone, maxLength = 20)
         GhostButton("نبّهني لما يرجع", onClick = {
             busy = true; error = null
             scope.launch(Dispatchers.Main) {
                 try {
-                    say(app.api.stockAlert(p.id, app.branch.value, phone).message)
+                    say(app.api.stockAlert(p.id, app.branch.value, phone, app.pushTokenForUse()).message)
                 } catch (e: ApiError) {
                     error = e.message
                 } finally {

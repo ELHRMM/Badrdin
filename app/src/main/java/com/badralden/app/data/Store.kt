@@ -2,6 +2,7 @@ package com.badralden.app.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -23,6 +24,8 @@ class Store(private val context: Context) {
         val email = stringPreferencesKey("email")
         val address = stringPreferencesKey("address")
         val coupon = stringPreferencesKey("coupon")
+        val pushToken = stringPreferencesKey("push_token")
+        val pushOff = booleanPreferencesKey("push_off")
     }
 
     private suspend fun read(): Preferences = context.prefs.data.first()
@@ -62,6 +65,12 @@ class Store(private val context: Context) {
     suspend fun setContact(c: Contact) = context.prefs.edit {
         it[K.name] = c.name; it[K.phone] = c.phone; it[K.email] = c.email; it[K.address] = c.address
     }
+
+    /** عنوان الإشعارات بتاع الموبايل ده، واختيار العميل لو قفلها من التطبيق. */
+    suspend fun pushToken(): String? = read()[K.pushToken]
+    suspend fun setPushToken(value: String) = context.prefs.edit { it[K.pushToken] = value }
+    suspend fun pushOff(): Boolean = read()[K.pushOff] ?: false
+    suspend fun setPushOff(value: Boolean) = context.prefs.edit { it[K.pushOff] = value }
 
     /** خروج أو مسح حساب: مسح كل حاجة تخص الشخص. */
     suspend fun wipePersonal() = context.prefs.edit {

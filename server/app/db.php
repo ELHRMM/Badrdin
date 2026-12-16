@@ -351,10 +351,64 @@ function db_api_tables(): void
     }
 }
 
+/** جداول إشعارات الموبايل. */
+function db_push_tables(): void
+{
+    $mysql = db_driver() === 'mysql';
+    $pk    = $mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $txt   = $mysql ? 'VARCHAR(191)' : 'TEXT';
+    q("CREATE TABLE IF NOT EXISTS push_devices (
+        id $pk,
+        token TEXT NOT NULL,
+        token_hash $txt NOT NULL UNIQUE,
+        customer_id INT NULL,
+        branch INT NOT NULL DEFAULT 1,
+        created_at INT NOT NULL,
+        seen_at INT NOT NULL
+    )");
+    q("CREATE TABLE IF NOT EXISTS push_orders (
+        order_id INT NOT NULL,
+        device_id INT NOT NULL,
+        created_at INT NOT NULL,
+        PRIMARY KEY (order_id, device_id)
+    )");
+    q("CREATE TABLE IF NOT EXISTS push_stock (
+        id $pk,
+        product_id INT NOT NULL,
+        branch INT NOT NULL,
+        device_id INT NOT NULL,
+        created_at INT NOT NULL,
+        notified_at INT NULL
+    )");
+    q("CREATE TABLE IF NOT EXISTS push_log (
+        id $pk,
+        title $txt NOT NULL,
+        body TEXT NOT NULL,
+        audience $txt NOT NULL,
+        open_to $txt NULL,
+        ok INT NOT NULL DEFAULT 0,
+        actor $txt NOT NULL,
+        created_at INT NOT NULL
+    )");
+    foreach ([
+        'CREATE INDEX idx_push_devices_customer ON push_devices(customer_id)',
+        'CREATE INDEX idx_push_orders_device ON push_orders(device_id)',
+        'CREATE INDEX idx_push_stock_product ON push_stock(product_id, branch)',
+        'CREATE INDEX idx_push_stock_device ON push_stock(device_id)',
+    ] as $sql) {
+        try {
+            q($sql);
+        } catch (PDOException $e) {
+            // الفهرس موجود
+        }
+    }
+}
+
 function db_migrate(): void
 {
     db_remember_table();
     db_api_tables();
+    db_push_tables();
     if (!db_has_column('products', 'grind')) {
         q('ALTER TABLE products ADD COLUMN grind INTEGER NOT NULL DEFAULT 0');
         // البن بيتطحن على الطلب، فبنفعّلها لكل منتجات قسم البن

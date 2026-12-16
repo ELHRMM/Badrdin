@@ -1262,3 +1262,73 @@ function admin_user_flip(): void
     flash($on ? 'فتحنا الحساب.' : 'قفلنا الحساب.');
     redirect(r_raw('admin.users'));
 }
+
+/* ================= إشعارات الموبايل ================= */
+
+function admin_push(): void
+{
+    $user = require_owner();
+    $counts = [];
+    foreach (all('SELECT branch, COUNT(*) AS n FROM push_devices GROUP BY branch') as $r) {
+        $counts[(int) $r['branch']] = (int) $r['n'];
+    }
+    render('admin/push', [
+        'user'       => $user,
+        'title'      => 'إشعارات الموبايل',
+        'ready'      => push_ready(),
+        'counts'     => $counts,
+        'log'        => all('SELECT * FROM push_log ORDER BY id DESC LIMIT 20'),
+        'products'   => all('SELECT name, slug FROM products WHERE active = 1 ORDER BY name'),
+        'categories' => categories(),
+    ], 'admin/layout');
+}
+
+function admin_push_send(): void
+{
+    $user  = require_owner();
+    $title = clean_text((string) ($_POST['title'] ?? ''), 60);
+    $body  = clean_text((string) ($_POST['body'] ?? ''), 180);
+    if ($title === '' || $body === '') {
+        flash('اكتب عنوان ونص الإشعار.', 'warn');
+        redirect(r_raw('admin.push'));
+    }
+    if (!push_ready()) {
+        flash('مفتاح Firebase مش موجود على السيرفر لسه.', 'warn');
+        redirect(r_raw('admin.push'));
+    }
+    if (!rate_limit('push-send', 10, 3600)) {
+        flash('بعت إشعارات كتير في ساعة. استنى شوية علشان العملاء ميتضايقوش.', 'warn');
+        redirect(r_raw('admin.push'));
+    }
+    $branch = (int) ($_POST['branch'] ?? 0);
+    $branch = isset(branches()[$branch]) ? $branch : 0;
+
+    // الإشعار يفتح على إيه: الرئيسية، منتج، أو قسم — من القوايم الموجودة بس
+    $open = '';
+    $to   = (string) ($_POST['open'] ?? '');
+    if (str_starts_with($to, 'product:')) {
+        $slug = substr($to, 8);
+        if (one('SELECT id FROM products WHERE slug = ? AND active = 1', [$slug]) !== null) {
+            $open = 'product/' . $slug;
+        }
+    } elseif (str_starts_with($to, 'cat:')) {
+        $slug = substr($to, 4);
+        if (one('SELECT id FROM categories WHERE slug = ?', [$slug]) !== null) {
+            $open = 'shop?cat=' . $slug;
+        }
+    }
+
+    [$sent] = push_send([['topic' => push_topic($branch)]], push_message($title, $body, $open, 'offers'));
+    $audience = $branch > 0 ? 'فرع ' . branch_name($branch) : 'الكل';
+    q(
+        'INSERT INTO push_log(title, body, audience, open_to, ok, actor, created_at) VALUES(?,?,?,?,?,?,?)',
+        [$title, $body, $audience, $open !== '' ? $open : null, $sent > 0 ? 1 : 0, (string) $user['username'], now()]
+    );
+    audit((string) $user['username'], 'push_send', $audience . ': ' . $title);
+    if ($sent > 0) {
+        flash('اتبعت الإشعار لـ' . $audience . '. بيوصل خلال ثواني.');
+    } else {
+        flash('جوجل مقبلتش الإشعار. اتأكد من مفتاح Firebase وجرّب تاني.', 'warn');
+    }
+    redirect(r_raw('admin.push'));
+}

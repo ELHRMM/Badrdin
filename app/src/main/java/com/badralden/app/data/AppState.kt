@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import com.badralden.app.push.Push
 
 /**
  * حالة التطبيق العامة: الإعدادات، الفرع، السلة، والعميل الداخل.
@@ -39,6 +42,79 @@ class AppState(context: Context) {
     private val _loggedIn = MutableStateFlow(false)
     val loggedIn: StateFlow<Boolean> = _loggedIn.asStateFlow()
 
+    /* ---------------- الإشعارات ---------------- */
+
+    /** العميل سايب الإشعارات شغالة من جوه التطبيق (غير إذن أندرويد نفسه). */
+    private val _pushOn = MutableStateFlow(true)
+    val pushOn: StateFlow<Boolean> = _pushOn.asStateFlow()
+
+    /** الموبايل ده يقدر يستقبل إشعارات أصلاً (فيه خدمات جوجل وجبنا عنوان). */
+    private val _pushAvailable = MutableStateFlow(false)
+    val pushAvailable: StateFlow<Boolean> = _pushAvailable.asStateFlow()
+
+    /** مكان طالب يتفتح من إشعار اتداس عليه. */
+    private val _open = MutableStateFlow<String?>(null)
+    val pendingOpen: StateFlow<String?> = _open.asStateFlow()
+
+    @Volatile private var pushTokenValue: String? = null
+    private val pushLock = Mutex()
+
+    /** العنوان اللي بيتبعت مع الطلب/التنبيه — لو العميل قافل الإشعارات مش بنبعته. */
+    fun pushTokenForUse(): String? = if (_pushOn.value) pushTokenValue else null
+
+    fun openFromNotification(raw: String?) {
+        val safe = Push.safeOpen(raw) ?: return
+        _open.value = safe
+    }
+
+    fun consumeOpen() { _open.value = null }
+
+    /** تسجيل الموبايل عند السيرفر والاشتراك في مواضيع العروض (الكل + الفرع). */
+    fun syncPush() {
+        scope.launch { pushSync() }
+    }
+
+    private suspend fun pushSync() = pushLock.withLock {
+        if (!_pushOn.value) return@withLock
+        val t = Push.token() ?: return@withLock
+        _pushAvailable.value = true
+        if (t != pushTokenValue) {
+            pushTokenValue = t
+            store.setPushToken(t)
+        }
+        runCatching { api.pushRegister(t, _branch.value) }
+        Push.subscribe("all")
+        _config.value?.branches?.forEach { b ->
+            if (b.id == _branch.value) Push.subscribe("branch-${b.id}") else Push.unsubscribe("branch-${b.id}")
+        }
+    }
+
+    fun onNewPushToken(token: String) {
+        scope.launch {
+            pushTokenValue = token
+            store.setPushToken(token)
+            pushSync()
+        }
+    }
+
+    /** مفتاح الإشعارات في «حسابي». */
+    fun setPushOn(on: Boolean) {
+        _pushOn.value = on
+        scope.launch {
+            store.setPushOff(!on)
+            if (on) {
+                pushSync()
+            } else {
+                pushLock.withLock {
+                    val t = pushTokenValue ?: Push.token()
+                    if (t != null) runCatching { api.pushForget(t) }
+                    Push.unsubscribe("all")
+                    _config.value?.branches?.forEach { Push.unsubscribe("branch-${it.id}") }
+                }
+            }
+        }
+    }
+
     /** بيتنادى مرة واحدة أول ما التطبيق يفتح. */
     suspend fun restore() {
         tokenValue = store.token()
@@ -46,6 +122,9 @@ class AppState(context: Context) {
         _branch.value = store.branch()
         _cart.value = store.cart()
         _coupon.value = store.coupon()
+        _pushOn.value = !store.pushOff()
+        pushTokenValue = store.pushToken()
+        _pushAvailable.value = pushTokenValue != null && Push.ready
     }
 
     suspend fun loadConfig(): AppConfig {
@@ -54,6 +133,7 @@ class AppState(context: Context) {
         if (c.branches.none { it.id == _branch.value } && c.branches.isNotEmpty()) {
             setBranch(c.branches.first().id)
         }
+        syncPush()
         return c
     }
 
@@ -65,6 +145,7 @@ class AppState(context: Context) {
         _branch.value = id
         _cart.value = emptyList()
         scope.launch { store.setBranch(id); store.setCart(emptyList()) }
+        syncPush()
     }
 
     /* ---------------- السلة ---------------- */
@@ -131,6 +212,7 @@ class AppState(context: Context) {
         store.setToken(t)
         _loggedIn.value = true
         _me.value = auth.me
+        syncPush()
     }
 
     suspend fun refreshMe(): Me? {
@@ -158,5 +240,6 @@ class AppState(context: Context) {
         _me.value = null
         _loggedIn.value = false
         store.wipePersonal()
+        syncPush()
     }
 }

@@ -76,12 +76,13 @@ function alerts_flush(int $productId, int $branch, int $grams): int
     if ($grams <= 0) {
         return 0;
     }
+    $pushed = push_stock_flush($productId, $branch);
     $rows = all(
         'SELECT id, phone FROM stock_alerts WHERE product_id = ? AND branch = ? AND notified_at IS NULL',
         [$productId, $branch]
     );
     if ($rows === []) {
-        return 0;
+        return $pushed;
     }
     $name = (string) scalar('SELECT name FROM products WHERE id = ?', [$productId]);
     $slug = (string) scalar('SELECT slug FROM products WHERE id = ?', [$productId]);
@@ -98,5 +99,5 @@ function alerts_flush(int $productId, int $branch, int $grams): int
         q('UPDATE stock_alerts SET notified_at = ? WHERE id = ?', [time(), (int) $row['id']]);
         $sent++;
     }
-    return $sent;
+    return $sent + $pushed;
 }

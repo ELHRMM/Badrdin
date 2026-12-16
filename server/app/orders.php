@@ -180,6 +180,9 @@ function order_set_status(int $orderId, string $status, string $actor, string $n
 
     audit($actor, 'order_status', $order['ref'] . ' ← ' . status_label($status));
     notify_customer_status($order, $status);
+    if ($order['status'] !== $status) {
+        push_order_status($order, $status);
+    }
     return true;
 }
 

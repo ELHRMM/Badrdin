@@ -1,5 +1,6 @@
 package com.badralden.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -29,6 +30,8 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         val state = (application as BadrApp).state
+        // فتح من إشعار (أندرويد بيحط بيانات الإشعار في الـ Intent)
+        if (savedInstanceState == null) state.openFromNotification(intent?.getStringExtra("open"))
         setContent {
             BadrTheme {
                 // في نسخ الاختبار بس: علامات العناصر بتبان لأدوات الاختبار الآلي (لتسجيل فيديو العرض)
@@ -37,5 +40,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        (application as BadrApp).state.openFromNotification(intent.getStringExtra("open"))
     }
 }

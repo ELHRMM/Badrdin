@@ -1,5 +1,9 @@
 package com.badralden.app.ui.screens
 
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import com.badralden.app.ui.components.notificationsLive
+import com.badralden.app.ui.components.rememberEnableNotifications
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -145,6 +149,7 @@ fun AccountScreen(
                 MenuRow("👤", "بياناتي ومكاني", openProfile, "m-profile")
                 MenuRow("🔑", "كلمة المرور", openPassword, "m-password")
             }
+            NotifRow()
             MenuRow("📦", "تابع طلب", openTrack, "m-track")
             MenuRow("📍", "فرعينا", openBranches, "m-branches")
             config?.support?.whatsapp?.let { wa -> MenuRow("💬", "كلّمنا واتساب", { whatsapp(ctx, wa) }, "m-wa") }
@@ -215,6 +220,37 @@ private fun LoyaltyCard(stamps: Int, rewards: Int, needed: Int) {
             },
             style = MaterialTheme.typography.bodyMedium, color = Badr.Shell2,
         )
+    }
+}
+
+/** مفتاح الإشعارات: بيظهر بس على الموبايلات اللي تقدر تستقبلها. */
+@Composable
+private fun NotifRow() {
+    val app = LocalApp.current
+    val available by app.pushAvailable.collectAsState()
+    if (!available) return
+    val live = notificationsLive()
+    var on by remember(live) { mutableStateOf(live) }
+    val enable = rememberEnableNotifications { ok -> on = ok }
+    Column {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 4.dp).testTag("m-notif"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("🔔", fontSize = 18.sp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("الإشعارات", style = MaterialTheme.typography.bodyLarge)
+                Text("حالة طلباتك، والصنف لما يرجع، والعروض", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
+            }
+            Switch(
+                checked = on,
+                onCheckedChange = { want -> if (want) enable() else { on = false; app.setPushOn(false) } },
+                colors = SwitchDefaults.colors(checkedTrackColor = Badr.Flame, checkedThumbColor = Badr.Paper),
+                modifier = Modifier.testTag("notif-switch"),
+            )
+        }
+        HorizontalDivider(color = Badr.Line)
     }
 }
 

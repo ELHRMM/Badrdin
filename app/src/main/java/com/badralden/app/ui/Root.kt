@@ -131,6 +131,20 @@ private fun MainShell(snack: SnackbarHostState, onGateClosed: () -> Unit) {
     val route = entry?.destination?.route?.substringBefore("?")?.substringBefore("/")
     val showBar = route in tabs
 
+    // الإشعار اتداس عليه: نروح للمكان اللي فيه (طلب، منتج، قسم)
+    val open by app.pendingOpen.collectAsState()
+    LaunchedEffect(open) {
+        val o = open ?: return@LaunchedEffect
+        app.consumeOpen()
+        runCatching {
+            when (o) {
+                "home" -> nav.goTab("home")
+                "orders" -> if (app.loggedIn.value) nav.navigate("orders") else nav.goTab("account")
+                else -> nav.navigate(o) { launchSingleTop = true }
+            }
+        }
+    }
+
     // رقم السلة بينطّ لما صنف يتضاف (مش لما يتشال)
     val bump = remember { Animatable(1f) }
     var lastSize by remember { mutableIntStateOf(-1) }

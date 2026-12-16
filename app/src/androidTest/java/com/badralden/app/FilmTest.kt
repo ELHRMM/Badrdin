@@ -20,6 +20,9 @@ import androidx.compose.ui.test.printToString
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import org.json.JSONObject
 import org.junit.Rule
 import org.junit.Test
@@ -220,7 +223,14 @@ class FilmTest {
 
         // نجاح الطلب
         until("done-title", 30_000)
-        film(2800)
+        film(2400)
+        // «تحب نبلغك أول بأول؟» → فعّل → إذن أندرويد
+        if (count("notif-enable") == 1) {
+            press("notif-enable", after = 200)
+            val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            d.wait(Until.findObject(By.res("com.android.permissioncontroller:id/permission_allow_button")), 6000)?.click()
+            film(1600)
+        }
         go("open-track", "track-ref")
         until("track-ref"); film(3400)
         press("back", after = 600)
