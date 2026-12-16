@@ -29,10 +29,10 @@ jobs:
         run: |
           mkdir -p ci-out/store
           google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1024,500 --screenshot=$PWD/ci-out/store/feature-raw.png "file://$PWD/ci/feature.html"
-          convert ci-out/store/feature-raw.png -alpha off -resize 1024x500! ci-out/store/feature-graphic-1024x500.png
+          python3 -m pip install --quiet pillow
+          python3 -c "from PIL import Image; im=Image.open('ci-out/store/feature-raw.png').convert('RGB').resize((1024,500)); im.save('ci-out/store/feature-graphic-1024x500.png'); print(im.size, im.mode)"
           rm ci-out/store/feature-raw.png
           cp store/icon-512.png ci-out/store/icon-512.png
-          identify ci-out/store/*.png
 
       - name: Build, lint and unit tests
         run: |
