@@ -19,7 +19,6 @@ adb pull /sdcard/Android/data/com.badralden.app.staging/files/shots/. ci-out/sho
 adb logcat -d > ci-out/logcat-staging.txt
 
 # الإشعارات: الموبايل اتسجّل عند السيرفر؟ + اختبارات الإشعار والفتح منه
-php -r 'require "server/app/bootstrap.php"; echo "push devices: ", scalar("SELECT COUNT(*) FROM push_devices"), "\n"; echo "push orders: ", scalar("SELECT COUNT(*) FROM push_orders"), "\n";' | tee ci-out/push.txt
 adb shell am instrument -w -r -e class com.badralden.app.NotifTest com.badralden.app.staging.test/androidx.test.runner.AndroidJUnitRunner | tee ci-out/notif-instrument.txt
 adb pull /sdcard/Android/data/com.badralden.app.staging/files/shots/. ci-out/shots/ || true
 adb shell pm revoke com.badralden.app.staging android.permission.POST_NOTIFICATIONS || true
@@ -34,6 +33,8 @@ mkdir -p film
 adb pull /sdcard/Android/data/com.badralden.app.staging/files/film/. film/ || true
 ls film | wc -l
 cp film/zz-*.txt ci-out/ 2>/dev/null || true
+# بعد الجولة (طلب كضيف من موبايل عليه خدمات جوجل): الموبايل اتسجّل واترابط بالطلب؟
+php -r 'require "server/app/bootstrap.php"; echo "push devices: ", scalar("SELECT COUNT(*) FROM push_devices"), "\n"; echo "push orders: ", scalar("SELECT COUNT(*) FROM push_orders"), "\n"; foreach (all("SELECT customer_id, branch, length(token) AS len FROM push_devices") as $r) echo json_encode($r), "\n";' | tee ci-out/push.txt
 ffmpeg -v error -y -framerate 30 -i film/f%05d.jpg -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart ci-out/demo.mp4 || true
 adb shell settings put global animator_duration_scale 0
 

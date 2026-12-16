@@ -226,10 +226,16 @@ class FilmTest {
         film(2400)
         // «تحب نبلغك أول بأول؟» → فعّل → إذن أندرويد
         if (count("notif-enable") == 1) {
-            press("notif-enable", after = 200)
+            val btn = node("notif-enable")
+            btn.performTouchInput { down(center) }
+            film(140)
+            btn.performTouchInput { up() }
+            // نافذة الإذن بتاعة أندرويد فوق التطبيق: مبنصوّرش وهي ظاهرة
             val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-            d.wait(Until.findObject(By.res("com.android.permissioncontroller:id/permission_allow_button")), 6000)?.click()
-            film(1600)
+            d.wait(Until.findObject(By.res("com.android.permissioncontroller:id/permission_allow_button")), 8000)?.click()
+            d.wait(Until.gone(By.res("com.android.permissioncontroller:id/permission_allow_button")), 5000)
+            Thread.sleep(800)
+            film(1800)
         }
         go("open-track", "track-ref")
         until("track-ref"); film(3400)
