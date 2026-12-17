@@ -107,6 +107,7 @@ fun AccountScreen(
     openDelete: () -> Unit,
     openTrack: () -> Unit,
     openBranches: () -> Unit,
+    openSubs: () -> Unit,
     say: (String) -> Unit,
 ) {
     val app = LocalApp.current
@@ -140,12 +141,18 @@ fun AccountScreen(
             Text(m.phone, style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft, modifier = Modifier.padding(horizontal = 4.dp))
             Spacer(Modifier.height(14.dp))
             if (m.loyalty.on) LoyaltyCard(m.loyalty.stamps, m.loyalty.rewards, m.loyalty.needed)
+            val g = config?.growth
+            if (g?.refOn == true && !m.refCode.isNullOrBlank()) {
+                Spacer(Modifier.height(14.dp))
+                ReferCard(m.refCode, g.refReward, m.loyalty.on)
+            }
         }
 
         Spacer(Modifier.height(16.dp))
         Panel {
             if (loggedIn) {
                 MenuRow("🧾", "طلباتي", openOrders, "m-orders")
+                if (config?.growth?.subOn == true) MenuRow("🔁", "اشتراكاتي", openSubs, "m-subs")
                 MenuRow("👤", "بياناتي ومكاني", openProfile, "m-profile")
                 MenuRow("🔑", "كلمة المرور", openPassword, "m-password")
             }

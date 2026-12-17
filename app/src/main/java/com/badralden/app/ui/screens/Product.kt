@@ -67,6 +67,7 @@ fun ProductScreen(
     onBack: () -> Unit,
     openProduct: (String) -> Unit,
     openCart: () -> Unit,
+    openSubscribe: (String) -> Unit,
     say: (String) -> Unit,
     onApiError: (Throwable) -> Boolean,
 ) {
@@ -77,14 +78,14 @@ fun ProductScreen(
     Column(Modifier.fillMaxSize()) {
         TopBar((load.state as? Load.Ok)?.data?.product?.name ?: "", onBack)
         LoadSwitch(load.state, Modifier.fillMaxSize(), loading = { ProductSkeleton() }, error = { ErrorBox(it, load.reload) }) { d ->
-            ProductBody(d.product, d.related, openProduct, openCart, say)
+            ProductBody(d.product, d.related, openProduct, openCart, openSubscribe, say)
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProductBody(p: Product, related: List<Product>, openProduct: (String) -> Unit, openCart: () -> Unit, say: (String) -> Unit) {
+private fun ProductBody(p: Product, related: List<Product>, openProduct: (String) -> Unit, openCart: () -> Unit, openSubscribe: (String) -> Unit, say: (String) -> Unit) {
     val app = LocalApp.current
     val config by app.config.collectAsState()
     val snack = LocalSnack.current
@@ -150,6 +151,16 @@ private fun ProductBody(p: Product, related: List<Product>, openProduct: (String
                         tag = "add-to-cart",
                         doneText = if (added) "اتضافت للسلة" else null,
                     )
+                    val growth = config?.growth
+                    if (growth?.subOn == true) {
+                        Spacer(Modifier.height(10.dp))
+                        GhostButton(
+                            "🔁 اشترك ويوصلك لوحده" + if (growth.subDiscount > 0) " — وفّر ${growth.subDiscount}٪" else "",
+                            { openSubscribe(p.slug) },
+                            modifier = Modifier.fillMaxWidth(),
+                            tag = "open-subscribe",
+                        )
+                    }
                 }
             } else {
                 StockAlert(p, say)

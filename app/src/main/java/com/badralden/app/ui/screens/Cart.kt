@@ -1,5 +1,11 @@
 package com.badralden.app.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.CircleShape
+import com.badralden.app.ui.components.Motion
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -135,16 +141,18 @@ fun CartScreen(
                 error != null && q == null -> item { ErrorBox(error!!, { tick++ }) }
                 q == null -> item { ListSkeleton(2) }
                 else -> {
+                    val freeOver = config?.freeDeliveryOver ?: 0
+                    if (freeOver > 0) {
+                        item(key = "free-bar") { FreeDeliveryBar(q.totals.subtotal - q.totals.discount, freeOver) }
+                    }
                     items(q.lines, key = { it.product.id }) { line ->
                         CartLine(
                             line, config?.grindOptions.orEmpty(), openProduct,
                             Modifier.animateItem(fadeInSpec = tween(260), placementSpec = spring(dampingRatio = 0.85f, stiffness = 420f, visibilityThreshold = IntOffset.VisibilityThreshold), fadeOutSpec = tween(180)),
                         )
                     }
-                    item { CouponBox() }
-                    item { Totals(q) }
                     if (q.with.isNotEmpty()) {
-                        item { Column { Spacer(Modifier.height(18.dp)); SectionHeader("دايمًا بيتطلب معاه") } }
+                        item { Column { Spacer(Modifier.height(18.dp)); SectionHeader("ناس كتير بتاخد معاه") } }
                         item {
                             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 items(q.with, key = { it.id }) { p ->
@@ -156,6 +164,8 @@ fun CartScreen(
                             }
                         }
                     }
+                    item { CouponBox() }
+                    item { Totals(q) }
                 }
             }
         }
@@ -303,6 +313,40 @@ private fun Totals(q: QuoteData) {
             Spacer(Modifier.height(6.dp))
             SumRow("الإجمالي من غير التوصيل", money(t.subtotal - t.discount), strong = true)
             Text("سعر التوصيل بيتحسب بالظبط من مكانك في الخطوة الجاية — أو استلم من الفرع ببلاش.", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
+        }
+    }
+}
+
+
+/**
+ * «فاضلك كذا وتوصيلك يبقى ببلاش» — الشريط بيتملي بحركة كل ما السلة تكبر،
+ * ويقلب أخضر أول ما يوصل.
+ */
+@Composable
+private fun FreeDeliveryBar(amount: Int, freeOver: Int) {
+    val reached = amount >= freeOver
+    val target = (amount.toFloat() / freeOver).coerceIn(0f, 1f)
+    val progress by animateFloatAsState(target, tween(700, easing = Motion.Emphasized), label = "freeBar")
+    val color by animateColorAsState(if (reached) Badr.Olive else Badr.Flame, tween(300), label = "freeBarColor")
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp)).background(Badr.Shell2).padding(14.dp)
+            .testTag("free-bar"),
+    ) {
+        AnimatedContent(reached, label = "freeText") { done ->
+            if (done) {
+                Text("🎉 التوصيل بقى ببلاش", style = MaterialTheme.typography.titleSmall, color = Badr.Olive)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("فاضلك ", style = MaterialTheme.typography.bodyMedium, color = Badr.Ink)
+                    RollingText(money(freeOver - amount), MaterialTheme.typography.titleSmall, Badr.FlameDeep)
+                    Text(" وتوصيلك يبقى ببلاش", style = MaterialTheme.typography.bodyMedium, color = Badr.Ink)
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Badr.Ink.copy(alpha = 0.1f))) {
+            Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(color))
         }
     }
 }

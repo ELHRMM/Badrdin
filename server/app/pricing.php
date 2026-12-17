@@ -151,7 +151,13 @@ function coupon_find(string $code): ?array
     if ($code === '') {
         return null;
     }
-    return one('SELECT * FROM coupons WHERE code = ? AND active = 1', [$code]);
+    $row = one('SELECT * FROM coupons WHERE code = ? AND active = 1', [$code]);
+    if ($row !== null) {
+        return $row;
+    }
+    // كود «ادعي صاحبك» بيمشي في نفس طريق الكوبونات
+    $ref = ref_find($code);
+    return $ref !== null ? ref_coupon($ref) : null;
 }
 
 /** التحقق من الكود على سلة معيّنة. يرجع [ok, couponOrNull, message]. */
@@ -192,6 +198,9 @@ function coupon_amount(array $coupon, int $subtotal): int
 
 function coupon_label(array $coupon): string
 {
+    if (!empty($coupon['referrer_id'])) {
+        return 'هدية من صاحبك: ' . (($coupon['kind'] ?? 'percent') === 'fixed' ? money_short((int) $coupon['value']) : (int) $coupon['value'] . '%') . ' خصم';
+    }
     return ($coupon['kind'] ?? 'percent') === 'fixed'
         ? money_short((int) $coupon['value']) . ' خصم'
         : (int) $coupon['value'] . '% خصم';

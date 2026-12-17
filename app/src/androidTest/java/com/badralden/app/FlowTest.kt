@@ -166,6 +166,12 @@ class FlowTest {
         type("f-address", "التجمع الخامس، شارع التسعين، عمارة ١٢، الدور التالت")
         type("f-note", "من غير سكر 🙂")
         shot("07-checkout")
+        // الطلب هدية
+        click("gift-toggle")
+        type("gift-name", "منى")
+        type("gift-phone", "01099990000")
+        type("gift-message", "كل سنة وانتي طيبة ☕")
+        shot("07b-gift")
         click("send-code")
 
         // ٧. الكود
@@ -197,6 +203,40 @@ class FlowTest {
         waitTag("hello", 30_000)
         waitTag("loyalty")
         shot("12-account")
+        waitTag("ref-code")
+
+        // اشتراك البن
+        click("tab-shop")
+        waitTag("grid")
+        click("cat-coffee")
+        rule.waitUntil(20_000) { rule.onAllNodes(tagPrefix("product-coffee")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(tagPrefix("product-coffee")).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        waitTag("product-name")
+        click("open-subscribe")
+        waitTag("sub-create", 30_000)
+        type("s-address", "التجمع الخامس، شارع التسعين، عمارة ١٢، الدور التالت")
+        shot("16-subscribe")
+        click("sub-create")
+        waitTag("subs", 30_000)
+        shot("17-subs")
+        val skip = SemanticsMatcher("sub skip") { it.config.getOrNull(SemanticsProperties.TestTag)?.let { t -> t.startsWith("sub-") && t.endsWith("-skip") } == true }
+        rule.onAllNodes(skip, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        SystemClock.sleep(1500)
+        val pause = SemanticsMatcher("sub pause") { it.config.getOrNull(SemanticsProperties.TestTag)?.let { t -> t.startsWith("sub-") && t.endsWith("-pause") } == true }
+        rule.onAllNodes(pause, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        val resume = SemanticsMatcher("sub resume") { it.config.getOrNull(SemanticsProperties.TestTag)?.let { t -> t.startsWith("sub-") && t.endsWith("-resume") } == true }
+        rule.waitUntil(20_000) { rule.onAllNodes(resume, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        shot("18-subs-paused")
+        rule.onAllNodes(resume, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.waitUntil(20_000) { rule.onAllNodes(pause, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        click("back")
+        click("back")
+        click("tab-account")
+        waitTag("m-subs")
 
         // ١٠. طلباتي
         click("m-orders")

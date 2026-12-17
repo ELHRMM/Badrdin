@@ -51,6 +51,9 @@ function api_dispatch(string $path, string $method): never
         'POST v1/me/place'         => 'api_me_place',
         'GET v1/me/orders'         => 'api_me_orders',
         'GET v1/me/order'          => 'api_me_order',
+        'GET v1/me/subs'           => 'api_subs_list',
+        'POST v1/me/subs/create'   => 'api_subs_create',
+        'POST v1/me/subs/update'   => 'api_subs_update',
         'POST v1/me/delete'        => 'api_me_delete',
     ];
     $handler = $routes[$method . ' ' . $path] ?? null;
@@ -119,6 +122,15 @@ function api_config(): never
             'privacy' => api_abs('/privacy'),
             'terms'   => api_abs('/terms'),
             'delete_account' => api_abs('/delete-account'),
+        ],
+        'growth'     => [
+            'ref_on'        => ref_on(),
+            'ref_reward'    => ref_reward_label(),
+            'gift_on'       => gift_on(),
+            'gift_wrap_fee' => gift_wrap_fee(),
+            'sub_on'        => sub_on(),
+            'sub_discount'  => sub_discount(),
+            'sub_intervals' => array_map(static fn ($d, $l) => ['days' => $d, 'label' => $l], array_keys(sub_intervals()), array_values(sub_intervals())),
         ],
         'min_app_version' => setting_int('min_app_version', 1),
         'tiles'      => setting('maps_provider', 'google') === 'tomtom' && setting('maps_api_key') !== '',
@@ -206,6 +218,10 @@ function api_quote(): never
     }
     $totals = api_totals($lines, $branch, $code, $fulfilment, $lat, $lng);
     unset($totals['_coupon_row']);
+    // الهدية: تغليف بيتضاف على الإجمالي
+    $wantGift = in_array(api_body()['gift'] ?? null, [true, 1, '1'], true) && gift_on() && $lines !== [];
+    $totals['gift_wrap'] = $wantGift ? gift_wrap_fee() : 0;
+    $totals['total'] += $totals['gift_wrap'];
 
     $ids  = array_map(static fn($l) => (int) $l['product']['id'], $lines);
     $with = $lines === [] ? [] : bought_with($ids, $branch, 6);
@@ -271,6 +287,8 @@ function api_checkout_start(): never
     if (otp_channel() === 'email' && $email === '') {
         $errors['email'] = 'اكتب إيميل صحيح علشان نبعتلك كود التأكيد.';
     }
+    [$gift, $giftErrors] = gift_read(api_body(), $fulfilment);
+    $errors += $giftErrors;
     if ($errors !== []) {
         api_fail('invalid', 'راجع البيانات اللي باللون الأحمر.', 422, ['fields' => $errors]);
     }
@@ -281,6 +299,12 @@ function api_checkout_start(): never
     }
 
     $code = mb_strtoupper(api_str('coupon', 24));
+    if ($code !== '') {
+        $ref = ref_find($code);
+        if ($ref !== null && !ref_eligible((string) $phone, (int) $ref['id'])) {
+            api_fail('coupon', REF_NOT_ELIGIBLE, 422, ['fields' => ['coupon' => REF_NOT_ELIGIBLE]]);
+        }
+    }
     [$ok, $message] = otp_send((string) $phone, $email !== '' ? $email : null);
     if (!$ok) {
         api_fail('otp', $message, 429);
@@ -304,6 +328,7 @@ function api_checkout_start(): never
         'note'       => $note,
         'lat'        => $lat,
         'lng'        => $lng,
+        'gift'       => $gift,
     ], $me !== null ? (int) $me['id'] : null);
 
     $channel = otp_channel();
@@ -380,6 +405,7 @@ function api_checkout_verify(): never
             'lng'         => $d['lng'] ?? null,
             'customer_id' => $flow['customer_id'] !== null ? (int) $flow['customer_id'] : null,
             'coupon'      => $coupon,
+            'gift'        => is_array($d['gift'] ?? null) ? $d['gift'] : null,
         ], $lines, $branch);
     } catch (OutOfStock $e) {
         api_flow_drop((int) $flow['id']);
@@ -427,7 +453,7 @@ function api_track(): never
         api_fail('not_found', 'الطلب ده مش موجود.', 404);
     }
     $out = api_order($order, true);
-    unset($out['customer'], $out['address']);        // التتبع بالكود مايكشفش اسم ولا عنوان
+    unset($out['customer'], $out['address'], $out['gift_name'], $out['gift_message']);        // التتبع بالكود مايكشفش اسم ولا عنوان
     api_ok(['order' => $out]);
 }
 
@@ -787,4 +813,65 @@ function api_me_delete(): never
         api_fail('blocked', $message, 409);
     }
     api_ok(['message' => $message]);
+}
+
+
+/* ---------------- اشتراك البن ---------------- */
+
+function api_sub(array $s): array
+{
+    return [
+        'id'          => (int) $s['id'],
+        'label'       => sub_label($s),
+        'product_slug' => (string) ($s['product_slug'] ?? ''),
+        'branch'      => (int) $s['branch'],
+        'branch_name' => branch_name((int) $s['branch']),
+        'every_days'  => (int) $s['every_days'],
+        'every_label' => sub_intervals()[(int) $s['every_days']] ?? '',
+        'fulfilment'  => (string) $s['fulfilment'],
+        'status'      => (string) $s['status'],
+        'next_at'     => (int) $s['next_at'],
+        'next_text'   => ar_day((int) $s['next_at']),
+    ];
+}
+
+function api_subs_list(): never
+{
+    $me = api_require_customer();
+    api_ok(['subs' => array_map('api_sub', sub_list((int) $me['id'])), 'discount' => sub_discount()]);
+}
+
+function api_subs_create(): never
+{
+    $me = api_require_customer();
+    api_throttle('subs', 30, 3600);
+    $b = api_body();
+    $grind = is_string($b['grind'] ?? null) ? (string) $b['grind'] : null;
+    [$ok, $message, $id] = sub_create(
+        $me,
+        api_int('product_id'),
+        api_int('grams'),
+        $grind,
+        api_int('every_days'),
+        api_str('fulfilment', 10),
+        api_branch($b['branch'] ?? 1),
+        max(1, api_int('start_in_days')),
+        api_multiline('address', 300)
+    );
+    if (!$ok) {
+        api_fail('invalid', $message, 422);
+    }
+    api_ok(['message' => $message, 'id' => $id, 'subs' => array_map('api_sub', sub_list((int) $me['id']))]);
+}
+
+function api_subs_update(): never
+{
+    $me = api_require_customer();
+    api_throttle('subs', 60, 3600);
+    $action = api_str('action', 10);
+    [$ok, $message] = sub_action((int) $me['id'], api_int('id'), $action, api_int('every_days'));
+    if (!$ok) {
+        api_fail('invalid', $message, 422);
+    }
+    api_ok(['message' => $message, 'subs' => array_map('api_sub', sub_list((int) $me['id']))]);
 }

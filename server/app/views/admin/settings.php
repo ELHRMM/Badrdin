@@ -245,6 +245,61 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
   </section>
 
   <section class="setting-group">
+    <h2>زيادة البيع</h2>
+    <p class="muted">كل ميزة ليها مفتاح. لو قفلتها بتختفي من الموقع والتطبيق على طول.</p>
+    <?php $cronLast = setting_int('cron_last', 0); ?>
+    <p class="muted">المهام التلقائية (الاشتراكات و«البن قرب يخلص»):
+      <?= $cronLast > 0 ? 'آخر تشغيل ' . e(ar_date($cronLast)) . ' — ' . e(setting('cron_last_result', '')) : '<b>لسه مااشتغلتش</b>' ?></p>
+
+    <h3>🤝 ادعي صاحبك</h3>
+    <div class="grid-2">
+      <label class="check-line"><input type="checkbox" name="ref_on" value="1"<?= ref_on() ? ' checked' : '' ?>> شغّال — كل عميل ليه كود، وصاحبه ياخد خصم على أول طلب، وهو ياخد ختم زيادة لما صاحبه يستلم</label>
+      <div class="field">
+        <label for="ref_kind">نوع خصم صاحبه</label>
+        <select id="ref_kind" name="ref_kind">
+          <option value="percent"<?= setting('ref_kind', 'percent') !== 'fixed' ? ' selected' : '' ?>>نسبة ٪</option>
+          <option value="fixed"<?= setting('ref_kind', 'percent') === 'fixed' ? ' selected' : '' ?>>مبلغ ثابت</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ref_value">النسبة ٪ <span class="opt">لو نسبة — من ١ لـ ٥٠</span></label>
+        <input id="ref_value" class="num" type="number" min="1" max="50" name="ref_value" value="<?= (int) setting_int('ref_value', 10) ?>">
+      </div>
+      <div class="field">
+        <label for="ref_value_fixed">المبلغ بالجنيه <span class="opt">لو مبلغ ثابت</span></label>
+        <input id="ref_value_fixed" class="num" type="number" step="0.01" min="0" name="ref_value_fixed" value="<?= e(number_format(setting_int('ref_value_fixed', 3000) / 100, 2, '.', '')) ?>">
+      </div>
+    </div>
+
+    <h3>🎁 الهدايا</h3>
+    <div class="grid-2">
+      <label class="check-line"><input type="checkbox" name="gift_on" value="1"<?= gift_on() ? ' checked' : '' ?>> العميل يقدر يبعت طلبه هدية لعنوان حد تاني مع رسالة</label>
+      <div class="field">
+        <label for="gift_wrap_fee">تغليف الهدية (بالجنيه) <span class="opt">٠ = ببلاش</span></label>
+        <input id="gift_wrap_fee" class="num" type="number" step="0.01" min="0" name="gift_wrap_fee" value="<?= e(number_format(gift_wrap_fee() / 100, 2, '.', '')) ?>">
+      </div>
+    </div>
+
+    <h3>🔁 اشتراك البن</h3>
+    <div class="grid-2">
+      <label class="check-line"><input type="checkbox" name="sub_on" value="1"<?= sub_on() ? ' checked' : '' ?>> العميل يشترك والطلب يتعمل لوحده كل فترة</label>
+      <div class="field">
+        <label for="sub_discount">خصم الاشتراك ٪ <span class="opt">٠ = من غير خصم</span></label>
+        <input id="sub_discount" class="num" type="number" min="0" max="50" name="sub_discount" value="<?= (int) sub_discount() ?>">
+      </div>
+    </div>
+
+    <h3>☕ «البن قرب يخلص»</h3>
+    <div class="grid-2">
+      <label class="check-line"><input type="checkbox" name="low_on" value="1"<?= low_on() ? ' checked' : '' ?>> إشعار للعميل لما البن اللي اشتراه يقرب يخلص (مرة واحدة لكل طلب)</label>
+      <div class="field">
+        <label for="low_days">الكيلو بيقعد كام يوم عند العميل</label>
+        <input id="low_days" class="num" type="number" min="10" max="120" name="low_days_per_kg" value="<?= (int) low_days_per_kg() ?>">
+      </div>
+    </div>
+  </section>
+
+  <section class="setting-group">
     <h2>مواعيد العمل</h2>
     <p class="muted">بره المواعيد بيظهر للزوار إن الفرع قافل. تقدر تخلي الطلب يتوقف كمان.</p>
     <div class="grid-2">

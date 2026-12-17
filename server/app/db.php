@@ -409,6 +409,7 @@ function db_migrate(): void
     db_remember_table();
     db_api_tables();
     db_push_tables();
+    db_growth_tables();
     if (!db_has_column('products', 'grind')) {
         q('ALTER TABLE products ADD COLUMN grind INTEGER NOT NULL DEFAULT 0');
         // البن بيتطحن على الطلب، فبنفعّلها لكل منتجات قسم البن

@@ -46,7 +46,7 @@ $pages = max(1, (int) ceil($total / $per));
   <tbody>
     <?php foreach ($orders as $o): ?>
       <tr>
-        <td><a href="<?= e(r('admin.order', ['id' => (int) $o['id']])) ?>"><?= e($o['ref']) ?></a></td>
+        <td><a href="<?= e(r('admin.order', ['id' => (int) $o['id']])) ?>"><?= e($o['ref']) ?></a><?= !empty($o['sub_id']) ? ' <span title="اشتراك">🔁</span>' : '' ?><?= (int) ($o['gift'] ?? 0) === 1 ? ' <span title="هدية">🎁</span>' : '' ?></td>
         <td><?= e($o['customer']) ?><br><span class="muted"><?= e($o['phone']) ?></span></td>
         <td><?= e(fulfilment_label((string) $o['fulfilment'])) ?></td>
         <td><?= e(branch_name((int) $o['branch'])) ?></td>

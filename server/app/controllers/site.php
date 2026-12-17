@@ -5,6 +5,13 @@ declare(strict_types=1);
 
 function page_home(): void
 {
+    // رابط «ادعي صاحبك»: الكود بيتحط في السلة لوحده
+    $refIn = mb_strtoupper(trim((string) ($_GET['ref'] ?? '')));
+    if ($refIn !== '' && empty($_SESSION['coupon']) && ref_find($refIn) !== null) {
+        $_SESSION['coupon'] = $refIn;
+        flash('🎁 كود صاحبك اتحط في السلة: ' . ref_reward_label() . ' على أول طلب.');
+        redirect(r_raw('home'));
+    }
     $branch = current_branch();
 
     // كل قسم ومعاه أكتر ٣ منتجات بتتطلب فيه — الأقسام الفاضية بتتشال
@@ -368,10 +375,21 @@ function action_checkout_start(): void
             $email = $clean;
         }
     }
+    [$gift, $giftErrors] = gift_read($_POST, $fulfilment);
+    $errors += $giftErrors;
 
     if ($errors !== []) {
         keep_old($_POST);
         $_SESSION['checkout_errors'] = $errors;
+        redirect(r_raw('checkout'));
+    }
+
+    // كود صاحبك على رقم طلب قبل كده (أو رقم صاحب الكود نفسه): بنشيله ونوضّح
+    $cpn = active_coupon($subtotalNow, $branch);
+    if ($cpn !== null && !empty($cpn['referrer_id']) && !ref_eligible((string) $phone, (int) $cpn['referrer_id'])) {
+        unset($_SESSION['coupon']);
+        keep_old($_POST);
+        flash(REF_NOT_ELIGIBLE, 'warn');
         redirect(r_raw('checkout'));
     }
 
@@ -399,6 +417,7 @@ function action_checkout_start(): void
         'branch'     => $branch,
         'lat'        => $lat,
         'lng'        => $lng,
+        'gift'       => $gift,
         'sent_at'    => now(),
     ];
     clear_old();
@@ -456,6 +475,7 @@ function action_checkout_verify(): void
         'lng'        => $pending['lng'] ?? null,
         'customer_id' => customer()['id'] ?? null,
         'coupon'      => active_coupon(cart_subtotal($lines), (int) $pending['branch']),
+        'gift'        => $pending['gift'] ?? null,
         ], $lines, (int) $pending['branch']);
     } catch (OutOfStock $e) {
         // حد سبقه بثواني على آخر كمية — بنقوله بوضوح بدل ما نوعده بحاجة مش موجودة

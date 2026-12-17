@@ -182,10 +182,13 @@ function customer_delete(int $id): array
     try {
         q(
             "UPDATE orders SET customer = 'عميل محذوف', phone = 'deleted', address = NULL, note = NULL,
-                    lat = NULL, lng = NULL, customer_id = NULL
+                    lat = NULL, lng = NULL, customer_id = NULL,
+                    gift_name = NULL, gift_phone = NULL, gift_message = NULL
               WHERE customer_id = ? OR phone = ?",
             [$id, $phone]
         );
+        q('UPDATE orders SET referrer_id = NULL WHERE referrer_id = ?', [$id]);
+        q('DELETE FROM subscriptions WHERE customer_id = ?', [$id]);
         q('DELETE FROM remember_tokens WHERE customer_id = ?', [$id]);
         q('DELETE FROM api_tokens WHERE customer_id = ?', [$id]);
         push_forget_customer($id);

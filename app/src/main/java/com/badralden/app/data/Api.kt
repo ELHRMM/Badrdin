@@ -146,8 +146,9 @@ class Api(private val token: () -> String?) {
     suspend fun product(branch: Int, slug: String) =
         get("product", ProductData.serializer(), mapOf("branch" to "$branch", "slug" to slug))
 
-    suspend fun quote(branch: Int, items: List<CartItem>, coupon: String, fulfilment: String, lat: Double?, lng: Double?) =
+    suspend fun quote(branch: Int, items: List<CartItem>, coupon: String, fulfilment: String, lat: Double?, lng: Double?, gift: Boolean = false) =
         post("quote", QuoteData.serializer(), buildJsonObject {
+            put("gift", gift)
             put("branch", branch)
             put("items", itemsJson(items))
             put("coupon", coupon)
@@ -159,7 +160,14 @@ class Api(private val token: () -> String?) {
     suspend fun checkoutStart(
         branch: Int, items: List<CartItem>, coupon: String, name: String, phone: String, email: String,
         fulfilment: String, address: String, note: String, lat: Double?, lng: Double?,
+        gift: GiftInput? = null,
     ) = post("checkout/start", CheckoutStarted.serializer(), buildJsonObject {
+        if (gift != null) {
+            put("gift", true)
+            put("gift_name", gift.name)
+            put("gift_phone", gift.phone)
+            put("gift_message", gift.message)
+        }
         put("branch", branch)
         put("items", itemsJson(items))
         put("coupon", coupon)
@@ -187,6 +195,19 @@ class Api(private val token: () -> String?) {
         post("stock-alert", MessageData.serializer(), buildJsonObject {
             put("product_id", productId); put("branch", branch); put("phone", phone)
             if (pushToken != null) put("push_token", pushToken)
+        })
+
+    suspend fun subs() = get("me/subs", SubsData.serializer())
+    suspend fun subCreate(productId: Int, grams: Int, grind: String?, everyDays: Int, fulfilment: String, branch: Int, startInDays: Int, address: String) =
+        post("me/subs/create", SubsData.serializer(), buildJsonObject {
+            put("product_id", productId); put("grams", grams)
+            if (grind != null) put("grind", grind)
+            put("every_days", everyDays); put("fulfilment", fulfilment); put("branch", branch)
+            put("start_in_days", startInDays); put("address", address)
+        })
+    suspend fun subUpdate(id: Int, action: String, everyDays: Int = 0) =
+        post("me/subs/update", SubsData.serializer(), buildJsonObject {
+            put("id", id); put("action", action); put("every_days", everyDays)
         })
 
     suspend fun pushRegister(token: String, branch: Int) =

@@ -391,3 +391,57 @@ function page_delete_account(): void
     render('delete_account', ['me' => $me, 'title' => t('مسح الحساب')]);
 }
 
+
+
+/* ---------------- اشتراك البن (الموقع) ---------------- */
+
+function action_sub_create(): void
+{
+    $me = customer();
+    if ($me === null) {
+        redirect(r_raw('login'));
+    }
+    if (!rate_limit('subs:' . (int) $me['id'], 30, 3600, false)) {
+        flash(t('محاولات كتير، جرّب بعد شوية.'), 'warn');
+        redirect(r_raw('profile'));
+    }
+    $pid = (int) ($_POST['product_id'] ?? 0);
+    $grind = isset($_POST['grind']) && is_string($_POST['grind']) ? (string) $_POST['grind'] : null;
+    [$ok, $message] = sub_create(
+        $me,
+        $pid,
+        (int) ($_POST['grams'] ?? 0),
+        $grind,
+        (int) ($_POST['every_days'] ?? 0),
+        (string) ($_POST['fulfilment'] ?? 'delivery'),
+        current_branch(),
+        (int) ($_POST['start_in_days'] ?? 1),
+        clean_multiline($_POST['address'] ?? '', 300)
+    );
+    flash($message, $ok ? 'ok' : 'warn');
+    if ($ok) {
+        redirect(r_raw('profile') . '#subs');
+    }
+    $p = one('SELECT slug FROM products WHERE id = ?', [$pid]);
+    redirect($p !== null ? r_raw('product', ['slug' => $p['slug']]) : r_raw('shop'));
+}
+
+function action_sub_update(): void
+{
+    $me = customer();
+    if ($me === null) {
+        redirect(r_raw('login'));
+    }
+    if (!rate_limit('subs:' . (int) $me['id'], 60, 3600, false)) {
+        flash(t('محاولات كتير، جرّب بعد شوية.'), 'warn');
+        redirect(r_raw('profile'));
+    }
+    [$ok, $message] = sub_action(
+        (int) $me['id'],
+        (int) ($_POST['id'] ?? 0),
+        (string) ($_POST['action'] ?? ''),
+        (int) ($_POST['every_days'] ?? 0)
+    );
+    flash($message, $ok ? 'ok' : 'warn');
+    redirect(r_raw('profile') . '#subs');
+}

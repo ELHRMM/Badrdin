@@ -38,6 +38,59 @@
 </section>
 <?php endif; ?>
 
+<?php if (ref_on()): $refCode = ref_code_for((int) $me['id']); if ($refCode !== ''):
+  $refLink = url('/?ref=' . $refCode);
+  $refText = 'جرّب بن محمصة بدر الدين 🧡 استخدم كودي ' . $refCode . ' وخد ' . ref_reward_label() . ' على أول طلب: ' . $refLink;
+?>
+<section class="panel panel-narrow refer">
+  <h2>🤝 <?= e(t('ادعي صاحبك', 'Invite a friend')) ?></h2>
+  <p class="hint"><?= e(t('صاحبك ياخد', 'Your friend gets')) ?> <b><?= e(ref_reward_label()) ?></b> <?= e(t('على أول طلب', 'on their first order')) ?><?= loyalty_on() ? '، ' . e(t('وانت تاخد ختم زيادة في كارت الولاء لما يستلم طلبه.', 'and you get a bonus loyalty stamp when it arrives.')) : '.' ?></p>
+  <div class="ref-code">
+    <code dir="ltr"><?= e($refCode) ?></code>
+    <button type="button" class="btn btn-small" data-copy="<?= e($refText) ?>"><?= e(t('انسخ الرسالة', 'Copy message')) ?></button>
+    <a class="btn btn-small btn-ghost" href="https://wa.me/?text=<?= e(rawurlencode($refText)) ?>" target="_blank" rel="noopener"><?= e(t('ابعتها واتساب', 'Share on WhatsApp')) ?></a>
+  </div>
+</section>
+<?php endif; endif; ?>
+
+<?php if (sub_on()): $mySubs = sub_list((int) $me['id']); ?>
+<section class="panel panel-narrow subs" id="subs">
+  <h2>🔁 <?= e(t('اشتراكاتي', 'My subscriptions')) ?></h2>
+  <?php if ($mySubs === []): ?>
+    <p class="hint"><?= e(t('مفيش اشتراكات. افتح أي بن واختار «اشترك ويوصلك لوحده».', 'No subscriptions yet. Open any coffee and choose “Subscribe”.')) ?></p>
+  <?php else: ?>
+    <ul class="sub-list">
+      <?php foreach ($mySubs as $s): $active = $s['status'] === 'active'; ?>
+        <li class="sub-item<?= $active ? '' : ' is-paused' ?>">
+          <div class="sub-info">
+            <b><?= e(sub_label($s)) ?></b>
+            <span><?= e(sub_intervals()[(int) $s['every_days']] ?? '') ?> — <?= e($s['fulfilment'] === 'pickup' ? t('استلام من فرع', 'pick up at') . ' ' . branch_name((int) $s['branch']) : t('توصيل', 'delivery')) ?></span>
+            <span><?= $active ? e(t('الطلب الجاي', 'Next order')) . ' ' . e(ar_day((int) $s['next_at'])) : e(t('متوقف', 'Paused')) ?></span>
+          </div>
+          <form method="post" action="<?= e(r('sub.update')) ?>" class="sub-actions">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
+            <?php if ($active): ?>
+              <button class="btn btn-small" name="action" value="skip"><?= e(t('أجّل الجاي', 'Skip next')) ?></button>
+              <button class="btn btn-small btn-ghost" name="action" value="pause"><?= e(t('وقّف', 'Pause')) ?></button>
+            <?php else: ?>
+              <button class="btn btn-small" name="action" value="resume"><?= e(t('رجّعه', 'Resume')) ?></button>
+            <?php endif; ?>
+            <select name="every_days" aria-label="<?= e(t('كل قد إيه', 'How often')) ?>">
+              <?php foreach (sub_intervals() as $d => $label): ?>
+                <option value="<?= (int) $d ?>"<?= (int) $s['every_days'] === $d ? ' selected' : '' ?>><?= e($label) ?></option>
+              <?php endforeach; ?>
+            </select>
+            <button class="btn btn-small btn-ghost" name="action" value="every"><?= e(t('غيّر المدة', 'Change')) ?></button>
+            <button class="btn btn-small btn-ghost danger" name="action" value="cancel" data-confirm="<?= e(t('تلغي الاشتراك ده؟', 'Cancel this subscription?')) ?>"><?= e(t('الغي', 'Cancel')) ?></button>
+          </form>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
+
 <section class="panel panel-narrow">
   <h2><?= e(t('مكانك المحفوظ')) ?></h2>
   <p class="hint"><?= e(t('لما نعرف مكانك بنحسب وقت التوصيل صح، وبيتحط لوحده في طلباتك الجاية.')) ?></p>

@@ -94,3 +94,12 @@ body {
   .inv-grid { flex-direction: column; }
   .inv-sum { width: 100%; }
 }
+
+/* كارت الهدية — بيتقص ويتحط مع الهدية */
+.inv-gift-card { margin-top: 28px; break-inside: avoid; }
+.inv-gift-card .cut { font-size: 12px; color: #7a5942; border-top: 1px dashed #7a5942; padding-top: 6px; margin: 0 0 12px; }
+.inv-gift-card .card { border: 1.5px solid #2e1a10; border-radius: 14px; padding: 22px 26px; max-width: 420px; margin: 0 auto; text-align: center; }
+.inv-gift-card .to { font-size: 20px; font-weight: 800; margin: 0 0 12px; }
+.inv-gift-card .msg { font-size: 17px; line-height: 1.7; margin: 0 0 14px; }
+.inv-gift-card .from { font-size: 16px; margin: 0 0 10px; }
+.inv-gift-card .brand { font-size: 12px; letter-spacing: .04em; color: #7a5942; margin: 0; }

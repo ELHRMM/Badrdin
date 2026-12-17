@@ -4,6 +4,9 @@
     <div class="block-head">
       <h2>طلب <?= e($order['ref']) ?></h2>
       <span class="pill pill-<?= e($order['status']) ?>"><?= e(status_label((string) $order['status'])) ?></span>
+      <?php if (!empty($order['sub_id'])): ?><span class="pill">🔁 اشتراك</span><?php endif; ?>
+      <?php if (!empty($order['referrer_id'])): ?><span class="pill">🤝 بكود صاحبه</span><?php endif; ?>
+      <?php if ((int) ($order['gift'] ?? 0) === 1): ?><span class="pill">🎁 هدية</span><?php endif; ?>
       <a class="btn btn-small btn-ghost print-link" href="<?= e(r('admin.invoice', ['id' => (int) $order['id']])) ?>" target="_blank" rel="noopener">🖨 فاتورة</a>
     </div>
 
@@ -30,9 +33,23 @@
           <tr><td colspan="3">خصم <?= e((string) $order['coupon']) ?></td><td>− <?= e(money((int) $order['discount'])) ?></td></tr>
         <?php endif; ?>
         <tr><td colspan="3">التوصيل<?= $order['distance_km'] !== null ? ' — ' . e((string) $order['distance_km']) . ' كم' : '' ?></td><td><?= e(money((int) $order['delivery'])) ?></td></tr>
+        <?php if ((int) ($order['gift_wrap'] ?? 0) > 0): ?>
+          <tr><td colspan="3">تغليف هدية</td><td><?= e(money((int) $order['gift_wrap'])) ?></td></tr>
+        <?php endif; ?>
         <tr class="strong"><td colspan="3">الإجمالي</td><td><?= e(money((int) $order['total'])) ?></td></tr>
       </tfoot>
     </table>
+
+    <?php if ((int) ($order['gift'] ?? 0) === 1): ?>
+      <div class="gift-card-admin">
+        <h3>🎁 الطلب ده هدية</h3>
+        <p><b>المستلم:</b> <?= e((string) ($order['gift_name'] ?? '')) ?> — <span dir="ltr"><?= e((string) ($order['gift_phone'] ?? '')) ?></span></p>
+        <?php if (!empty($order['gift_message'])): ?>
+          <p><b>رسالة الكارت:</b> «<?= e((string) $order['gift_message']) ?>»</p>
+        <?php endif; ?>
+        <p class="muted">⚠ متحطش أسعار ولا فاتورة جوه العلبة. حصّل المبلغ من المرسل (<?= e((string) $order['customer']) ?> — <span dir="ltr"><?= e((string) $order['phone']) ?></span>) قبل ما الطلب يخرج، علشان المستلم مايدفعش حاجة.</p>
+      </div>
+    <?php endif; ?>
 
     <form class="status-form" method="post" action="<?= e(r('admin.order.status')) ?>">
       <?= csrf_field() ?>

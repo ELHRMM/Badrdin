@@ -1,5 +1,10 @@
 package com.badralden.app.ui.screens
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import com.badralden.app.data.GiftInput
+import com.badralden.app.ui.components.Motion
 import com.badralden.app.ui.components.NotifOffer
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -111,6 +116,11 @@ fun CheckoutScreen(
     var quote by remember { mutableStateOf<QuoteData?>(null) }
     var quoteErr by remember { mutableStateOf<Throwable?>(null) }
     var tick by remember { mutableIntStateOf(0) }
+    var gift by rememberSaveable { mutableStateOf(false) }
+    var giftName by rememberSaveable { mutableStateOf("") }
+    var giftPhone by rememberSaveable { mutableStateOf("") }
+    var giftMsg by rememberSaveable { mutableStateOf("") }
+    val giftOn = config?.growth?.giftOn == true
 
     // البيانات بتتملى لوحدها: من الحساب لو داخل، وإلا من آخر طلب على الجهاز ده
     LaunchedEffect(me) {
@@ -135,11 +145,11 @@ fun CheckoutScreen(
     }
 
     val fulfilment = if (pickup) "pickup" else "delivery"
-    LaunchedEffect(cart, branch, coupon, fulfilment, lat, lng, tick) {
+    LaunchedEffect(cart, branch, coupon, fulfilment, lat, lng, tick, gift) {
         if (cart.isEmpty()) return@LaunchedEffect
         delay(150)
         try {
-            quote = app.api.quote(branch, cart, coupon, fulfilment, lat, lng)
+            quote = app.api.quote(branch, cart, coupon, fulfilment, lat, lng, gift = gift && giftOn && !pickup)
             quoteErr = null
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
@@ -182,12 +192,22 @@ fun CheckoutScreen(
         if (normalizePhone(phone) == null) e["phone"] = "رقم موبايل مصري صحيح، مثال 01012345678."
         if (!pickup && address.trim().length < 10) e["address"] = "اكتب العنوان بالتفصيل: المنطقة والشارع ورقم العمارة."
         if (config?.emailRequired == true && !android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) e["email"] = "اكتب إيميل صحيح علشان نبعتلك كود التأكيد."
+        val sendGift = gift && giftOn
+        if (sendGift) {
+            if (pickup) e["fulfilment"] = "الهدية بتتوصّل للعنوان، اختار «توصيل»."
+            if (giftName.trim().length < 2) e["gift_name"] = "اكتب اسم اللي هتوصله الهدية."
+            if (normalizePhone(giftPhone) == null) e["gift_phone"] = "رقم موبايل المستلم، علشان المندوب يكلّمه."
+        }
         errors = e
         if (e.isNotEmpty()) { say("راجع البيانات اللي باللون الأحمر."); return }
         busy = true
         scope.launch(Dispatchers.Main) {
             try {
-                val r = app.api.checkoutStart(branch, cart, coupon, name.trim(), phone.trim(), email.trim(), fulfilment, address.trim(), note.trim(), if (pickup) null else lat, if (pickup) null else lng)
+                val r = app.api.checkoutStart(
+                    branch, cart, coupon, name.trim(), phone.trim(), email.trim(), fulfilment, address.trim(), note.trim(),
+                    if (pickup) null else lat, if (pickup) null else lng,
+                    gift = if (sendGift) GiftInput(giftName.trim(), giftPhone.trim(), giftMsg.trim()) else null,
+                )
                 app.store.setContact(Store.Contact(name.trim(), phone.trim(), email.trim(), address.trim()))
                 Session.sentTo = r.sentTo; Session.channel = r.channel; Session.resendAfter = r.resendAfter
                 openOtp(r.checkoutId)
@@ -264,6 +284,18 @@ fun CheckoutScreen(
                 Spacer(Modifier.height(12.dp))
             }
 
+            if (giftOn) {
+                GiftBox(
+                    on = gift, onToggle = { gift = it; if (it) pickup = false },
+                    name = giftName, onName = { giftName = it },
+                    phone = giftPhone, onPhone = { giftPhone = it },
+                    message = giftMsg, onMessage = { giftMsg = it },
+                    wrapFee = config?.growth?.giftWrapFee ?: 0,
+                    errors = errors,
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+
             Field(note, { note = it }, "ملاحظات — اختياري", lines = 2, maxLength = 300, ime = ImeAction.Done, tag = "f-note", hint = "عندك هدية في كارت الولاء؟ اكتبها هنا.")
 
             when {
@@ -314,10 +346,58 @@ private fun Summary(q: QuoteData, pickup: Boolean) {
                 else -> money(t.delivery) + (t.distanceKm?.let { " (${it} كم)" } ?: "")
             },
         )
+        if (t.giftWrap > 0) SumRow("تغليف هدية", money(t.giftWrap))
         Spacer(Modifier.height(4.dp))
         SumRow("الإجمالي", money(t.total), strong = true)
         if (!pickup && t.deliveryEstimated) {
             Text("ابعت لوكيشنك والسعر يتحسب بالظبط.", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
+        }
+    }
+}
+
+/** «ابعته هدية»: اسم ورقم المستلم ورسالة للكارت. */
+@Composable
+private fun GiftBox(
+    on: Boolean, onToggle: (Boolean) -> Unit,
+    name: String, onName: (String) -> Unit,
+    phone: String, onPhone: (String) -> Unit,
+    message: String, onMessage: (String) -> Unit,
+    wrapFee: Int,
+    errors: Map<String, String>,
+) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .border(1.dp, if (on) Badr.Brass else Badr.LineStrong, RoundedCornerShape(16.dp))
+            .background(if (on) Badr.Shell2 else Badr.Paper)
+            .animateContentSize(tween(Motion.MEDIUM, easing = Motion.Emphasized))
+            .padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onToggle(!on) }.testTag("gift-toggle")) {
+            Text("🎁", fontSize = 20.sp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("ابعته هدية لحد بتحبه", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    if (wrapFee > 0) "تغليف هدية ${money(wrapFee)}" else "تغليف هدية ببلاش",
+                    style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft,
+                )
+            }
+            Switch(
+                checked = on, onCheckedChange = onToggle,
+                colors = SwitchDefaults.colors(checkedTrackColor = Badr.Flame, checkedThumbColor = Badr.Paper),
+            )
+        }
+        if (on) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "هنوصّلها على العنوان اللي فوق من غير أي أسعار جوه العلبة، وهنكلمك تحوّل المبلغ (InstaPay أو محفظة) قبل ما نبعتها علشان المستلم مايدفعش حاجة.",
+                style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft,
+            )
+            Spacer(Modifier.height(10.dp))
+            Field(name, onName, "اسم المستلم", error = errors["gift_name"], maxLength = 60, tag = "gift-name")
+            Field(phone, onPhone, "موبايل المستلم", error = errors["gift_phone"], keyboard = KeyboardType.Phone, maxLength = 20, tag = "gift-phone", hint = "علشان المندوب يكلّمه.")
+            Field(message, onMessage, "رسالة على الكارت — اختياري", lines = 2, maxLength = 200, tag = "gift-message")
+            errors["fulfilment"]?.let { Text(it, color = Badr.Ember, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
@@ -413,7 +493,12 @@ fun DoneScreen(token: String, openTrack: () -> Unit, goHome: () -> Unit) {
                 SumRow("رقم الطلب", o.ref)
                 SumRow("الفرع", o.branchName)
                 SumRow("الاستلام", if (o.fulfilment == "pickup") "من الفرع" else "توصيل")
+                if (o.giftWrap > 0) SumRow("تغليف هدية", money(o.giftWrap))
                 SumRow("الإجمالي", money(o.total), strong = true)
+                if (o.gift) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("🎁 هديتك في الطريق. هنكلمك تحوّل المبلغ قبل ما نبعتها، علشان المستلم مايدفعش حاجة.", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
+                }
                 Text("الدفع كاش عند الاستلام.", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
             }
         }

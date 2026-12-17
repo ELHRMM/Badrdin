@@ -25,8 +25,14 @@
         <dt><?= e(t('التوصيل')) ?><?= $order['distance_km'] !== null ? ' (' . e((string) $order['distance_km']) . ' كم)' : '' ?></dt>
         <dd><?= (int) $order['delivery'] > 0 ? e(money_l((int) $order['delivery'])) : 'مجاني' ?></dd>
       </div>
+      <?php if ((int) ($order['gift_wrap'] ?? 0) > 0): ?>
+        <div><dt><?= e(t('تغليف هدية', 'Gift wrap')) ?></dt><dd><?= e(money_l((int) $order['gift_wrap'])) ?></dd></div>
+      <?php endif; ?>
       <div class="sum-total"><dt><?= e(t('الإجمالي')) ?></dt><dd><?= e(money_l((int) $order['total'])) ?></dd></div>
     </dl>
+    <?php if ((int) ($order['gift'] ?? 0) === 1): ?>
+      <p class="done-fee">🎁 <?= e(t('هديتك لـ', 'Your gift for')) ?> <b><?= e((string) ($order['gift_name'] ?? '')) ?></b>. <?= e(t('هنكلمك تحوّل المبلغ قبل ما نبعتها، علشان هو مايدفعش حاجة.', 'We will call you to settle the payment first, so they pay nothing.')) ?></p>
+    <?php endif; ?>
     <?php if ((string) $order['fulfilment'] === 'delivery'): ?>
       <p class="done-fee"><?= e(t('سعر التوصيل اتحسب على حسب مكانك:')) ?> <b><?= (int) $order['delivery'] > 0 ? e(money_l((int) $order['delivery'])) : 'مجاني' ?></b></p>
     <?php endif; ?>

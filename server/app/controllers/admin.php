@@ -364,6 +364,18 @@ function admin_settings_save(): void
     setting_set('whatsapp_order_number', clean_text($_POST['whatsapp_order_number'] ?? '', 20));
     setting_set('maintenance', isset($_POST['maintenance']) ? '1' : '0');
 
+    // زيادة البيع
+    setting_set('ref_on', isset($_POST['ref_on']) ? '1' : '0');
+    setting_set('ref_kind', ($_POST['ref_kind'] ?? '') === 'fixed' ? 'fixed' : 'percent');
+    setting_set('ref_value', (string) max(1, min(50, (int) ($_POST['ref_value'] ?? 10))));
+    setting_set('ref_value_fixed', (string) max(0, money_input($_POST['ref_value_fixed'] ?? 0)));
+    setting_set('gift_on', isset($_POST['gift_on']) ? '1' : '0');
+    setting_set('gift_wrap_fee', (string) max(0, money_input($_POST['gift_wrap_fee'] ?? 0)));
+    setting_set('sub_on', isset($_POST['sub_on']) ? '1' : '0');
+    setting_set('sub_discount', (string) max(0, min(50, (int) ($_POST['sub_discount'] ?? 0))));
+    setting_set('low_on', isset($_POST['low_on']) ? '1' : '0');
+    setting_set('low_days_per_kg', (string) max(10, min(120, (int) ($_POST['low_days_per_kg'] ?? 40))));
+
     // وضع الافتتاح (صفحة العدّاد)
     $soonOn  = isset($_POST['soon']) ? '1' : '0';
     $soonAt  = clean_text($_POST['soon_at'] ?? '', 20);
@@ -1331,4 +1343,22 @@ function admin_push_send(): void
         flash('جوجل مقبلتش الإشعار. اتأكد من مفتاح Firebase وجرّب تاني.', 'warn');
     }
     redirect(r_raw('admin.push'));
+}
+
+/* ================= اشتراكات البن ================= */
+
+function admin_subs(): void
+{
+    $user = require_admin();
+    $rows = all(
+        "SELECT s.*, p.name AS product_name, p.unit AS product_unit, c.name AS customer_name, c.phone AS customer_phone
+           FROM subscriptions s
+           LEFT JOIN products p ON p.id = s.product_id
+           LEFT JOIN customers c ON c.id = s.customer_id
+          WHERE s.status <> 'cancelled'
+          ORDER BY s.status = 'active' DESC, s.next_at
+          LIMIT 500"
+    );
+    $active = count(array_filter($rows, static fn ($r) => $r['status'] === 'active'));
+    render('admin/subs', ['user' => $user, 'title' => 'اشتراكات البن', 'rows' => $rows, 'active' => $active], 'admin/layout');
 }

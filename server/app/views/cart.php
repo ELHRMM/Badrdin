@@ -96,7 +96,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
 
   <?php if (!empty($withIt)): ?>
     <section class="with-it" aria-labelledby="with-it-h">
-      <h2 id="with-it-h"><?= e(t('دايمًا بيتطلب مع')) ?></h2>
+      <h2 id="with-it-h"><?= e(t('ناس كتير بتاخد معاه', 'People also add')) ?></h2>
       <ul class="wi-list">
         <?php foreach (array_slice($withIt, 0, 4) as $p): ?>
           <?php $qty = default_qty($p); $img = product_image($p); ?>
@@ -126,6 +126,19 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
   <?php endif; ?>
 
   <aside class="summary">
+    <?php if ($freeOver > 0): ?>
+      <?php $fbPct = min(100, (int) floor(max(0, $afterCut) * 100 / $freeOver)); ?>
+      <div class="free-bar<?= $freeNow ? ' is-done' : '' ?>">
+        <p>
+          <?php if ($freeNow): ?>
+            🎉 <?= e(t('التوصيل بقى ببلاش', 'Delivery is now free')) ?>
+          <?php else: ?>
+            <?= e(t('فاضلك', 'Add')) ?> <b><?= e(money_short_l($freeOver - $afterCut)) ?></b> <?= e(t('وتوصيلك يبقى ببلاش', 'more for free delivery')) ?>
+          <?php endif; ?>
+        </p>
+        <progress max="100" value="<?= $fbPct ?>" aria-label="<?= e(t('التوصيل المجاني', 'Free delivery')) ?>"><?= $fbPct ?>%</progress>
+      </div>
+    <?php endif; ?>
     <h2><?= e(t('الحساب')) ?></h2>
     <dl>
       <div><dt><?= e(t('المنتجات')) ?></dt><dd data-sum-items><?= e(money_l($subtotal)) ?></dd></div>

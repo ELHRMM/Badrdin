@@ -19,6 +19,7 @@ if ($isOwner) {
     $items['admin.banners']  = 'بانرات العروض';
     $items['admin.coupons']  = 'أكواد الخصم';
     $items['admin.push']     = 'إشعارات الموبايل';
+    $items['admin.subs']     = 'اشتراكات البن';
     $items['admin.users']    = 'المستخدمين';
     $items['admin.messages'] = 'سجل الرسائل';
     $items['admin.settings'] = 'الإعدادات والتأكيد';

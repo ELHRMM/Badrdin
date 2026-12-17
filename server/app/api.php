@@ -351,8 +351,13 @@ function api_order(array $o, bool $withItems = false): array
         'created_at'  => (int) $o['created_at'],
         'eta_seconds' => $remaining,
         'eta_text'    => $remaining !== null ? eta_text($remaining) : null,
+        'gift'        => (int) ($o['gift'] ?? 0) === 1,
+        'gift_wrap'   => (int) ($o['gift_wrap'] ?? 0),
+        'sub'         => !empty($o['sub_id']),
     ];
     if ($withItems) {
+        $out['gift_name']    = !empty($o['gift']) && $o['gift_name'] !== null ? (string) $o['gift_name'] : null;
+        $out['gift_message'] = !empty($o['gift']) && $o['gift_message'] !== null ? (string) $o['gift_message'] : null;
         $out['customer'] = (string) $o['customer'];
         $out['address']  = $o['address'] !== null ? (string) $o['address'] : null;
         $out['items'] = array_map(static fn(array $i) => [
@@ -385,6 +390,7 @@ function api_me(array $c): array
         'lat'     => is_numeric($c['lat'] ?? null) ? (float) $c['lat'] : null,
         'lng'     => is_numeric($c['lng'] ?? null) ? (float) $c['lng'] : null,
         'orders_count' => (int) $c['orders_count'],
+        'ref_code' => ref_on() ? ref_code_for((int) $c['id']) : null,
         'loyalty' => [
             'on'      => loyalty_on(),
             'stamps'  => (int) $c['stamps'],

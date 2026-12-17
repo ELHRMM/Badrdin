@@ -148,6 +148,33 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
         </div>
       </div>
 
+      <?php if (gift_on()): ?>
+        <?php $giftOld = old('gift') === '1'; $wrapFee = gift_wrap_fee(); ?>
+        <details class="gift-box"<?= $giftOld || isset($errors['gift_name']) || isset($errors['gift_phone']) ? ' open' : '' ?>>
+          <summary>🎁 <?= e(t('ابعته هدية لحد بتحبه', 'Send it as a gift')) ?></summary>
+          <label class="check">
+            <input type="checkbox" name="gift" value="1"<?= $giftOld ? ' checked' : '' ?>>
+            <span><?= e(t('أيوة، الطلب ده هدية', 'Yes, this order is a gift')) ?><?= $wrapFee > 0 ? ' — ' . e(t('تغليف هدية', 'gift wrap')) . ' ' . e(money_short_l($wrapFee)) : '' ?></span>
+          </label>
+          <p class="hint"><?= e(t('هنوصّلها على العنوان اللي فوق من غير أي أسعار جوه العلبة، وهنكلمك تحوّل المبلغ (InstaPay أو محفظة) قبل ما نبعتها علشان المستلم مايدفعش حاجة.', 'We deliver to the address above with no prices inside, and call you to pay first so the recipient pays nothing.')) ?></p>
+          <div class="field">
+            <label for="gift_name"><?= e(t('اسم اللي هتوصله الهدية', 'Recipient name')) ?></label>
+            <input id="gift_name" name="gift_name" maxlength="60" autocomplete="off" value="<?= e(old('gift_name')) ?>">
+            <?php if (isset($errors['gift_name'])): ?><p class="field-error"><?= e($errors['gift_name']) ?></p><?php endif; ?>
+          </div>
+          <div class="field">
+            <label for="gift_phone"><?= e(t('موبايله', 'Recipient phone')) ?></label>
+            <input id="gift_phone" name="gift_phone" type="tel" inputmode="numeric" maxlength="20" autocomplete="off" value="<?= e(old('gift_phone')) ?>" placeholder="01xxxxxxxxx">
+            <?php if (isset($errors['gift_phone'])): ?><p class="field-error"><?= e($errors['gift_phone']) ?></p><?php endif; ?>
+          </div>
+          <div class="field">
+            <label for="gift_message"><?= e(t('رسالة على الكارت', 'Card message')) ?> <span class="opt"><?= e(t('اختياري')) ?></span></label>
+            <textarea id="gift_message" name="gift_message" rows="2" maxlength="200" placeholder="<?= e(t('كل سنة وانت طيب يا صاحبي ☕', 'Happy birthday ☕')) ?>"><?= e(old('gift_message')) ?></textarea>
+          </div>
+          <?php if (isset($errors['fulfilment'])): ?><p class="field-error"><?= e($errors['fulfilment']) ?></p><?php endif; ?>
+        </details>
+      <?php endif; ?>
+
       <div class="field">
         <label for="note"><?= e(t('أي ملاحظة')) ?> <span class="opt"><?= e(t('اختياري')) ?></span></label>
         <textarea id="note" name="note" rows="2" maxlength="300" placeholder="<?= e(t('اطحنوا البن ناعم، أو ميعاد يناسبك للتوصيل')) ?>"><?= e(old('note')) ?></textarea>

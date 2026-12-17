@@ -113,7 +113,7 @@ object Push {
         val s = raw?.trim() ?: return null
         return when {
             s.isEmpty() -> "home"
-            s == "home" || s == "orders" -> s
+            s == "home" || s == "orders" || s == "subs" || s == "account" -> s
             Regex("^track/[A-Za-z0-9]{4,40}$").matches(s) -> s
             Regex("^product/[a-z0-9\\-]{1,80}$").matches(s) -> s
             Regex("^shop\\?cat=[a-z0-9\\-]{1,40}$").matches(s) -> s

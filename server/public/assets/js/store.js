@@ -642,3 +642,28 @@
       .then(function () { sel.disabled = false; });
   });
 }());
+
+/* نسخ رسالة «ادعي صاحبك» + تأكيد قبل الأزرار الخطيرة */
+(function () {
+  'use strict';
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var copy = t.closest('[data-copy]');
+    if (copy) {
+      ev.preventDefault();
+      var text = copy.getAttribute('data-copy') || '';
+      var done = function () { if (window.badrToast) { window.badrToast('اتنسخت ✓ ابعتها لصاحبك'); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { window.prompt('انسخ الرسالة:', text); });
+      } else {
+        window.prompt('انسخ الرسالة:', text);
+      }
+      return;
+    }
+    var warn = t.closest('button[data-confirm]');
+    if (warn && !window.confirm(warn.getAttribute('data-confirm') || '')) {
+      ev.preventDefault();
+    }
+  });
+}());

@@ -91,6 +91,8 @@ $routes = [
     'orders'             => 'page_orders',
     'profile'            => 'page_profile',
     'delete'             => 'page_delete_account',
+    'sub.create'         => 'action_sub_create',
+    'sub.update'         => 'action_sub_update',
 
     'admin'              => 'admin_dashboard',
     'admin.login'        => 'admin_login',
@@ -132,6 +134,7 @@ $routes = [
     'admin.coupon.del'   => 'admin_coupon_delete',
     'admin.alerts'       => 'admin_alerts',
     'admin.push'         => 'admin_push',
+    'admin.subs'         => 'admin_subs',
     'admin.push.send'    => 'admin_push_send',
     'admin.users'        => 'admin_users',
     'admin.user.save'    => 'admin_user_save',

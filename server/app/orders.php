@@ -15,11 +15,18 @@ function order_create(array $customer, array $lines, int $branch): array
 {
     $subtotal = cart_subtotal($lines);
     $coupon   = $customer['coupon'] ?? null;
+    // كود صاحبك: أول طلب بس ومش لصاحب الكود — بنتأكد هنا تاني لحظة التسجيل
+    if ($coupon !== null && !empty($coupon['referrer_id']) && !ref_eligible((string) $customer['phone'], (int) $coupon['referrer_id'])) {
+        $coupon = null;
+    }
+    $referrer = $coupon !== null && !empty($coupon['referrer_id']) ? (int) $coupon['referrer_id'] : null;
+    $gift     = $customer['gift'] ?? null;
+    $wrap     = $gift !== null ? gift_wrap_fee() : 0;
     $discount = $coupon !== null ? coupon_amount($coupon, $subtotal) : 0;
     $lat      = isset($customer['lat']) ? (float) $customer['lat'] : null;
     $lng      = isset($customer['lng']) ? (float) $customer['lng'] : null;
     [$fee, $km] = delivery_fee($branch, $subtotal - $discount, $customer['fulfilment'], $lat, $lng);
-    $total    = max(0, $subtotal - $discount) + $fee;
+    $total    = max(0, $subtotal - $discount) + $fee + $wrap;
     $now      = now();
     $token    = order_token();
     $ref      = order_ref();
@@ -28,7 +35,7 @@ function order_create(array $customer, array $lines, int $branch): array
     try {
         // حجز الكوبون أول حاجة وبشرط في نفس الجملة: لو خلص نصيبه،
         // الطلب يعدّي من غير خصم بدل ما نفس الكود يتصرف أكتر من مرة
-        if ($coupon !== null) {
+        if ($coupon !== null && (int) ($coupon['id'] ?? 0) > 0) {
             $claimed = q(
                 'UPDATE coupons SET used_count = used_count + 1 WHERE id = ? AND (max_uses = 0 OR used_count < max_uses)',
                 [(int) $coupon['id']]
@@ -37,7 +44,7 @@ function order_create(array $customer, array $lines, int $branch): array
                 $coupon   = null;
                 $discount = 0;
                 [$fee, $km] = delivery_fee($branch, $subtotal, $customer['fulfilment'], $lat, $lng);
-                $total = $subtotal + $fee;
+                $total = $subtotal + $fee + $wrap;
             }
         }
 
@@ -54,6 +61,16 @@ function order_create(array $customer, array $lines, int $branch): array
             ]
         );
         $orderId = last_id();
+        if ($referrer !== null || $gift !== null || !empty($customer['sub_id'])) {
+            q(
+                'UPDATE orders SET referrer_id = ?, gift = ?, gift_name = ?, gift_phone = ?, gift_message = ?, gift_wrap = ?, sub_id = ? WHERE id = ?',
+                [
+                    $referrer, $gift !== null ? 1 : 0, $gift['name'] ?? null, $gift['phone'] ?? null,
+                    ($gift['message'] ?? '') !== '' ? $gift['message'] : null, $wrap,
+                    !empty($customer['sub_id']) ? (int) $customer['sub_id'] : null, $orderId,
+                ]
+            );
+        }
 
         foreach ($lines as $l) {
             $p = $l['product'];
@@ -167,6 +184,10 @@ function order_set_status(int $orderId, string $status, string $actor, string $n
                 audit($actor, 'loyalty_stamp', $order['ref'] . ' ← ختم للعميل');
             }
         }
+    }
+
+    if ($status === 'done') {
+        ref_reward_on_done($order, $actor);
     }
 
     // إرجاع الكميات عند الإلغاء

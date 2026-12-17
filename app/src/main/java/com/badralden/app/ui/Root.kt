@@ -140,6 +140,8 @@ private fun MainShell(snack: SnackbarHostState, onGateClosed: () -> Unit) {
             when (o) {
                 "home" -> nav.goTab("home")
                 "orders" -> if (app.loggedIn.value) nav.navigate("orders") else nav.goTab("account")
+                "subs" -> if (app.loggedIn.value) nav.navigate("subs") else nav.goTab("account")
+                "account" -> nav.goTab("account")
                 else -> nav.navigate(o) { launchSingleTop = true }
             }
         }
@@ -284,6 +286,7 @@ private fun BadrNav(nav: NavHostController, onGateClosed: () -> Unit) {
                 onBack = { nav.popBackStack() },
                 openProduct = { nav.navigate("product/$it") },
                 openCart = { nav.goTab("cart") },
+                openSubscribe = { nav.navigate("subscribe/$it") },
                 say = say, onApiError = onApiError,
             )
         }
@@ -340,7 +343,20 @@ private fun BadrNav(nav: NavHostController, onGateClosed: () -> Unit) {
                 openDelete = { nav.navigate("delete") },
                 openTrack = { nav.navigate("trackfind") },
                 openBranches = { nav.navigate("branches") },
+                openSubs = { nav.navigate("subs") },
                 say = say,
+            )
+        }
+        composable("subs") {
+            SubsScreen(onBack = { nav.popBackStack() }, openShop = { nav.goTab("shop") }, say = say, onApiError = onApiError)
+        }
+        composable("subscribe/{slug}", arguments = listOf(navArgument("slug") { type = NavType.StringType })) { e ->
+            SubscribeScreen(
+                slug = e.arguments?.getString("slug").orEmpty(),
+                onBack = { nav.popBackStack() },
+                openAuth = { nav.navigate("auth?tab=login") },
+                onDone = { nav.navigate("subs") { popUpTo("subscribe/{slug}") { inclusive = true } } },
+                say = say, onApiError = onApiError,
             )
         }
         composable("auth?tab={tab}", arguments = listOf(navArgument("tab") { type = NavType.StringType; defaultValue = "login" })) { e ->

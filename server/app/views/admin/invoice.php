@@ -80,8 +80,30 @@ $fulfil = $order['fulfilment'] === 'pickup' ? 'استلام من الفرع' : '
       <div class="row"><span>خصم <?= e((string) ($order['coupon'] ?? '')) ?></span><b>− <?= e(money((int) $order['discount'])) ?></b></div>
     <?php endif; ?>
     <div class="row"><span>التوصيل</span><b><?= (int) $order['delivery'] > 0 ? e(money((int) $order['delivery'])) : 'مجانًا' ?></b></div>
+    <?php if ((int) ($order['gift_wrap'] ?? 0) > 0): ?>
+      <div class="row"><span>تغليف هدية</span><b><?= e(money((int) $order['gift_wrap'])) ?></b></div>
+    <?php endif; ?>
     <div class="row total"><span>الإجمالي</span><b><?= e(money((int) $order['total'])) ?></b></div>
   </section>
+
+  <?php if ((int) ($order['gift'] ?? 0) === 1): ?>
+    <section class="inv-note">
+      <h2>🎁 هدية — الفاتورة دي للمحل بس، متتحطش في العلبة</h2>
+      <p><b>المستلم:</b> <?= e((string) ($order['gift_name'] ?? '')) ?> — <span dir="ltr"><?= e((string) ($order['gift_phone'] ?? '')) ?></span></p>
+      <p>المبلغ بيتحصّل من المرسل، مش من المستلم.</p>
+    </section>
+    <section class="inv-gift-card">
+      <p class="cut">✂ قص الكارت ده وحطه مع الهدية</p>
+      <div class="card">
+        <p class="to">إلى <?= e((string) ($order['gift_name'] ?? '')) ?></p>
+        <?php if (!empty($order['gift_message'])): ?>
+          <p class="msg"><?= nl2br(e((string) $order['gift_message'])) ?></p>
+        <?php endif; ?>
+        <p class="from">من <?= e((string) $order['customer']) ?> 🧡</p>
+        <p class="brand">محمصة بدر الدين</p>
+      </div>
+    </section>
+  <?php endif; ?>
 
   <?php if (!empty($order['note'])): ?>
     <section class="inv-note">

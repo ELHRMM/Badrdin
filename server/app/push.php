@@ -224,7 +224,7 @@ function push_message(string $title, string $body, string $open, string $channel
             'notification' => [
                 'channel_id' => $channel,
                 'icon'       => 'ic_stat_badr',
-                'color'      => '#E07A2E',
+                'color'      => '#ED6A1E',
                 'tag'        => $channel === 'orders' ? 'order-' . substr(hash('sha256', $open), 0, 12) : null,
             ],
         ],

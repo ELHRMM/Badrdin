@@ -46,6 +46,21 @@ data class Links(
 data class Range(val min: Int = 0, val max: Int = 0)
 
 @Serializable
+data class SubInterval(val days: Int, val label: String)
+
+/** مفاتيح «زيادة البيع» من لوحة الإدارة. */
+@Serializable
+data class Growth(
+    @SerialName("ref_on") val refOn: Boolean = false,
+    @SerialName("ref_reward") val refReward: String = "",
+    @SerialName("gift_on") val giftOn: Boolean = false,
+    @SerialName("gift_wrap_fee") val giftWrapFee: Int = 0,
+    @SerialName("sub_on") val subOn: Boolean = false,
+    @SerialName("sub_discount") val subDiscount: Int = 0,
+    @SerialName("sub_intervals") val subIntervals: List<SubInterval> = emptyList(),
+)
+
+@Serializable
 data class AppConfig(
     val branches: List<Branch> = emptyList(),
     val hours: Hours = Hours(),
@@ -64,6 +79,7 @@ data class AppConfig(
     val links: Links = Links(),
     @SerialName("min_app_version") val minAppVersion: Int = 1,
     val tiles: Boolean = false,
+    val growth: Growth = Growth(),
 )
 
 @Serializable
@@ -162,6 +178,7 @@ data class Totals(
     val total: Int = 0,
     @SerialName("min_order") val minOrder: Int = 0,
     @SerialName("meets_min") val meetsMin: Boolean = true,
+    @SerialName("gift_wrap") val giftWrap: Int = 0,
 )
 
 @Serializable
@@ -215,6 +232,11 @@ data class Order(
     @SerialName("eta_text") val etaText: String? = null,
     val customer: String? = null,
     val address: String? = null,
+    val gift: Boolean = false,
+    @SerialName("gift_wrap") val giftWrap: Int = 0,
+    @SerialName("gift_name") val giftName: String? = null,
+    @SerialName("gift_message") val giftMessage: String? = null,
+    val sub: Boolean = false,
     val items: List<OrderItem> = emptyList(),
     val events: List<OrderEvent> = emptyList(),
 )
@@ -239,6 +261,7 @@ data class Me(
     val lng: Double? = null,
     @SerialName("orders_count") val ordersCount: Int = 0,
     val loyalty: MeLoyalty = MeLoyalty(),
+    @SerialName("ref_code") val refCode: String? = null,
 )
 
 @Serializable
@@ -272,3 +295,25 @@ data class CartItem(
     val image: String? = null,
     val mark: String = "",
 )
+
+/** اشتراك بن. */
+@Serializable
+data class Sub(
+    val id: Int,
+    val label: String,
+    @SerialName("product_slug") val productSlug: String = "",
+    val branch: Int = 1,
+    @SerialName("branch_name") val branchName: String = "",
+    @SerialName("every_days") val everyDays: Int = 21,
+    @SerialName("every_label") val everyLabel: String = "",
+    val fulfilment: String = "delivery",
+    val status: String = "active",
+    @SerialName("next_at") val nextAt: Long = 0,
+    @SerialName("next_text") val nextText: String = "",
+)
+
+@Serializable
+data class SubsData(val subs: List<Sub> = emptyList(), val discount: Int = 0, val message: String? = null, val id: Int? = null)
+
+/** بيانات الهدية اللي بتتبعت مع الطلب. */
+data class GiftInput(val name: String, val phone: String, val message: String)
