@@ -6,7 +6,7 @@ mkdir -p "$dest"
 base=https://raw.githubusercontent.com/google/fonts/main/ofl
 fetch() {
   curl -fsSL --retry 4 -o "$dest/$(basename "$1")" "$base/$1"
-  head -c 4 "$dest/$(basename "$1")" | od -An -tx1 | grep -qE "00 01 00 00|4f 54 54 4f|74 72 75 65" || { echo "bad font $1"; exit 1; }
+  head -c 4 "$dest/$(basename "$1")" | xxd -p | grep -qE "^(00010000|4f54544f|74727565)$" || { echo "bad font $1"; exit 1; }
 }
 for f in almarai/Almarai-Regular.ttf almarai/Almarai-Bold.ttf almarai/Almarai-ExtraBold.ttf \
          ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf \

@@ -84,7 +84,7 @@ jobs:
           grep -q "TEST SUCCEEDED" ci-out/ios/test.log
 
       - name: Release build on the live site (must open without crashing)
-        if: always()
+        if: ${{ !cancelled() && env.UDID != '' }}
         run: |
           set -o pipefail
           xcodebuild build -project ios/Badr.xcodeproj -scheme Badr -configuration Release \
