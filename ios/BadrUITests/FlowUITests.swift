@@ -73,6 +73,23 @@ final class FlowUITests: XCTestCase {
         dismissKeyboard()
     }
 
+    /// خانات الباسورد: حرف حرف، ونتأكد إن العدد مظبوط (الكتابة السريعة فيها بتضيّع حروف).
+    private func typeSecret(_ id: String, _ text: String) {
+        let e = el(id)
+        for attempt in 0..<3 {
+            tap(e, id)
+            if attempt > 0 { e.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40)) }
+            for ch in text {
+                e.typeText(String(ch))
+                Thread.sleep(forTimeInterval: 0.12)
+            }
+            let n = (e.value as? String)?.count ?? 0
+            dismissKeyboard()
+            if n == text.count { return }
+        }
+        XCTFail("الباسورد ماتكتبش صح في \(id)")
+    }
+
     private func tab(_ label: String) {
         let b = app.tabBars.buttons[label]
         wait(b, 10, "tab \(label)")
@@ -222,8 +239,8 @@ final class FlowUITests: XCTestCase {
         tap("open-register")
         type("r-name", "عميل تجريبي")
         type("r-phone", "01198765432")
-        type("r-pass", "secret123")
-        type("r-confirm", "secret123")
+        typeSecret("r-pass", "secret123")
+        typeSecret("r-confirm", "secret123")
         tap("r-terms")
         tap("r-go")
         wait("hello", 30)
@@ -265,7 +282,7 @@ final class FlowUITests: XCTestCase {
         tap("m-delete")
         wait("delete-screen")
         shot("14-delete")
-        type("del-pass", "secret123")
+        typeSecret("del-pass", "secret123")
         tap("del-sure")
         tap("del-go")
         wait("open-register", 30)

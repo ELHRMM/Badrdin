@@ -5,6 +5,7 @@ on:
     paths-ignore:
       - 'ios/**'
       - '.github/workflows/ios.yml'
+      - '.github/workflows/ios-release.yml'
   workflow_dispatch:
 permissions:
   contents: write

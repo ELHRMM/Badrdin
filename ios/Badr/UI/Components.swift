@@ -121,13 +121,11 @@ struct Flow: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         // SwiftUI بيعكس الترتيب لوحده في العربي، فبنرصّ من البداية عادي
-        let rtl = false
         var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
         for v in subviews {
             let s = v.sizeThatFits(.unspecified)
             if x > 0 && x + s.width > bounds.width { x = 0; y += rowH + spacing; rowH = 0 }
-            let px = rtl ? bounds.maxX - x - s.width : bounds.minX + x
-            v.place(at: CGPoint(x: px, y: bounds.minY + y), proposal: ProposedViewSize(s))
+            v.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y), proposal: ProposedViewSize(s))
             x += s.width + spacing
             rowH = max(rowH, s.height)
         }

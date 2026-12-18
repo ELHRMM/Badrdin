@@ -23,7 +23,7 @@ struct BadrApp: App {
             RootView()
                 .environmentObject(app)
                 .environment(\.layoutDirection, .rightToLeft)
-                .environment(\.locale, Locale(identifier: "ar_EG"))
+                .environment(\.locale, Locale(identifier: "ar_EG@numbers=latn"))
                 .preferredColorScheme(.light)
                 .tint(Badr.flame)
                 .onAppear {
