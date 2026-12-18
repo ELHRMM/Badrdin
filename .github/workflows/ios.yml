@@ -103,6 +103,12 @@ jobs:
         if: always()
         run: |
           xcrun xcresulttool export attachments --path build/tests.xcresult --output-path ci-out/ios/attachments 2>/dev/null || true
+          # فيديو الاختبار بيبقى كبير: نصغّره لو ينفع، وأي حاجة فوق ٩٠ ميجا مش هتترفع
+          for v in ci-out/ios/attachments/*.mp4; do
+            [ -f "$v" ] || continue
+            avconvert --source "$v" --preset PresetHEVC1920x1080 --output "${v%.mp4}-small.mp4" --replace > /dev/null 2>&1 && rm -f "$v" || true
+          done
+          find ci-out -type f -size +90M -print -delete
           xcrun xcresulttool get test-results summary --path build/tests.xcresult > ci-out/ios/summary.json 2>/dev/null || true
           ls ci-out/ios/shots | head -50
 

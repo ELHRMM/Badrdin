@@ -33,7 +33,8 @@ final class FlowUITests: XCTestCase {
     private func wait(_ e: XCUIElement, _ t: TimeInterval = 20, _ what: String) -> XCUIElement {
         if !e.waitForExistence(timeout: t) {
             shot("zz-failure-\(what)")
-            XCTFail("مالقيناش \(what)")
+            let texts = app.staticTexts.allElementsBoundByIndex.prefix(40).map(\.label).joined(separator: " | ")
+            XCTFail("مالقيناش \(what) — على الشاشة: \(texts)")
         }
         return e
     }
@@ -132,6 +133,14 @@ final class FlowUITests: XCTestCase {
     // MARK: - الجولة
 
     func testJourney() {
+        // أي سؤال من النظام (حفظ كلمة المرور وغيره): «مش دلوقتي»
+        addUIInterruptionMonitor(withDescription: "system") { alert in
+            for label in ["Not Now", "ليس الآن", "Don’t Allow", "عدم السماح", "Cancel", "إلغاء"] where alert.buttons[label].exists {
+                alert.buttons[label].tap()
+                return true
+            }
+            return false
+        }
         app.launch()
 
         // ١. الرئيسية

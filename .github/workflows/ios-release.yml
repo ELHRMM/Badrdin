@@ -1,0 +1,120 @@
+name: ios-release
+# رفع نسخة الآيفون على App Store Connect (TestFlight) — بيشتغل بس لما تدوس Run workflow.
+# محتاج الأسرار دي في Settings → Secrets and variables → Actions:
+#   APPLE_TEAM_ID           رقم الفريق (Membership details في developer.apple.com)
+#   ASC_KEY_ID              Key ID بتاع مفتاح App Store Connect API
+#   ASC_ISSUER_ID           Issuer ID من نفس الصفحة
+#   ASC_KEY_P8              محتوى ملف AuthKey_XXXX.p8 كله
+#   GOOGLE_SERVICE_INFO_PLIST  (اختياري) ملف Firebase بتاع الآيفون — من غيره التطبيق بيشتغل من غير إشعارات
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'رقم النسخة اللي بيظهر في المتجر'
+        required: true
+        default: '1.0.0'
+permissions:
+  contents: read
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$TEAM" ] || missing="$missing APPLE_TEAM_ID"
+          [ -n "$KID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ISS" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$P8" ] || missing="$missing ASC_KEY_P8"
+          if [ -n "$missing" ]; then echo "::error::ناقص:$missing"; exit 1; fi
+
+      - name: Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
+      - name: Fonts and Firebase file
+        env:
+          GSI: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          bash ios/ci/fonts.sh
+          if [ -n "$GSI" ]; then
+            printf '%s' "$GSI" > ios/Badr/Resources/GoogleService-Info.plist
+            plutil -lint ios/Badr/Resources/GoogleService-Info.plist
+            /usr/libexec/PlistBuddy -c "Print :BUNDLE_ID" ios/Badr/Resources/GoogleService-Info.plist
+          else
+            echo "::warning::مفيش ملف Firebase — النسخة هتطلع من غير إشعارات"
+          fi
+
+      - name: Generate project
+        run: |
+          brew install xcodegen > /dev/null
+          cd ios && xcodegen generate
+
+      - name: API key
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$P8" > ~/.appstoreconnect/private_keys/AuthKey_$KID.p8
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_$KID.p8
+
+      - name: Archive (signed)
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          BUILD=$(( 100 + ${{ github.run_number }} ))
+          xcodebuild archive -project ios/Badr.xcodeproj -scheme Badr -configuration Release \
+            -destination generic/platform=iOS -archivePath build/Badr.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="${{ inputs.version }}" CURRENT_PROJECT_VERSION="$BUILD" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_$KID.p8 \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" 2>&1 | tee archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
+          grep -q "ARCHIVE SUCCEEDED" archive.log
+          echo "version ${{ inputs.version }} build $BUILD"
+
+      - name: Upload to App Store Connect
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          cat > ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath build/Badr.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_$KID.p8 \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" 2>&1 | tee export.log | grep -E "error:|EXPORT (SUCCEEDED|FAILED)|Upload" || true
+          grep -q "EXPORT SUCCEEDED" export.log
+
+      - name: Clean up key
+        if: always()
+        run: rm -rf ~/.appstoreconnect
