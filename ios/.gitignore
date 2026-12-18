@@ -1,0 +1,8 @@
+Badr.xcodeproj/
+Badr/Resources/Fonts/
+Badr/Resources/Licenses/
+Badr/Resources/Info.plist
+Badr/Resources/Badr.entitlements
+BadrUITests/Info.plist
+build/
+DerivedData/

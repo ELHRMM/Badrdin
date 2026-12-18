@@ -1,0 +1,118 @@
+name: ios
+on:
+  push:
+    branches: [android]
+    paths:
+      - 'ios/**'
+      - 'server/**'
+      - 'ci/server_setup.php'
+      - 'ci/router.php'
+      - 'ci/otp_helper.py'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
+          mkdir -p ci-out/ios/shots
+          xcodebuild -version | tee ci-out/ios/xcode.txt
+          xcrun simctl list runtimes | tee -a ci-out/ios/xcode.txt
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, mbstring, gd, curl, zip
+
+      - name: Fonts
+        run: bash ios/ci/fonts.sh
+
+      - name: Generate project
+        run: |
+          brew install xcodegen > /dev/null
+          cd ios && xcodegen generate
+          xcodebuild -resolvePackageDependencies -project Badr.xcodeproj -scheme Badr -clonedSourcePackagesDirPath ../spm | tail -5
+
+      - name: Release archive (device, unsigned) — must compile clean
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/Badr.xcodeproj -scheme Badr -configuration Release \
+            -destination generic/platform=iOS -archivePath build/Badr.xcarchive \
+            -clonedSourcePackagesDirPath spm \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci-out/ios/archive.log | grep -E "error:|warning: .*Badr/|ARCHIVE (SUCCEEDED|FAILED)" || true
+          grep -q "ARCHIVE SUCCEEDED" ci-out/ios/archive.log
+          ls build/Badr.xcarchive/Products/Applications/
+          plutil -p build/Badr.xcarchive/Products/Applications/Badr.app/Info.plist > ci-out/ios/release-info.txt
+          du -sh build/Badr.xcarchive/Products/Applications/Badr.app | tee -a ci-out/ios/release-info.txt
+
+      - name: Test server
+        run: |
+          php ci/server_setup.php
+          nohup php -S 127.0.0.1:8081 -t server/public ci/router.php > ci-out/ios/php.log 2>&1 &
+          nohup python3 ci/otp_helper.py server/storage/badr.sqlite > ci-out/ios/otp.log 2>&1 &
+          sleep 2
+          curl -s http://127.0.0.1:8081/api/v1/config | head -c 200; echo
+
+      - name: Simulator
+        run: |
+          UDID=$(bash ios/ci/pick_sim.sh)
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          cat /tmp/sim-name.txt | tee ci-out/ios/simulator.txt
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+
+      - name: UI journey (screenshots)
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SHOTS_DIR="$PWD/ci-out/ios/shots" TEST_RUNNER_OTP_DB="$PWD/server/storage/badr.sqlite" xcodebuild test -project ios/Badr.xcodeproj -scheme Badr \
+            -destination "id=$UDID" -resultBundlePath build/tests.xcresult \
+            -clonedSourcePackagesDirPath spm \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+            2>&1 | tee ci-out/ios/test.log | grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)|XCTAssert|failed" || true
+          grep -q "TEST SUCCEEDED" ci-out/ios/test.log
+
+      - name: Release build on the live site (must open without crashing)
+        if: always()
+        run: |
+          set -o pipefail
+          xcodebuild build -project ios/Badr.xcodeproj -scheme Badr -configuration Release \
+            -destination "id=$UDID" -derivedDataPath build/rel -clonedSourcePackagesDirPath spm \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= 2>&1 | tail -3
+          APP=$(ls -d build/rel/Build/Products/Release-iphonesimulator/Badr.app)
+          xcrun simctl uninstall "$UDID" com.badralden.app || true
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" com.badralden.app -AppleLanguages "(ar)" -AppleLocale ar_EG
+          sleep 25
+          xcrun simctl io "$UDID" screenshot ci-out/ios/shots/90-release-on-live-site.png
+          (xcrun simctl spawn "$UDID" launchctl list | grep -i badralden || echo "NOT RUNNING") | tee ci-out/ios/release-running.txt
+          find ~/Library/Logs/DiagnosticReports -name "Badr*" -newer ci-out/ios/xcode.txt 2>/dev/null | tee ci-out/ios/release-crashes.txt || true
+
+      - name: Collect
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path build/tests.xcresult --output-path ci-out/ios/attachments 2>/dev/null || true
+          xcrun xcresulttool get test-results summary --path build/tests.xcresult > ci-out/ios/summary.json 2>/dev/null || true
+          ls ci-out/ios/shots | head -50
+
+      - name: Publish results
+        if: always()
+        run: |
+          echo "${{ job.status }} $(date -u)" > ci-out/ios/STATUS.txt
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-results-ios
+          git rm -rfq --cached . > /dev/null
+          git add -f ci-out/ios
+          git commit -qm "ios ci ${{ github.sha }}"
+          git push -f origin ci-results-ios

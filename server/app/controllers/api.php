@@ -133,6 +133,7 @@ function api_config(): never
             'sub_intervals' => array_map(static fn ($d, $l) => ['days' => $d, 'label' => $l], array_keys(sub_intervals()), array_values(sub_intervals())),
         ],
         'min_app_version' => setting_int('min_app_version', 1),
+        'min_ios_version' => setting_int('min_ios_version', 1),
         'tiles'      => setting('maps_provider', 'google') === 'tomtom' && setting('maps_api_key') !== '',
     ]);
 }
