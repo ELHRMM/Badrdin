@@ -150,7 +150,8 @@ struct Field: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(F.label).foregroundStyle(Badr.ink)
             Group {
-                if secure {
+                // تحت الاختبار الآلي بس: خانة عادية (المحاكي بيضيّع الحروف المكتوبة آليًا في خانات الباسورد)
+                if secure && !isUITesting {
                     SecureField("", text: $text)
                 } else if lines > 1 {
                     TextField("", text: $text, axis: .vertical).lineLimit(lines...max(lines, 5))
