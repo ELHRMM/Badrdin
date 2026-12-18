@@ -1,0 +1,88 @@
+{
+  "BadrAPIBase" => "https://badralden.com/"
+  "BuildMachineOSBuild" => "25G342"
+  "CFBundleDevelopmentRegion" => "ar"
+  "CFBundleDisplayName" => "بدر الدين"
+  "CFBundleExecutable" => "Badr"
+  "CFBundleIcons" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIdentifier" => "com.badralden.app"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleLocalizations" => [
+    0 => "ar"
+  ]
+  "CFBundleName" => "بدر الدين"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "23F81a"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "26.5"
+  "DTSDKBuild" => "23F81a"
+  "DTSDKName" => "iphoneos26.5"
+  "DTXcode" => "2660"
+  "DTXcodeBuild" => "17F113"
+  "FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED" => true
+  "FirebaseAppDelegateProxyEnabled" => true
+  "FirebaseAutomaticScreenReportingEnabled" => false
+  "GOOGLE_ANALYTICS_ADID_COLLECTION_ENABLED" => false
+  "ITSAppUsesNonExemptEncryption" => false
+  "LSRequiresIPhoneOS" => true
+  "MinimumOSVersion" => "16.0"
+  "NSAccentColorName" => "AccentColor"
+  "NSAppTransportSecurity" => {
+    "NSAllowsArbitraryLoads" => false
+    "NSAllowsLocalNetworking" => true
+  }
+  "NSLocationWhenInUseUsageDescription" => "بنستخدم مكانك مرة واحدة بس لما تدوس «خد مكاني الحالي»، علشان نحسب سعر التوصيل والمندوب يوصلك على طول. مش بنتابع مكانك في الخلفية."
+  "UIAppFonts" => [
+    0 => "Almarai-Regular.ttf"
+    1 => "Almarai-Bold.ttf"
+    2 => "Almarai-ExtraBold.ttf"
+    3 => "IBMPlexSansArabic-Regular.ttf"
+    4 => "IBMPlexSansArabic-Medium.ttf"
+    5 => "IBMPlexSansArabic-SemiBold.ttf"
+    6 => "IBMPlexSansArabic-Bold.ttf"
+  ]
+  "UIApplicationSupportsIndirectInputEvents" => true
+  "UIBackgroundModes" => [
+    0 => "remote-notification"
+  ]
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+  "UILaunchScreen" => {
+    "UIColorName" => "LaunchBackground"
+    "UIImageName" => "LaunchLogo"
+    "UIImageRespectsSafeAreaInsets" => true
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UIRequiresFullScreen" => true
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+  ]
+  "UIUserInterfaceStyle" => "Light"
+}
+4.3M	build/Badr.xcarchive/Products/Applications/Badr.app
