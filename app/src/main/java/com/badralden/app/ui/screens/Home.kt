@@ -45,6 +45,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -198,25 +200,39 @@ private fun HomeHeader(branch: Int, branches: List<Pair<Int, String>>, onBranch:
 
 @Composable
 private fun StatusStrip(open: Boolean, hours: String, where: String) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(9.dp).clip(CircleShape).background(if (open) Badr.Olive else Badr.Ember))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            (if (open) "فاتحين دلوقتي" else "قافلين دلوقتي") + (if (hours.isNotBlank()) " — $hours" else ""),
-            style = MaterialTheme.typography.labelMedium, color = Badr.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (where.isNotBlank()) Text(where, style = MaterialTheme.typography.labelSmall, color = Badr.InkSoft, maxLines = 1)
+    // الحالة في سطر والمواعيد كاملة في سطر تحتها — مفيش حاجة بتتقص على الشاشات الصغيرة
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(9.dp).clip(CircleShape).background(if (open) Badr.Olive else Badr.Ember))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                if (open) "فاتحين دلوقتي" else "قافلين دلوقتي",
+                style = MaterialTheme.typography.labelLarge, color = if (open) Badr.Olive else Badr.Ember,
+                modifier = Modifier.weight(1f),
+            )
+            if (where.isNotBlank()) Text(where, style = MaterialTheme.typography.labelSmall, color = Badr.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (hours.isNotBlank()) {
+            Text(
+                "مواعيدنا $hours",
+                style = MaterialTheme.typography.labelMedium, color = Badr.InkSoft,
+                modifier = Modifier.padding(start = 17.dp, top = 2.dp),
+            )
+        }
     }
 }
 
-/** البانر بيتغيّر للي بعده كل ٥ ثواني — زي الموقع. */
+/**
+ * البانر بيتغيّر للي بعده كل ٥ ثواني — زي الموقع.
+ * المقاس بياخد نسبة الصورة نفسها (عرض ÷ طول) علشان الصورة تظهر كاملة على أي شاشة من غير ما تتقص.
+ */
 @Composable
 private fun Banners(list: List<Banner>, onTap: (Banner) -> Unit) {
     val pager = rememberPagerState { list.size }
+    // نسبة كل صورة أول ما تتحمّل؛ لحد ما تتحمّل بنفترض ١٢٠٠×٤٠٠ (المقاس المقترح في لوحة الإدارة)
+    val ratios = remember(list) { mutableStateMapOf<Int, Float>() }
+    val target = (ratios.values.minOrNull() ?: 3f).coerceIn(1f, 4f)
+    val ratio by animateFloatAsState(target, tween(280), label = "bannerRatio")
     LaunchedEffect(list.size) {
         if (list.size < 2) return@LaunchedEffect
         while (true) {
@@ -228,10 +244,16 @@ private fun Banners(list: List<Banner>, onTap: (Banner) -> Unit) {
         HorizontalPager(pager, contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 10.dp, modifier = Modifier.testTag("banners")) { i ->
             val b = list[i]
             Box(
-                Modifier.fillMaxWidth().aspectRatio(16f / 8f).clip(RoundedCornerShape(22.dp)).background(Badr.Shell2).clickable { onTap(b) },
+                Modifier.fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(22.dp)).background(Badr.Shell2).clickable { onTap(b) },
             ) {
                 if (b.image != null) {
-                    AsyncImage(b.image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    AsyncImage(
+                        b.image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit,
+                        onSuccess = { st ->
+                            val sz = st.painter.intrinsicSize
+                            if (sz.width > 0f && sz.height > 0f && sz.width.isFinite() && sz.height.isFinite()) ratios[i] = sz.width / sz.height
+                        },
+                    )
                 }
                 if (b.title.isNotBlank() || b.subtitle.isNotBlank()) {
                     Column(

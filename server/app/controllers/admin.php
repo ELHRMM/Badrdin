@@ -1332,6 +1332,10 @@ function admin_user_save(): void
                 redirect(r_raw('admin.users'));
             }
             q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $id]);
+            admin_keep_forget($id);   // الأجهزة اللي كانت داخلة بالباسورد القديم تطلع
+        }
+        if ($active === 0) {
+            admin_keep_forget($id);
         }
         audit((string) $user['username'], 'user_update', $username);
         flash('حدّثنا بيانات ' . $username . '.');
@@ -1364,6 +1368,9 @@ function admin_user_flip(): void
     }
     $on = (int) $row['active'] === 1 ? 0 : 1;
     q('UPDATE users SET active = ? WHERE id = ?', [$on, $id]);
+    if ($on === 0) {
+        admin_keep_forget($id);
+    }
     audit((string) $user['username'], 'user_flip', $row['username'] . ($on ? ' شغّال' : ' مقفول'));
     flash($on ? 'فتحنا الحساب.' : 'قفلنا الحساب.');
     redirect(r_raw('admin.users'));

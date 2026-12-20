@@ -49,34 +49,13 @@ private let pickupSteps = [("new", "استلمنا الطلب"), ("preparing", "
 
 struct OrderTimeline: View {
     let o: Order
-    @State private var left = -1
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Panel {
                 Text("طلب \(o.ref)").font(F.h2).accessibilityIdentifier("track-ref")
                 Text("فرع \(o.branchName) — \(arDate(o.createdAt))").font(F.small).foregroundStyle(Badr.inkSoft)
-                if o.status == "cancelled" {
-                    Notice(text: "الطلب ده اتلغى. لو فيه حاجة غلط كلّمنا على الفرع.").padding(.top, 10)
-                } else {
-                    let steps = o.fulfilment == "pickup" ? pickupSteps : flowSteps
-                    let idx = steps.firstIndex { $0.0 == o.status } ?? (o.status == "ready" ? 1 : 0)
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
-                            StepRow(index: i, label: s.1, done: i <= idx, now: i == idx && o.status != "done",
-                                    last: i == steps.count - 1, fill: i < idx)
-                        }
-                    }
-                    .padding(.top, 14)
-                    .accessibilityElement(children: .combine)
-                    if o.status == "shipping" && left >= 0 {
-                        Text("هيوصلك خلال \(etaText(left))").font(F.body(17, .bold)).foregroundStyle(Badr.flameDeep)
-                            .padding(.top, 12).accessibilityIdentifier("eta")
-                        let total = max(60, o.etaSeconds ?? 0)
-                        ProgressView(value: min(1, max(0, 1 - Double(left) / Double(total)))).tint(Badr.flame)
-                    }
-                }
+                StatusSteps(status: o.status, fulfilment: o.fulfilment, etaSeconds: o.etaSeconds).padding(.top, 4)
             }
             Panel {
                 Text("الأصناف").font(F.label)
@@ -98,9 +77,43 @@ struct OrderTimeline: View {
                 }
             }
         }
-        .onAppear { left = o.etaSeconds ?? -1 }
-        .onChange(of: o.etaSeconds) { v in left = v ?? -1 }
-        .onReceive(timer) { _ in if o.status == "shipping" && left > 0 { left -= 1 } }
+    }
+}
+
+/// مراحل الطلب + الوقت الفاضل لو خرج للتوصيل.
+struct StatusSteps: View {
+    let status: String
+    let fulfilment: String
+    let etaSeconds: Int?
+    @State private var left = -1
+    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if status == "cancelled" {
+                Notice(text: "الطلب ده اتلغى. لو فيه حاجة غلط كلّمنا على الفرع.")
+            } else {
+                let steps = fulfilment == "pickup" ? pickupSteps : flowSteps
+                let idx = steps.firstIndex { $0.0 == status } ?? (status == "ready" ? 1 : 0)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
+                        StepRow(index: i, label: s.1, done: i <= idx, now: i == idx && status != "done",
+                                last: i == steps.count - 1, fill: i < idx)
+                    }
+                }
+                .padding(.top, 10)
+                .accessibilityElement(children: .combine)
+                if status == "shipping" && left >= 0 {
+                    Text("هيوصلك خلال \(etaText(left))").font(F.body(17, .bold)).foregroundStyle(Badr.flameDeep)
+                        .padding(.top, 12).accessibilityIdentifier("eta")
+                    let total = max(60, etaSeconds ?? 0)
+                    ProgressView(value: min(1, max(0, 1 - Double(left) / Double(total)))).tint(Badr.flame)
+                }
+            }
+        }
+        .onAppear { left = etaSeconds ?? -1 }
+        .onChange(of: etaSeconds) { v in left = v ?? -1 }
+        .onReceive(timer) { _ in if status == "shipping" && left > 0 { left -= 1 } }
     }
 }
 
@@ -153,39 +166,64 @@ private struct StepRow: View {
     }
 }
 
-/// تتبع برقم الطلب + رقم الموبايل.
+/// تتبع برقم الموبايل بس — حالة الطلبات الشغالة، وبتتحدّث لوحدها.
+/// السيرفر مابيرجّعش عنوان ولا أسماء ولا أصناف هنا.
 struct TrackFindScreen: View {
     @EnvironmentObject var app: AppState
-    @State private var ref = ""
     @State private var phone = ""
     @State private var busy = false
     @State private var error: String?
+    @State private var shown = ""
+    @State private var orders: [PhoneOrder]?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("اكتب رقم الطلب اللي وصلك (زي BD261216-AB12) والموبايل اللي طلبت بيه.")
+                Text("اكتب رقم الموبايل اللي طلبت بيه وهتشوف حالة طلبك على طول.")
                     .font(F.body(15)).foregroundStyle(Badr.inkSoft)
-                Field(label: "رقم الطلب", text: $ref, maxLength: 20, id: "t-ref")
-                    .onChange(of: ref) { v in if v != v.uppercased() { ref = v.uppercased() } }
                 Field(label: "رقم الموبايل", text: $phone, keyboard: .phonePad, content: .telephoneNumber, maxLength: 20, id: "t-phone")
-                if let error { Text(error).font(F.body(15)).foregroundStyle(Badr.ember) }
-                MainButton(title: "دوّر على الطلب", busy: busy, enabled: !ref.isEmpty && !phone.isEmpty, id: "t-go") {
+                    .onChange(of: phone) { _ in error = nil }
+                if let error { Text(error).font(F.body(15)).foregroundStyle(Badr.ember).accessibilityIdentifier("t-error") }
+                MainButton(title: "دوّر على طلبي", busy: busy, enabled: !phone.isEmpty, id: "t-go") {
                     busy = true; error = nil
+                    let p = phone.trimmingCharacters(in: .whitespaces)
                     Task {
                         defer { busy = false }
-                        switch await app.attempt({ try await app.api.trackFind(ref: ref.trimmingCharacters(in: .whitespaces), phone: phone.trimmingCharacters(in: .whitespaces)) }) {
-                        case .success(let t): app.push(.track(t.token))
-                        case .failure(let e): if e.code != "closed" { error = e.message }
+                        switch await app.attempt({ try await app.api.trackPhone(p) }) {
+                        case .success(let r): withAnimation(Motion.emphasized) { orders = r.orders }; shown = p
+                        case .failure(let e): if e.code != "closed" { error = e.message; orders = nil }
                         }
                     }
+                }
+                if let list = orders {
+                    ForEach(Array(list.enumerated()), id: \.element.id) { i, o in
+                        Panel {
+                            Text("طلب \(o.ref)").font(F.h2).accessibilityIdentifier("track-ref")
+                            Text("فرع \(o.branchName) — \(arDate(o.createdAt))").font(F.small).foregroundStyle(Badr.inkSoft)
+                            StatusSteps(status: o.status, fulfilment: o.fulfilment, etaSeconds: o.etaSeconds)
+                        }
+                        .accessibilityIdentifier("t-order")
+                        .enter(i)
+                    }
+                    Text("علشان خصوصيتك، العنوان وتفاصيل الطلب بتظهر بس في «طلباتي» لما تدخل حسابك، أو من الجهاز اللي طلبت منه.")
+                        .font(F.small).foregroundStyle(Badr.inkSoft)
                 }
             }
             .padding(16)
         }
-        .background(Badr.shell.ignoresSafeArea())
         .keyboardDone()
+        .background(Badr.shell.ignoresSafeArea())
         .navigationTitle("تابع طلبك")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if phone.isEmpty { phone = app.me?.phone ?? "" } }
+        // بتتحدّث كل ١٥ ثانية طول ما فيه طلب لسه ماخلصش
+        .task(id: shown) {
+            guard !shown.isEmpty else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+                guard orders?.contains(where: { $0.status != "done" && $0.status != "cancelled" }) == true else { break }
+                if let r = try? await app.api.trackPhone(shown) { orders = r.orders }
+            }
+        }
     }
 }

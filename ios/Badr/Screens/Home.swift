@@ -139,27 +139,37 @@ private struct HomeHeader: View {
     }
 }
 
+/// الحالة في سطر والمواعيد كاملة في سطر تحتها — مفيش حاجة بتتقص.
 private struct StatusStrip: View {
     let open: Bool
     let hours: String
     let place: String
     var body: some View {
-        HStack(spacing: 8) {
-            Circle().fill(open ? Badr.olive : Badr.ember).frame(width: 9, height: 9)
-            Text((open ? "فاتحين دلوقتي" : "قافلين دلوقتي") + (hours.isEmpty ? "" : " — \(hours)"))
-                .font(F.body(13, .medium)).foregroundStyle(Badr.inkSoft).lineLimit(1)
-            Spacer()
-            if !place.isEmpty { Text(place).font(F.small).foregroundStyle(Badr.inkSoft).lineLimit(1) }
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                Circle().fill(open ? Badr.olive : Badr.ember).frame(width: 9, height: 9)
+                Text(open ? "فاتحين دلوقتي" : "قافلين دلوقتي").font(F.body(14, .semibold)).foregroundStyle(open ? Badr.olive : Badr.ember)
+                Spacer()
+                if !place.isEmpty { Text(place).font(F.small).foregroundStyle(Badr.inkSoft).lineLimit(1) }
+            }
+            if !hours.isEmpty {
+                Text("مواعيدنا \(hours)").font(F.body(13, .medium)).foregroundStyle(Badr.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 17)
+            }
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
     }
 }
 
 /// البانر بيتغيّر للي بعده كل ٥ ثواني — زي الموقع.
+/// المقاس بياخد نسبة الصورة نفسها علشان تظهر كاملة على أي شاشة من غير ما تتقص.
 private struct Banners: View {
     let list: [Banner]
     let onTap: (Banner) -> Void
     @State private var page = 0
+    @State private var ratios: [Int: CGFloat] = [:]
+    private var ratio: CGFloat { min(4, max(1, ratios.values.min() ?? 3)) }
     private let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -168,7 +178,7 @@ private struct Banners: View {
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, b in
                     Button { onTap(b) } label: {
                         ZStack(alignment: .bottomLeading) {
-                            ProductArt(url: b.image, mark: "", corner: 22)
+                            BannerImage(url: b.image) { r in ratios[i] = r }
                             if !b.title.isEmpty || !b.subtitle.isEmpty {
                                 VStack(alignment: .leading, spacing: 2) {
                                     if !b.title.isEmpty { Text(b.title).font(F.display(20, .bold)).foregroundStyle(Badr.shell).lineLimit(2) }
@@ -187,7 +197,8 @@ private struct Banners: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .aspectRatio(2, contentMode: .fit)
+            .aspectRatio(ratio, contentMode: .fit)
+            .animation(Motion.emphasized, value: ratio)
             .accessibilityIdentifier("banners")
             if list.count > 1 {
                 HStack(spacing: 6) {
@@ -223,5 +234,31 @@ private struct QuickTile: View {
         }
         .buttonStyle(PressStyle())
         .accessibilityIdentifier(label)
+    }
+}
+
+/// صورة البانر كاملة (من غير قص)، وبتبلّغ بنسبتها أول ما تتحمّل.
+private struct BannerImage: View {
+    let url: String?
+    let onRatio: (CGFloat) -> Void
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            Badr.shell2
+            if let image {
+                Image(uiImage: image).resizable().scaledToFit().transition(.opacity)
+            } else {
+                Shimmer()
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .task(id: url) {
+            guard let s = url, let u = URL(string: s),
+                  let res = try? await URLSession.shared.data(from: u),
+                  let img = UIImage(data: res.0), img.size.height > 0 else { return }
+            withAnimation(.easeOut(duration: 0.25)) { image = img }
+            onRatio(img.size.width / img.size.height)
+        }
     }
 }

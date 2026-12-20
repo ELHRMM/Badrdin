@@ -236,6 +236,15 @@ final class FlowUITests: XCTestCase {
         tab("حسابي")
         wait("account")
         shot("11-account-guest")
+
+        // التتبع برقم الموبايل بس
+        tap("m-track")
+        type("t-phone", "01012345678")
+        tap("t-go")
+        wait("t-order", 30)
+        shot("10b-track-phone")
+        back()
+        wait("account")
         tap("open-register")
         type("r-name", "عميل تجريبي")
         type("r-phone", "01198765432")

@@ -189,6 +189,8 @@ class Api(private val token: () -> String?) {
         })
 
     suspend fun track(token: String) = get("track", OrderData.serializer(), mapOf("t" to token))
+    suspend fun trackPhone(phone: String) =
+        post("track/phone", PhoneOrders.serializer(), buildJsonObject { put("phone", phone) })
     suspend fun trackFind(ref: String, phone: String) =
         post("track/find", TokenOnly.serializer(), buildJsonObject { put("ref", ref); put("phone", phone) })
     suspend fun stockAlert(productId: Int, branch: Int, phone: String, pushToken: String?) =

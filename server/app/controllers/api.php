@@ -35,6 +35,7 @@ function api_dispatch(string $path, string $method): never
         'POST v1/checkout/verify'  => 'api_checkout_verify',
         'GET v1/track'             => 'api_track',
         'POST v1/track/find'       => 'api_track_find',
+        'POST v1/track/phone'      => 'api_track_phone',
         'POST v1/stock-alert'      => 'api_stock_alert',
         'POST v1/push/register'    => 'api_push_register',
         'POST v1/push/forget'      => 'api_push_forget',
@@ -471,6 +472,49 @@ function api_track_find(): never
         api_fail('not_found', 'مفيش طلب بالبيانات دي.', 404);
     }
     api_ok(['token' => (string) $order['token']]);
+}
+
+/**
+ * تتبع برقم الموبايل بس.
+ * بيرجّع حالة الطلبات الشغالة (وأي طلب خلص في آخر ٣ أيام) من غير أي بيانات شخصية:
+ * لا عنوان ولا اسم ولا أصناف ولا مبالغ ولا رابط التتبع الكامل — اللي يعرف رقم حد مايعرفش عنه حاجة.
+ */
+function api_track_phone(): never
+{
+    api_throttle('track-phone', 15, 600);
+    $phone = normalize_phone(api_str('phone', 20));
+    if ($phone === null) {
+        api_fail('invalid', 'اكتب رقم الموبايل اللي طلبت بيه، مثال 01012345678.', 422, ['fields' => ['phone' => 'رقم موبايل مصري صحيح.']]);
+    }
+    // حد أقصى لكل رقم كمان، مش لكل جهاز بس
+    if (!rate_limit('api:track-phone-num:' . $phone, 30, 3600)) {
+        api_fail('slow_down', 'طلبات كتير ورا بعض. استنى شوية وجرّب تاني.', 429);
+    }
+    $rows = all(
+        "SELECT ref, branch, status, fulfilment, created_at, eta_minutes, shipped_at, id
+           FROM orders
+          WHERE phone = ? AND (status NOT IN ('done', 'cancelled') OR created_at >= ?)
+          ORDER BY created_at DESC LIMIT 5",
+        [$phone, time() - 3 * 86400]
+    );
+    if ($rows === []) {
+        api_fail('not_found', 'مفيش طلبات قريبة على الرقم ده. اتأكد إنه نفس الرقم اللي طلبت بيه.', 404);
+    }
+    $out = [];
+    foreach ($rows as $o) {
+        $remaining = eta_remaining($o);
+        $out[] = [
+            'ref'          => (string) $o['ref'],
+            'branch_name'  => branch_name((int) $o['branch']),
+            'status'       => (string) $o['status'],
+            'status_label' => status_label((string) $o['status']),
+            'fulfilment'   => (string) $o['fulfilment'],
+            'created_at'   => (int) $o['created_at'],
+            'eta_seconds'  => $remaining,
+            'items'        => (int) scalar('SELECT COUNT(*) FROM order_items WHERE order_id = ?', [(int) $o['id']]),
+        ];
+    }
+    api_ok(['orders' => $out]);
 }
 
 function api_stock_alert(): never

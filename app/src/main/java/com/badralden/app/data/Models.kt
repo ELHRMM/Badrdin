@@ -244,6 +244,22 @@ data class Order(
 @Serializable
 data class OrderData(val order: Order)
 
+/** طلب في نتيجة التتبع بالموبايل — حالة بس، من غير أي بيانات شخصية. */
+@Serializable
+data class PhoneOrder(
+    val ref: String,
+    @SerialName("branch_name") val branchName: String = "",
+    val status: String = "new",
+    @SerialName("status_label") val statusLabel: String = "",
+    val fulfilment: String = "delivery",
+    @SerialName("created_at") val createdAt: Long = 0,
+    @SerialName("eta_seconds") val etaSeconds: Long? = null,
+    val items: Int = 0,
+)
+
+@Serializable
+data class PhoneOrders(val orders: List<PhoneOrder> = emptyList())
+
 @Serializable
 data class OrdersData(val orders: List<Order> = emptyList())
 

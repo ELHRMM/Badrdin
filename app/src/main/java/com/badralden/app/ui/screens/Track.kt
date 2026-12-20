@@ -46,6 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.badralden.app.data.ApiError
 import com.badralden.app.data.Order
+import com.badralden.app.data.PhoneOrder
+import com.badralden.app.ui.components.enter
+import androidx.compose.runtime.collectAsState
 import com.badralden.app.ui.LocalApp
 import com.badralden.app.ui.components.ErrorBox
 import com.badralden.app.ui.components.Field
@@ -111,27 +114,7 @@ fun OrderTimeline(o: Order, extra: @Composable () -> Unit = {}) {
             Text("طلب ${o.ref}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("track-ref"))
             Text("فرع ${o.branchName} — ${arDate(o.createdAt)}", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
             Spacer(Modifier.height(14.dp))
-            if (o.status == "cancelled") {
-                Notice("الطلب ده اتلغى. لو فيه حاجة غلط كلّمنا على الفرع.")
-            } else {
-                val steps = if (o.fulfilment == "pickup") pickupSteps else flowSteps
-                val order = steps.map { it.first }
-                val current = order.indexOf(o.status).let { if (it < 0 && o.status == "ready") 1 else it }.coerceAtLeast(0)
-                steps.forEachIndexed { i, (_, label) ->
-                    Step(i, label, done = i <= current, now = i == current && o.status != "done", last = i == steps.lastIndex, fill = i < current)
-                }
-                if (o.status == "shipping" && left >= 0) {
-                    Spacer(Modifier.height(12.dp))
-                    Text("هيوصلك خلال ${etaText(left)}", style = MaterialTheme.typography.titleMedium, color = Badr.FlameDeep, modifier = Modifier.testTag("eta"))
-                    val total = (o.etaSeconds ?: 0).coerceAtLeast(60)
-                    Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(
-                        progress = { (1f - left.toFloat() / total).coerceIn(0f, 1f) },
-                        color = Badr.Flame, trackColor = Badr.Shell2,
-                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-                    )
-                }
-            }
+            StatusSteps(o.status, o.fulfilment, o.etaSeconds, left)
         }
         Spacer(Modifier.height(12.dp))
         Panel {
@@ -156,6 +139,32 @@ fun OrderTimeline(o: Order, extra: @Composable () -> Unit = {}) {
         Spacer(Modifier.height(12.dp))
         extra()
         Spacer(Modifier.height(20.dp))
+    }
+}
+
+/** مراحل الطلب + الوقت الفاضل لو خرج للتوصيل. */
+@Composable
+fun StatusSteps(status: String, fulfilment: String, etaSeconds: Long?, left: Long) {
+    if (status == "cancelled") {
+        Notice("الطلب ده اتلغى. لو فيه حاجة غلط كلّمنا على الفرع.")
+        return
+    }
+    val steps = if (fulfilment == "pickup") pickupSteps else flowSteps
+    val order = steps.map { it.first }
+    val current = order.indexOf(status).let { if (it < 0 && status == "ready") 1 else it }.coerceAtLeast(0)
+    steps.forEachIndexed { i, (_, label) ->
+        Step(i, label, done = i <= current, now = i == current && status != "done", last = i == steps.lastIndex, fill = i < current)
+    }
+    if (status == "shipping" && left >= 0) {
+        Spacer(Modifier.height(12.dp))
+        Text("هيوصلك خلال ${etaText(left)}", style = MaterialTheme.typography.titleMedium, color = Badr.FlameDeep, modifier = Modifier.testTag("eta"))
+        val total = (etaSeconds ?: 0).coerceAtLeast(60)
+        Spacer(Modifier.height(6.dp))
+        LinearProgressIndicator(
+            progress = { (1f - left.toFloat() / total).coerceIn(0f, 1f) },
+            color = Badr.Flame, trackColor = Badr.Shell2,
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+        )
     }
 }
 
@@ -196,29 +205,78 @@ private fun Step(i: Int, label: String, done: Boolean, now: Boolean, last: Boole
     }
 }
 
-/** تتبع برقم الطلب + رقم الموبايل. */
+/**
+ * تتبع برقم الموبايل بس: بيظهر حالة الطلبات الشغالة على الرقم ده وبتتحدّث لوحدها.
+ * السيرفر مابيرجّعش عنوان ولا أسماء ولا أصناف هنا — الحالة بس.
+ */
 @Composable
 fun TrackFindScreen(onBack: () -> Unit, openTrack: (String) -> Unit) {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
-    var ref by rememberSaveable { mutableStateOf("") }
-    var phone by rememberSaveable { mutableStateOf("") }
+    val me by app.me.collectAsState()
+    var phone by rememberSaveable { mutableStateOf(me?.phone.orEmpty()) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var shown by rememberSaveable { mutableStateOf("") }
+    var orders by remember { mutableStateOf<List<PhoneOrder>?>(null) }
+
+    suspend fun fetch(p: String): Boolean = try {
+        orders = app.api.trackPhone(p).orders
+        error = null
+        true
+    } catch (e: ApiError) {
+        error = e.message; orders = null; false
+    }
+
+    // النتيجة بتتحدّث كل ١٥ ثانية طول ما الشاشة مفتوحة
+    LaunchedEffect(shown) {
+        if (shown.isBlank()) return@LaunchedEffect
+        while (true) {
+            delay(15_000)
+            val live = orders?.any { it.status != "done" && it.status != "cancelled" } == true
+            if (!live) break
+            try { orders = app.api.trackPhone(shown).orders } catch (_: ApiError) { }
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         TopBar("تابع طلبك", onBack)
-        Column(Modifier.fillMaxSize().imePadding().padding(16.dp)) {
-            Text("اكتب رقم الطلب اللي وصلك (زي BD261216-AB12) والموبايل اللي طلبت بيه.", style = MaterialTheme.typography.bodyMedium, color = Badr.InkSoft)
+        Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            Text("اكتب رقم الموبايل اللي طلبت بيه وهتشوف حالة طلبك على طول.", style = MaterialTheme.typography.bodyMedium, color = Badr.InkSoft)
             Spacer(Modifier.height(16.dp))
-            Field(ref, { ref = it.uppercase() }, "رقم الطلب", maxLength = 20, tag = "t-ref")
-            Field(phone, { phone = it }, "رقم الموبايل", keyboard = KeyboardType.Phone, maxLength = 20, tag = "t-phone")
-            if (error != null) { Text(error!!, color = Badr.Ember, style = MaterialTheme.typography.bodyMedium); Spacer(Modifier.height(10.dp)) }
-            MainButton("دوّر على الطلب", {
+            Field(phone, { phone = it; error = null }, "رقم الموبايل", keyboard = KeyboardType.Phone, maxLength = 20, tag = "t-phone")
+            if (error != null) { Text(error!!, color = Badr.Ember, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("t-error")); Spacer(Modifier.height(10.dp)) }
+            MainButton("دوّر على طلبي", {
                 busy = true; error = null
                 scope.launch(Dispatchers.Main) {
-                    try { openTrack(app.api.trackFind(ref.trim(), phone.trim()).token) } catch (e: ApiError) { error = e.message } finally { busy = false }
+                    val p = phone.trim()
+                    if (fetch(p)) shown = p
+                    busy = false
                 }
-            }, enabled = ref.isNotBlank() && phone.isNotBlank(), busy = busy, tag = "t-go")
+            }, enabled = phone.isNotBlank(), busy = busy, tag = "t-go")
+            orders?.let { list ->
+                Spacer(Modifier.height(18.dp))
+                list.forEachIndexed { i, o ->
+                    Box(Modifier.enter(i)) { PhoneOrderCard(o) }
+                    Spacer(Modifier.height(12.dp))
+                }
+                Text("علشان خصوصيتك، العنوان وتفاصيل الطلب بتظهر بس في «طلباتي» لما تدخل حسابك، أو من الجهاز اللي طلبت منه.",
+                    style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
+            }
         }
+    }
+}
+
+@Composable
+private fun PhoneOrderCard(o: PhoneOrder) {
+    var left by remember(o.etaSeconds, o.status) { mutableLongStateOf(o.etaSeconds ?: -1) }
+    LaunchedEffect(o.etaSeconds, o.status) {
+        while (o.status == "shipping" && left > 0) { delay(1000); left-- }
+    }
+    Panel(Modifier.testTag("t-order")) {
+        Text("طلب ${o.ref}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("track-ref"))
+        Text("فرع ${o.branchName} — ${arDate(o.createdAt)}", style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft)
+        Spacer(Modifier.height(14.dp))
+        StatusSteps(o.status, o.fulfilment, o.etaSeconds, left)
     }
 }

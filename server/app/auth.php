@@ -21,21 +21,126 @@ function ensure_owner(): void
 
 function auth_user(): ?array
 {
+    static $cached = null;
+    if ($cached !== null && (int) ($_SESSION['uid'] ?? 0) === (int) $cached['id']) {
+        return $cached;
+    }
     if (empty($_SESSION['uid'])) {
-        return null;
+        // جهاز فرع اتسجّل عليه قبل كده: بيرجع يدخل لوحده من غير باسورد
+        $user = admin_keep_resume();
+        return $cached = $user;
     }
-    $idle = app_config('limits')['session_idle'];
-    if (($_SESSION['last_seen'] ?? 0) + $idle < now()) {
-        auth_logout();
-        return null;
-    }
-    $_SESSION['last_seen'] = now();
     $user = one('SELECT * FROM users WHERE id = ? AND active = 1', [(int) $_SESSION['uid']]);
     if ($user === null) {
         auth_logout();
         return null;
     }
+    // الخمول بيقفل جلسة الـOWNER بس؛ مستخدمين الفروع فاضلين داخلين على جهاز الفرع
+    $idle = app_config('limits')['session_idle'];
+    if (!admin_keeps($user) && ($_SESSION['last_seen'] ?? 0) + $idle < now()) {
+        auth_logout();
+        return null;
+    }
+    $_SESSION['last_seen'] = now();
+    return $cached = $user;
+}
+
+/* ---------- دخول دايم لأجهزة الفروع ---------- */
+
+/** مستخدمين الفروع (اللي المالك بيعملهم) جلستهم مابتنتهيش. */
+function admin_keeps(array $user): bool
+{
+    return ($user['role'] ?? '') !== 'owner';
+}
+
+function admin_keep_table(): void
+{
+    $mysql = db_driver() === 'mysql';
+    $pk    = $mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    $txt   = $mysql ? 'VARCHAR(191)' : 'TEXT';
+    q("CREATE TABLE IF NOT EXISTS admin_keep (
+        id $pk,
+        user_id INT NOT NULL,
+        selector $txt NOT NULL UNIQUE,
+        validator_hash $txt NOT NULL,
+        created_at INT NOT NULL,
+        used_at INT NOT NULL
+    )");
+    try {
+        q('CREATE INDEX idx_admin_keep_user ON admin_keep(user_id)');
+    } catch (PDOException $e) {
+        // الفهرس موجود
+    }
+}
+
+const ADMIN_KEEP_COOKIE = 'badr_keep';
+
+function admin_keep_cookie(string $value, int $expires): void
+{
+    if (headers_sent()) {
+        return;
+    }
+    setcookie(ADMIN_KEEP_COOKIE, $value, [
+        'expires'  => $expires,
+        'path'     => '/',
+        'secure'   => is_https(),
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
+}
+
+/** بعد دخول ناجح لمستخدم فرع: مفتاح عشوائي على الجهاز، والسيرفر شايل بصمته بس. */
+function admin_keep_issue(int $userId): void
+{
+    $selector  = bin2hex(random_bytes(12));
+    $validator = bin2hex(random_bytes(32));
+    q('INSERT INTO admin_keep(user_id, selector, validator_hash, created_at, used_at) VALUES(?,?,?,?,?)',
+      [$userId, $selector, hash('sha256', $validator), now(), now()]);
+    // المتصفحات مابتقبلش كوكي أطول من ٤٠٠ يوم — بنجدّدها مع كل استخدام فمابتخلصش
+    admin_keep_cookie($selector . ':' . $validator, now() + 400 * 86400);
+}
+
+/** يرجّع المستخدم من مفتاح الجهاز لو صالح، ويفتحله جلسة جديدة. */
+function admin_keep_resume(): ?array
+{
+    $raw = (string) ($_COOKIE[ADMIN_KEEP_COOKIE] ?? '');
+    if (!preg_match('/^([a-f0-9]{24}):([a-f0-9]{64})$/', $raw, $m)) {
+        return null;
+    }
+    $row = one('SELECT * FROM admin_keep WHERE selector = ?', [$m[1]]);
+    if ($row === null || !hash_equals((string) $row['validator_hash'], hash('sha256', $m[2]))) {
+        admin_keep_cookie('', 1);
+        return null;
+    }
+    $user = one('SELECT * FROM users WHERE id = ? AND active = 1', [(int) $row['user_id']]);
+    if ($user === null || !admin_keeps($user)) {
+        q('DELETE FROM admin_keep WHERE id = ?', [(int) $row['id']]);
+        admin_keep_cookie('', 1);
+        return null;
+    }
+    session_regenerate_id(true);
+    $_SESSION['uid']       = (int) $user['id'];
+    $_SESSION['last_seen'] = now();
+    unset($_SESSION['_csrf']);
+    if ((int) $row['used_at'] < now() - 86400) {
+        q('UPDATE admin_keep SET used_at = ? WHERE id = ?', [now(), (int) $row['id']]);
+        admin_keep_cookie($raw, now() + 400 * 86400);
+    }
     return $user;
+}
+
+/** يقفل الدخول الدايم: لجهاز واحد (خروج) أو لكل أجهزة المستخدم (باسورد اتغيّر / الحساب اتقفل). */
+function admin_keep_forget(?int $userId = null): void
+{
+    if ($userId !== null) {
+        q('DELETE FROM admin_keep WHERE user_id = ?', [$userId]);
+        return;
+    }
+    $raw = (string) ($_COOKIE[ADMIN_KEEP_COOKIE] ?? '');
+    if (preg_match('/^([a-f0-9]{24}):/', $raw, $m)) {
+        q('DELETE FROM admin_keep WHERE selector = ?', [$m[1]]);
+    }
+    admin_keep_cookie('', 1);
 }
 
 function require_admin(): array
@@ -92,12 +197,16 @@ function auth_login(string $username, string $password): array
     rate_reset($userKey);
     rate_reset($ipKey);
     q('UPDATE users SET last_login = ? WHERE id = ?', [now(), (int) $user['id']]);
+    if (admin_keeps($user)) {
+        admin_keep_issue((int) $user['id']);
+    }
     audit($user['username'], 'login', 'دخول ناجح');
     return [true, ''];
 }
 
 function auth_logout(): void
 {
+    admin_keep_forget();
     $name = $_SESSION['uid'] ?? null;
     unset($_SESSION['uid'], $_SESSION['last_seen']);
     session_regenerate_id(true);
@@ -120,6 +229,11 @@ function change_password(int $userId, string $current, string $new): array
         return [false, 'خلي الباسورد فيه حروف وأرقام.'];
     }
     q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $userId]);
+    // أي جهاز تاني داخل بالحساب ده يطلع
+    admin_keep_forget($userId);
+    if (admin_keeps($user)) {
+        admin_keep_issue($userId);
+    }
     audit((string) $user['username'], 'password_change', '');
     return [true, ''];
 }

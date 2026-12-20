@@ -193,6 +193,15 @@ class FlowTest {
         click("tab-account")
         waitTag("account")
         shot("11-account-guest")
+
+        // ٨ب. التتبع برقم الموبايل بس
+        click("m-track")
+        type("t-phone", "01012345678")
+        click("t-go")
+        waitTag("t-order", 30_000)
+        shot("10b-track-phone")
+        click("back")
+        waitTag("account")
         click("open-register")
         type("r-name", "عميل تجريبي")
         type("r-phone", "01198765432")

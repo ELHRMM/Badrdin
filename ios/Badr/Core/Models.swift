@@ -272,3 +272,19 @@ struct CartItem: Codable, Hashable, Identifiable {
 
 /// بيانات الهدية اللي بتتبعت مع الطلب.
 struct GiftInput { let name: String; let phone: String; let message: String }
+
+
+/// طلب في نتيجة التتبع بالموبايل — حالة بس، من غير أي بيانات شخصية.
+struct PhoneOrder: Decodable, Hashable, Identifiable {
+    var id: String { ref }
+    let ref: String
+    let branchName: String
+    let status: String
+    let statusLabel: String
+    let fulfilment: String
+    let createdAt: Int
+    let etaSeconds: Int?
+    let items: Int
+}
+
+struct PhoneOrders: Decodable { let orders: [PhoneOrder] }

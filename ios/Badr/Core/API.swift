@@ -175,6 +175,7 @@ final class API {
     }
 
     func track(_ token: String) async throws -> OrderData { try await get("track", OrderData.self, query: ["t": token]) }
+    func trackPhone(_ phone: String) async throws -> PhoneOrders { try await post("track/phone", PhoneOrders.self, ["phone": phone]) }
     func trackFind(ref: String, phone: String) async throws -> TokenOnly { try await post("track/find", TokenOnly.self, ["ref": ref, "phone": phone]) }
     func stockAlert(productId: Int, branch: Int, phone: String, pushToken: String?) async throws -> MessageData {
         var body: [String: Any] = ["product_id": productId, "branch": branch, "phone": phone]

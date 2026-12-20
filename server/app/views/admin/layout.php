@@ -62,10 +62,17 @@ $items['admin.account'] = 'حسابي';
   <div class="work">
     <header class="work-head">
       <h1><?= e($title ?? '') ?></h1>
-      <p class="who">
-        <?= e($user['name'] ?? '') ?> —
-        <?= $isOwner ? 'OWNER' : e('مدير فرع ' . branch_name($myBranch)) ?>
-      </p>
+      <div class="who-bar">
+        <p class="who">
+          <?= e($user['name'] ?? '') ?> —
+          <?= $isOwner ? 'OWNER' : e('مدير فرع ' . branch_name($myBranch)) ?>
+        </p>
+        <form method="post" action="<?= e(r('admin.logout')) ?>" class="inline-form"
+              data-confirm="<?= $isOwner ? 'تسجّل خروج من اللوحة؟' : 'تسجّل خروج؟ الجهاز ده هيحتاج الباسورد تاني علشان يدخل.' ?>">
+          <?= csrf_field() ?>
+          <button class="btn btn-small btn-out">تسجيل خروج</button>
+        </form>
+      </div>
     </header>
     <?php if ($flash !== null): ?><div class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></div><?php endif; ?>
 
