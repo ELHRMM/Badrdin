@@ -100,7 +100,7 @@ private struct HomeHeader: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("محمصة بدر الدين").font(F.display(20, .bold)).foregroundStyle(Badr.shell)
-                    Text("بنحمّص كل يوم على دفعات صغيرة").font(F.small).foregroundStyle(Badr.shell2.opacity(0.75))
+                    Text("قرمشتك أونلاين").font(F.small).foregroundStyle(Badr.shell2.opacity(0.75))
                 }
                 Spacer()
             }

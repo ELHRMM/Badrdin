@@ -168,7 +168,7 @@ private fun HomeHeader(branch: Int, branches: List<Pair<Int, String>>, onBranch:
             Spacer(Modifier.width(12.dp))
             Column {
                 Text("محمصة بدر الدين", style = MaterialTheme.typography.titleLarge, color = Badr.Shell)
-                Text("بنحمّص كل يوم على دفعات صغيرة", style = MaterialTheme.typography.bodySmall, color = Badr.Shell2.copy(alpha = 0.75f))
+                Text("قرمشتك أونلاين", style = MaterialTheme.typography.bodySmall, color = Badr.Shell2.copy(alpha = 0.75f))
             }
         }
         if (branches.size > 1) {
