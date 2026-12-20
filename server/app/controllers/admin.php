@@ -207,6 +207,12 @@ function admin_product_save(): void
     if ($id > 0) {
         $sql = 'UPDATE products SET name = ?, name_en = ?, slug = ?, category_id = ?, blurb = ?, blurb_en = ?, unit = ?, featured = ?, active = ?, grind = ?';
         $args = [$name, $nameEn, $slug, $categoryId, $blurb, $blurbEn, $unit, $featured, $active, $grind];
+        // لو اتنقل لقسم تاني يقف في آخره
+        $oldCat = (int) scalar('SELECT category_id FROM products WHERE id = ?', [$id]);
+        if ($oldCat !== $categoryId) {
+            $sql .= ', sort = ?';
+            $args[] = product_next_sort($categoryId);
+        }
         if ($image !== null) {
             $sql .= ', image = ?';
             $args[] = $image;
@@ -217,8 +223,8 @@ function admin_product_save(): void
         audit((string) $user['username'], 'product_update', $name);
     } else {
         q(
-            'INSERT INTO products(name, name_en, slug, category_id, blurb, blurb_en, image, unit, featured, active, grind, sort) VALUES(?,?,?,?,?,?,?,?,?,?,?,0)',
-            [$name, $nameEn, $slug, $categoryId, $blurb, $blurbEn, $image, $unit, $featured, $active, $grind]
+            'INSERT INTO products(name, name_en, slug, category_id, blurb, blurb_en, image, unit, featured, active, grind, sort) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+            [$name, $nameEn, $slug, $categoryId, $blurb, $blurbEn, $image, $unit, $featured, $active, $grind, product_next_sort($categoryId)]
         );
         $id = last_id();
         foreach (array_keys(branches()) as $b) {
@@ -243,6 +249,94 @@ function admin_product_save(): void
 
     flash('حفظنا المنتج.' . ($told > 0 ? ' وبعتنا لـ' . $told . ' عميل كانوا مستنيين المنتج ده.' : ''));
     redirect(r_raw('admin.products'));
+}
+
+/** آخر مكان في القسم (المنتج الجديد بيقف في الآخر). */
+function product_next_sort(int $categoryId): int
+{
+    return (int) scalar('SELECT COALESCE(MAX(sort), 0) + 1 FROM products WHERE category_id = ?', [$categoryId]);
+}
+
+/** طلّع/نزّل منتج جوه قسمه — نفس الترتيب اللي العميل بيشوفه. */
+function admin_product_move(): void
+{
+    require_admin();
+    $raw    = (string) ($_POST['move'] ?? '');
+    $branch = (int) ($_POST['branch'] ?? 1);
+    $back   = r_raw('admin.products', ['branch' => $branch]);
+    if (!preg_match('/^(\d{1,9}):(up|down)$/', $raw, $m)) {
+        redirect($back);
+    }
+    $id  = (int) $m[1];
+    $dir = $m[2];
+    $cat = scalar('SELECT category_id FROM products WHERE id = ?', [$id]);
+    if ($cat === null) {
+        redirect($back);
+    }
+
+    $list = all('SELECT id FROM products WHERE category_id = ? ORDER BY sort, id', [(int) $cat]);
+    $at = null;
+    foreach ($list as $i => $row) {
+        if ((int) $row['id'] === $id) {
+            $at = $i;
+            break;
+        }
+    }
+    $swap = $dir === 'up' ? $at - 1 : $at + 1;
+    if ($at === null || $swap < 0 || $swap >= count($list)) {
+        redirect($back);
+    }
+    [$list[$at], $list[$swap]] = [$list[$swap], $list[$at]];
+
+    db()->beginTransaction();
+    try {
+        foreach ($list as $i => $row) {
+            q('UPDATE products SET sort = ? WHERE id = ?', [$i + 1, (int) $row['id']]);
+        }
+        db()->commit();
+    } catch (Throwable $e) {
+        db()->rollBack();
+        throw $e;
+    }
+    redirect($back . '#p-' . $id);
+}
+
+/**
+ * مسح منتج نهائيًا — المالك بس.
+ * الطلبات القديمة بتفضل زي ما هي (اسم المنتج وسعره محفوظين في الطلب نفسه)،
+ * والاشتراكات عليه بتتلغي، وتنبيهات «رجع المتاح» بتتمسح.
+ */
+function admin_product_delete(): void
+{
+    $user   = require_owner();
+    $id     = (int) ($_POST['id'] ?? 0);
+    $branch = (int) ($_POST['branch'] ?? 1);
+    $back   = r_raw('admin.products', ['branch' => $branch]);
+    $row    = one('SELECT name, slug FROM products WHERE id = ?', [$id]);
+    if ($row === null) {
+        flash('المنتج ده مش موجود.', 'warn');
+        redirect($back);
+    }
+
+    $subs = (int) scalar("SELECT COUNT(*) FROM subscriptions WHERE product_id = ? AND status <> 'cancelled'", [$id]);
+    $now  = time();
+    db()->beginTransaction();
+    try {
+        q('UPDATE order_items SET product_id = NULL WHERE product_id = ?', [$id]);
+        q("UPDATE subscriptions SET status = 'cancelled', updated_at = ? WHERE product_id = ? AND status <> 'cancelled'", [$now, $id]);
+        q('DELETE FROM stock_alerts WHERE product_id = ?', [$id]);
+        q('DELETE FROM push_stock WHERE product_id = ?', [$id]);
+        q("UPDATE banners SET active = 0 WHERE target_type = 'product' AND target_slug = ?", [(string) $row['slug']]);
+        q('DELETE FROM stock WHERE product_id = ?', [$id]);
+        q('DELETE FROM products WHERE id = ?', [$id]);
+        db()->commit();
+    } catch (Throwable $e) {
+        db()->rollBack();
+        throw $e;
+    }
+    audit((string) $user['username'], 'product_delete', (string) $row['name']);
+    flash('اتمسح «' . $row['name'] . '».' . ($subs > 0 ? ' واتلغى ' . $subs . ' اشتراك كان عليه.' : ''));
+    redirect($back);
 }
 
 /** تعديل سريع للسعر والمتاح من جدول المنتجات. */
