@@ -305,6 +305,7 @@ private fun BadrNav(nav: NavHostController, onGateClosed: () -> Unit) {
                 pickedPlace = picked.value,
                 openMap = { lat, lng -> nav.navigate("map?lat=$lat&lng=$lng") },
                 openOtp = { id -> nav.navigate("otp/$id") },
+                onPlaced = { token -> nav.navigate("done/$token") { popUpTo("cart") { inclusive = false } } },
                 openLogin = { nav.navigate("auth?tab=login") },
                 say = say, onApiError = onApiError,
             )

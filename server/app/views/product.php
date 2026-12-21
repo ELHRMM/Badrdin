@@ -24,7 +24,8 @@ $out = (int) $product['grams'] <= 0;
     <?php if (!empty($product['blurb'])): ?>
       <p class="pdp-blurb"><?= e(tr_blurb($product)) ?></p>
     <?php endif; ?>
-    <p class="pdp-rate"><?= e(money_l((int) $product['price'])) ?> <span><?= e(unit_suffix_l($product)) ?></span></p>
+    <?php if (!empty($product['sale_percent'])): ?><p class="sale-badge"><?= e(is_en() ? (int) $product['sale_percent'] . '% off' : 'خصم ' . (int) $product['sale_percent'] . '٪') ?></p><?php endif; ?>
+    <p class="pdp-rate<?= !empty($product['price_before']) ? ' on-sale' : '' ?>"><?= e(money_l((int) $product['price'])) ?> <span><?= e(unit_suffix_l($product)) ?></span> <?php if (!empty($product['price_before'])): ?><s class="was"><?= e(money_short_l((int) $product['price_before'])) ?></s><?php endif; ?></p>
 
     <?php if ($out): ?>
       <p class="buy-out">

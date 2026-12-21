@@ -335,6 +335,7 @@ function top_in_category(int $branch, string $slug, int $limit = 3): array
          LIMIT " . (int) $limit,
         [$since, $branch, $slug, $branch]
     );
+        $rows = sale_rows($rows, $branch);
 
     if (count($rows) >= $limit) {
         return $rows;
@@ -375,6 +376,7 @@ function best_sellers(int $branch, int $limit = 8): array
          LIMIT " . (int) $limit,
         [$since, $branch, $branch]
     );
+        $rows = sale_rows($rows, $branch);
     if (count($rows) >= 4) {
         return $rows;
     }
@@ -509,6 +511,7 @@ function bought_with(array $productIds, int $branch, int $limit = 6): array
               LIMIT " . (int) $limit,
             array_merge([$branch, $branch], $ids, $ids)
         );
+            $rows = sale_rows($rows, $branch);
     }
 
     if (count($rows) >= $limit) {

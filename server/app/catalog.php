@@ -11,6 +11,17 @@ function categories(): array
     return $rows;
 }
 
+/** الأقسام اللي فيها منتج معروض واحد على الأقل — ده اللي العميل بيشوفه (القسم الفاضي مابيظهرش). */
+function categories_live(): array
+{
+    static $rows = null;
+    if ($rows === null) {
+        $ids  = array_map('intval', array_column(all('SELECT DISTINCT category_id FROM products WHERE active = 1'), 'category_id'));
+        $rows = array_values(array_filter(categories(), static fn ($c) => in_array((int) $c['id'], $ids, true)));
+    }
+    return $rows;
+}
+
 function category_by_slug(string $slug): ?array
 {
     foreach (categories() as $c) {
@@ -52,31 +63,31 @@ function products(int $branch, array $filters = []): array
     if (!empty($filters['limit'])) {
         $sql .= ' LIMIT ' . (int) $filters['limit'];
     }
-    return all($sql, $args);
+    return sale_rows(all($sql, $args), $branch);
 }
 
 function product_by_slug(string $slug, int $branch): ?array
 {
-    return one(
+    return sale_row(one(
         'SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug, s.price, s.grams
          FROM products p
          JOIN categories c ON c.id = p.category_id
          JOIN stock s ON s.product_id = p.id AND s.branch = ?
          WHERE p.slug = ? AND p.active = 1',
         [$branch, $slug]
-    );
+    ), $branch);
 }
 
 function product_by_id(int $id, int $branch): ?array
 {
-    return one(
+    return sale_row(one(
         'SELECT p.*, c.name AS category_name, c.name_en AS category_name_en, c.slug AS category_slug, s.price, s.grams
          FROM products p
          JOIN categories c ON c.id = p.category_id
          JOIN stock s ON s.product_id = p.id AND s.branch = ?
          WHERE p.id = ? AND p.active = 1',
         [$branch, $id]
-    );
+    ), $branch);
 }
 
 /** منتجات اللب المميزة لواجهة الصفحة الرئيسية. */
@@ -90,6 +101,7 @@ function showcase_products(int $branch): array
          WHERE p.slug IN ($in) AND p.active = 1",
         array_merge([$branch], $slugs)
     );
+    $rows   = sale_rows($rows, $branch);
     $byslug = [];
     foreach ($rows as $r) {
         $byslug[$r['slug']] = $r;

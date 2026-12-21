@@ -17,6 +17,7 @@ $items = [
 if ($isOwner) {
     $items['admin.categories'] = 'الأقسام';
     $items['admin.banners']  = 'بانرات العروض';
+    $items['admin.sales']    = 'الخصومات';
     $items['admin.coupons']  = 'أكواد الخصم';
     $items['admin.push']     = 'إشعارات الموبايل';
     $items['admin.subs']     = 'اشتراكات البن';

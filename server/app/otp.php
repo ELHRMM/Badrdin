@@ -12,6 +12,21 @@ function otp_channel(): string
     return in_array($c, ['log', 'sms', 'whatsapp', 'email'], true) ? $c : 'log';
 }
 
+/**
+ * لما الكود مقفول مفيش حاجة بتثبت إن الرقم حقيقي، فبنحدّ عدد الطلبات
+ * من نفس الجهاز/الشبكة علشان محدش يغرق الفروع بطلبات وهمية.
+ */
+function order_nocode_ok(string $who): bool
+{
+    return order_code_on() || rate_limit('order-nocode:' . $who, 8, 3600);
+}
+
+/** تأكيد الطلب بكود شغّال؟ لو مقفول الطلب بيتسجّل على طول (من الإعدادات). */
+function order_code_on(): bool
+{
+    return setting('order_code', '1') !== '0';
+}
+
 function channel_label(string $c): string
 {
     return [

@@ -86,6 +86,7 @@ fun CheckoutScreen(
     pickedPlace: String,
     openMap: (String, String) -> Unit,
     openOtp: (String) -> Unit,
+    onPlaced: (String) -> Unit,
     openLogin: () -> Unit,
     say: (String) -> Unit,
     onApiError: (Throwable) -> Boolean,
@@ -98,6 +99,7 @@ fun CheckoutScreen(
     val coupon by app.coupon.collectAsState()
     val config by app.config.collectAsState()
     val me by app.me.collectAsState()
+    val codeOn = config?.orderCode != false
     val loggedIn by app.loggedIn.collectAsState()
 
     var name by rememberSaveable { mutableStateOf("") }
@@ -209,6 +211,14 @@ fun CheckoutScreen(
                     gift = if (sendGift) GiftInput(giftName.trim(), giftPhone.trim(), giftMsg.trim()) else null,
                 )
                 app.store.setContact(Store.Contact(name.trim(), phone.trim(), email.trim(), address.trim()))
+                if (!r.verify) {
+                    // التأكيد بالكود مقفول: الطلب يتسجّل على طول
+                    val order = app.api.checkoutVerify(r.checkoutId, "", app.pushTokenForUse()).order
+                    app.clearCart()
+                    app.refreshMe()
+                    onPlaced(order.token)
+                    return@launch
+                }
                 Session.sentTo = r.sentTo; Session.channel = r.channel; Session.resendAfter = r.resendAfter
                 openOtp(r.checkoutId)
             } catch (ex: ApiError) {
@@ -252,7 +262,7 @@ fun CheckoutScreen(
             Spacer(Modifier.height(16.dp))
 
             Field(name, { name = it }, "اسمك", error = errors["name"], maxLength = 60, tag = "f-name")
-            Field(phone, { phone = it }, "رقم الموبايل", error = errors["phone"], keyboard = KeyboardType.Phone, maxLength = 20, tag = "f-phone", hint = "هيوصلك عليه كود تأكيد الطلب.")
+            Field(phone, { phone = it }, "رقم الموبايل", error = errors["phone"], keyboard = KeyboardType.Phone, maxLength = 20, tag = "f-phone", hint = if (codeOn) "هيوصلك عليه كود تأكيد الطلب." else "علشان الفرع يكلّمك لو احتاج.")
             Field(email, { email = it }, if (config?.emailRequired == true) "الإيميل (هيوصلك عليه الكود)" else "الإيميل — اختياري", error = errors["email"], keyboard = KeyboardType.Email, maxLength = 80, tag = "f-email")
 
             if (pickup) {
@@ -308,14 +318,15 @@ fun CheckoutScreen(
             val paused = q?.ordersPaused == true || config?.ordersPaused == true
             if (paused) { Notice("الفرع قافل دلوقتي. بناخد الطلبات ${config?.hours?.text.orEmpty()}."); Spacer(Modifier.height(10.dp)) }
             MainButton(
-                "ابعتلي كود التأكيد",
+                if (codeOn) "ابعتلي كود التأكيد" else "أكّد الطلب",
                 { submit() },
                 enabled = q != null && q.lines.isNotEmpty() && q.totals.meetsMin && !paused,
                 busy = busy,
                 tag = "send-code",
             )
             Text(
-                "الدفع كاش عند الاستلام. هنبعتلك كود على ${if (config?.emailRequired == true) "الإيميل" else "الموبايل"} تأكّد بيه الطلب.",
+                if (codeOn) "الدفع كاش عند الاستلام. هنبعتلك كود على ${if (config?.emailRequired == true) "الإيميل" else "الموبايل"} تأكّد بيه الطلب."
+                else "الدفع كاش عند الاستلام.",
                 style = MaterialTheme.typography.bodySmall, color = Badr.InkSoft, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
             )

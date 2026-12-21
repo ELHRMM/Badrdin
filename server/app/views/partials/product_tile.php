@@ -22,10 +22,13 @@ $back = r_raw($backRoute, $backArgs);
     <?php else: ?>
       <span class="tile-mark" aria-hidden="true"><?= e(product_mark(tr_name($p))) ?></span>
     <?php endif; ?>
+    <?php if (!empty($p['sale_percent'])): ?>
+      <span class="tile-sale"><?= e(is_en() ? '-' . (int) $p['sale_percent'] . '%' : 'خصم ' . (int) $p['sale_percent'] . '٪') ?></span>
+    <?php endif; ?>
   </a>
   <div class="tile-body">
     <h3><a href="<?= e($href) ?>"><?= e(tr_name($p)) ?></a></h3>
-    <p class="tile-rate"><?= e(money_short_l((int) $p['price'])) ?> <span><?= e(unit_suffix_l($p)) ?></span></p>
+    <p class="tile-rate<?= !empty($p['price_before']) ? ' on-sale' : '' ?>"><?= e(money_short_l((int) $p['price'])) ?> <span><?= e(unit_suffix_l($p)) ?></span> <?php if (!empty($p['price_before'])): ?><s class="was"><?= e(money_short_l((int) $p['price_before'])) ?></s><?php endif; ?></p>
     <?php if ($out): ?>
       <p class="tile-note"><?= e(t('خلص من')) ?> <?= e(tr_branch(current_branch())) ?></p>
     <?php else: ?>

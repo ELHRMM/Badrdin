@@ -73,13 +73,13 @@ function tr_branch(int $id): string
 function money_l(int $piastres): string
 {
     $value = number_format($piastres / 100, 2);
-    return is_en() ? $value . ' EGP' : $value . ' ج.م';
+    return is_en() ? $value . ' EGP' : $value . ' جنيه';
 }
 
 function money_short_l(int $piastres): string
 {
     $value = rtrim(rtrim(number_format($piastres / 100, 2), '0'), '.');
-    return is_en() ? $value . ' EGP' : $value . ' ج.م';
+    return is_en() ? $value . ' EGP' : $value . ' جنيه';
 }
 
 /** وصف الكمية بلغة الزائر. */

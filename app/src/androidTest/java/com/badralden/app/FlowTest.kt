@@ -89,6 +89,11 @@ class FlowTest {
         node.performTextReplacement(text)
     }
 
+    private fun orderCode(v: String) {
+        val c = URL("http://10.0.2.2:8099/?order_code=$v").openConnection() as HttpURLConnection
+        try { c.inputStream.readBytes() } finally { c.disconnect() }
+    }
+
     private fun otpFor(phone: String): String {
         repeat(15) {
             val c = URL("http://10.0.2.2:8099/otp?phone=$phone").openConnection() as HttpURLConnection
@@ -147,6 +152,7 @@ class FlowTest {
         click("product-lub-soury")
         waitTag("product-name")
         click("w-1000")
+        waitTag("pdp-was")   // خصم التجربة على اللب: السعر القديم متشطّب
         shot("05-product-lub")
         click("add-to-cart")
         click("back")
@@ -186,6 +192,34 @@ class FlowTest {
         waitTag("track-ref", 30_000)
         shot("10-track")
         click("back")
+        click("go-home")
+        waitTag("home")
+
+        // ٨ب. طلب من غير كود (الإدارة قفلت التأكيد بالكود)
+        orderCode("0")
+        click("tab-shop")
+        waitTag("grid")
+        click("cat-lub")
+        waitTag("grid")
+        rule.onNodeWithTag("grid").performScrollToNode(hasTestTag("product-lub-soury"))
+        waitTag("was-lub-soury")
+        shot("05b-sale-tiles")
+        click("product-lub-soury")
+        waitTag("product-name")
+        click("w-1000")
+        click("add-to-cart")
+        click("back")
+        click("tab-cart")
+        waitTag("line-lub-soury")
+        click("go-checkout")
+        waitTag("f-name")
+        type("f-name", "طلب من غير كود")
+        type("f-phone", "01012345679")
+        type("f-address", "التجمع الخامس، شارع التسعين، عمارة ١٢، الدور التالت")
+        click("send-code")
+        waitTag("done-title", 30_000)
+        shot("09b-done-nocode")
+        orderCode("1")
         click("go-home")
         waitTag("home")
 

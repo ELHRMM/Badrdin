@@ -127,18 +127,33 @@ function admin_products(): void
     if (!isset(branches()[$branch])) {
         $branch = 1;
     }
-    $rows = all(
-        'SELECT p.*, c.name AS category_name, s.price, s.grams
-         FROM products p
-         JOIN categories c ON c.id = p.category_id
-         LEFT JOIN stock s ON s.product_id = p.id AND s.branch = ?
-         ORDER BY c.sort, p.sort, p.id',
-        [$branch]
-    );
+    // فلتر بالقسم وبالظهور — الصفحة ممكن يبقى فيها مئات المنتجات
+    $cat  = (int) ($_GET['cat'] ?? 0);
+    $show = (string) ($_GET['show'] ?? '');
+    $sql  = 'SELECT p.*, c.name AS category_name, s.price, s.grams
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             LEFT JOIN stock s ON s.product_id = p.id AND s.branch = ?
+             WHERE 1 = 1';
+    $args = [$branch];
+    if ($cat > 0) {
+        $sql .= ' AND p.category_id = ?';
+        $args[] = $cat;
+    }
+    if ($show === 'on' || $show === 'off') {
+        $sql .= ' AND p.active = ?';
+        $args[] = $show === 'on' ? 1 : 0;
+    }
+    $rows = all($sql . ' ORDER BY c.sort, p.sort, p.id', $args);
+    $counts = all('SELECT category_id, COUNT(*) AS n, SUM(active) AS shown FROM products GROUP BY category_id');
     render('admin/products', [
         'user'     => $user,
         'products' => $rows,
         'branch'   => $branch,
+        'cat'      => $cat,
+        'show'     => $show,
+        'cats'     => categories(),
+        'counts'   => array_column($counts, null, 'category_id'),
         'title'    => 'المنتجات والأسعار',
     ], 'admin/layout');
 }
@@ -349,19 +364,44 @@ function admin_stock_save(): void
     }
     $prices = $_POST['price'] ?? [];
     $qtys   = $_POST['grams'] ?? [];
+    $shown  = $_POST['show'] ?? [];
+    $shown  = is_array($shown) ? $shown : [];
     $told   = 0;
+    $flips  = 0;
     if (is_array($prices)) {
         foreach ($prices as $pid => $value) {
             $pid   = (int) $pid;
             $price = money_input($value);
             $qty   = qty_input($qtys[$pid] ?? 0);
-            q('UPDATE stock SET price = ?, grams = ? WHERE product_id = ? AND branch = ?', [$price, $qty, $pid, $branch]);
+            // صف المنتج ممكن يبقى ناقصه صف مخزون للفرع ده (منتج جديد)
+            if (scalar('SELECT 1 FROM stock WHERE product_id = ? AND branch = ?', [$pid, $branch]) === null) {
+                // المنتج مش متسجّل في الفرع ده: بيدخل الفرع بس لما يتحطله سعر
+                if ($price > 0) {
+                    q('INSERT INTO stock(product_id, branch, price, grams) VALUES(?,?,?,?)', [$pid, $branch, $price, $qty]);
+                }
+            } else {
+                q('UPDATE stock SET price = ?, grams = ? WHERE product_id = ? AND branch = ?', [$price, $qty, $pid, $branch]);
+            }
+            // «معروض» بقى من نفس الجدول: علّم وشيل واحفظ مرة واحدة
+            $want = isset($shown[$pid]) ? 1 : 0;
+            $flips += q('UPDATE products SET active = ? WHERE id = ? AND active <> ?', [$want, $pid, $want])->rowCount();
             $told += alerts_flush($pid, $branch, $qty);
         }
     }
     audit((string) $user['username'], 'stock_update', 'فرع ' . branch_name($branch));
-    flash('حدّثنا الأسعار والمتاح في فرع ' . branch_name($branch) . '.' . ($told > 0 ? ' وبعتنا لـ' . $told . ' عميل كانوا مستنيين.' : ''));
-    redirect(r_raw('admin.products', ['branch' => $branch]));
+    flash('حدّثنا الأسعار والمتاح في فرع ' . branch_name($branch) . '.'
+        . ($flips > 0 ? ' واتغيّر ظهور ' . $flips . ' منتج.' : '')
+        . ($told > 0 ? ' وبعتنا لـ' . $told . ' عميل كانوا مستنيين.' : ''));
+    $back = ['branch' => $branch];
+    $cat  = (int) ($_POST['cat'] ?? 0);
+    $show = (string) ($_POST['show_filter'] ?? '');
+    if ($cat > 0) {
+        $back['cat'] = $cat;
+    }
+    if ($show === 'on' || $show === 'off') {
+        $back['show'] = $show;
+    }
+    redirect(r_raw('admin.products', $back));
 }
 
 function admin_settings(): void
@@ -381,6 +421,7 @@ function admin_settings_save(): void
         $channel = 'log';
     }
     setting_set('otp_channel', $channel);
+    setting_set('order_code', isset($_POST['order_code']) ? '1' : '0');
 
     // واتساب
     setting_set('wa_phone_id', clean_text($_POST['wa_phone_id'] ?? '', 40));
@@ -1072,6 +1113,83 @@ function admin_customers_export(): void
 }
 
 /* ================= أكواد الخصم ================= */
+
+/* ---------- الخصومات العامة ---------- */
+
+function admin_sales(): void
+{
+    $user = require_owner();
+    $edit = isset($_GET['edit']) ? one('SELECT * FROM sales WHERE id = ?', [(int) $_GET['edit']]) : null;
+    render('admin/sales', [
+        'user'  => $user,
+        'sales' => all('SELECT * FROM sales ORDER BY active DESC, id DESC'),
+        'cats'  => categories(),
+        'edit'  => $edit,
+        'title' => 'الخصومات',
+    ], 'admin/layout');
+}
+
+function admin_sale_save(): void
+{
+    $user    = require_owner();
+    $id      = (int) ($_POST['id'] ?? 0);
+    $name    = clean_text($_POST['name'] ?? '', 60);
+    $percent = (int) ($_POST['percent'] ?? 0);
+    $scope   = ($_POST['scope'] ?? 'all') === 'cats' ? 'cats' : 'all';
+    $valid   = array_map('intval', array_column(categories(), 'id'));
+    $cats    = array_values(array_intersect(array_map('intval', (array) ($_POST['cats'] ?? [])), $valid));
+    $branch  = (int) ($_POST['branch'] ?? 0);
+    $branchesCsv = isset(branches()[$branch]) ? (string) $branch : '';
+    $starts  = trim((string) ($_POST['starts_at'] ?? '')) !== '' ? strtotime((string) $_POST['starts_at'] . ' 00:00:00') : null;
+    $ends    = trim((string) ($_POST['ends_at'] ?? '')) !== '' ? strtotime((string) $_POST['ends_at'] . ' 23:59:59') : null;
+    $back    = $id > 0 ? r_raw('admin.sales', ['edit' => $id]) : r_raw('admin.sales');
+
+    if ($name === '' || $percent < 1 || $percent > 90) {
+        flash('اكتب اسم للخصم ونسبة من ١ لـ ٩٠٪.', 'warn');
+        redirect($back);
+    }
+    if ($scope === 'cats' && $cats === []) {
+        flash('اخترت «أقسام معيّنة» بس ماعلّمتش على أي قسم.', 'warn');
+        redirect($back);
+    }
+    if ($starts === false || $ends === false || ($starts !== null && $ends !== null && $ends <= $starts)) {
+        flash('راجع التاريخ: النهاية لازم تبقى بعد البداية.', 'warn');
+        redirect($back);
+    }
+    $catsCsv = $scope === 'cats' ? implode(',', $cats) : '';
+    if ($id > 0) {
+        q('UPDATE sales SET name = ?, percent = ?, scope = ?, categories = ?, branches = ?, starts_at = ?, ends_at = ? WHERE id = ?',
+          [$name, $percent, $scope, $catsCsv, $branchesCsv, $starts, $ends, $id]);
+        audit((string) $user['username'], 'sale_update', $name . ' ' . $percent . '%');
+        flash('اتعدّل خصم «' . $name . '».');
+    } else {
+        q('INSERT INTO sales(name, percent, scope, categories, branches, active, starts_at, ends_at, created_at) VALUES(?,?,?,?,?,1,?,?,?)',
+          [$name, $percent, $scope, $catsCsv, $branchesCsv, $starts, $ends, now()]);
+        audit((string) $user['username'], 'sale_create', $name . ' ' . $percent . '%');
+        flash('الخصم «' . $name . '» اتعمل' . ($starts !== null && $starts > now() ? ' وهيبدأ في ميعاده.' : ' وشغّال دلوقتي.'));
+    }
+    redirect(r_raw('admin.sales'));
+}
+
+function admin_sale_flip(): void
+{
+    $user = require_owner();
+    $id   = (int) ($_POST['id'] ?? 0);
+    q('UPDATE sales SET active = 1 - active WHERE id = ?', [$id]);
+    audit((string) $user['username'], 'sale_flip', (string) $id);
+    redirect(r_raw('admin.sales'));
+}
+
+function admin_sale_delete(): void
+{
+    $user = require_owner();
+    $id   = (int) ($_POST['id'] ?? 0);
+    $name = scalar('SELECT name FROM sales WHERE id = ?', [$id]);
+    q('DELETE FROM sales WHERE id = ?', [$id]);
+    audit((string) $user['username'], 'sale_delete', (string) $name);
+    flash('اتمسح الخصم، والأسعار رجعت زي ما كانت.');
+    redirect(r_raw('admin.sales'));
+}
 
 function admin_coupons(): void
 {

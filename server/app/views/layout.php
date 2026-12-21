@@ -336,7 +336,7 @@ if ($route === 'done' && isset($order) && is_array($order)) {
   <div class="foot-in">
     <div class="foot-brand">
       <strong><?= e(t('محمصة بدر الدين')) ?></strong>
-      <p><?= e(is_en() ? 'We roast every day in small batches and weigh it in front of you. Order online from New Cairo or Maadi.' : 'بنحمّص كل يوم على دفعات صغيرة، وبنوزنلك قدامك. اطلب أونلاين من التجمع أو زهراء المعادي.') ?></p>
+      <p><?= e(is_en() ? 'Your crunch, now online.' : 'قرمشتك بقت أونلاين') ?></p>
     </div>
     <div class="foot-col">
       <h3><?= e(t('فروعنا')) ?></h3>

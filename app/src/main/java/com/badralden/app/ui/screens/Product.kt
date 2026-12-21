@@ -54,6 +54,7 @@ import com.badralden.app.ui.components.MainButton
 import com.badralden.app.ui.components.Panel
 import com.badralden.app.ui.components.ProductArt
 import com.badralden.app.ui.components.ProductCard
+import com.badralden.app.ui.components.SaleBadge
 import com.badralden.app.ui.components.SectionHeader
 import com.badralden.app.ui.components.TopBar
 import com.badralden.app.ui.theme.Badr
@@ -109,10 +110,15 @@ private fun ProductBody(p: Product, related: List<Product>, openProduct: (String
                 Text(p.blurb, style = MaterialTheme.typography.bodyLarge, color = Badr.InkSoft)
             }
             Spacer(Modifier.height(10.dp))
+            if (p.salePercent > 0) { SaleBadge(p.salePercent); Spacer(Modifier.height(6.dp)) }
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(money(p.price), style = MaterialTheme.typography.headlineSmall, color = Badr.Ink)
+                Text(money(p.price), style = MaterialTheme.typography.headlineSmall, color = if (p.priceBefore != null) Badr.Ember else Badr.Ink)
                 Spacer(Modifier.width(6.dp))
                 Text(p.unitLabel, style = MaterialTheme.typography.bodyMedium, color = Badr.InkSoft, modifier = Modifier.padding(bottom = 3.dp))
+                if (p.priceBefore != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(money(p.priceBefore), style = MaterialTheme.typography.bodyMedium.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough), color = Badr.InkSoft, modifier = Modifier.padding(bottom = 3.dp).testTag("pdp-was"))
+                }
             }
             Spacer(Modifier.height(18.dp))
 

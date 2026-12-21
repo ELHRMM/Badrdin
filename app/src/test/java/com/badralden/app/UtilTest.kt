@@ -9,10 +9,10 @@ import org.junit.Test
 
 class UtilTest {
     @Test fun moneyMatchesSite() {
-        assertEquals("180 ج.م", money(18000))
-        assertEquals("22.5 ج.م", money(2250))
-        assertEquals("0.05 ج.م", money(5))
-        assertEquals("0 ج.م", money(0))
+        assertEquals("180 جنيه", money(18000))
+        assertEquals("22.5 جنيه", money(2250))
+        assertEquals("0.05 جنيه", money(5))
+        assertEquals("0 جنيه", money(0))
     }
 
     @Test fun phonesNormalizeLikeServer() {

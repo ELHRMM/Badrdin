@@ -300,6 +300,8 @@ function api_product(array $p): array
         'unit'      => ($p['unit'] ?? 'kg') === 'piece' ? 'piece' : 'kg',
         'unit_label' => unit_suffix($p),
         'price'     => (int) ($p['price'] ?? 0),
+        'price_before' => isset($p['price_before']) ? (int) $p['price_before'] : null,
+        'sale_percent' => (int) ($p['sale_percent'] ?? 0),
         'stock'     => $stock,
         'in_stock'  => $stock > 0,
         'grind'     => needs_grind($p),

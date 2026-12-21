@@ -8,6 +8,10 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
   <section class="setting-group">
     <h2>قناة تأكيد الطلبات</h2>
     <p class="muted">العميل بياخد كود من ٦ أرقام قبل ما الطلب يتسجّل، وبنبعتله نفس القناة لما تتغيّر حالة الطلب.</p>
+    <label class="check-line">
+      <input type="checkbox" name="order_code" value="1"<?= order_code_on() ? ' checked' : '' ?>>
+      <span><b>تأكيد الطلب بكود</b> — لو شيلت العلامة، الطلب بيتسجّل على طول من غير كود (في الموقع والتطبيق). رجّعها لما خدمة الرسايل تشتغل.</span>
+    </label>
     <div class="choice choice-grid">
       <?php foreach (['whatsapp' => 'واتساب', 'sms' => 'رسائل SMS', 'email' => 'إيميل', 'log' => 'وضع التجربة'] as $key => $label): ?>
         <label class="choice-item">

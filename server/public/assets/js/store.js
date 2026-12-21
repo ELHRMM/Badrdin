@@ -3,7 +3,7 @@
   'use strict';
 
   var money = function (piastres) {
-    return (piastres / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+    return (piastres / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' جنيه';
   };
 
   function ready(fn) {

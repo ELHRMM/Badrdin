@@ -408,6 +408,7 @@ function db_migrate(): void
 {
     db_remember_table();
     admin_keep_table();
+    db_sales_table();
     db_api_tables();
     db_push_tables();
     db_growth_tables();

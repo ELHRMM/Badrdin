@@ -53,13 +53,13 @@ function app_key(): string
 /** السعر بالقرش ← نص بالجنيه. */
 function money(int $piastres): string
 {
-    return number_format($piastres / 100, 2) . ' ج.م';
+    return number_format($piastres / 100, 2) . ' جنيه';
 }
 
 function money_short(int $piastres): string
 {
     $pounds = $piastres / 100;
-    return rtrim(rtrim(number_format($pounds, 2), '0'), '.') . ' ج.م';
+    return rtrim(rtrim(number_format($pounds, 2), '0'), '.') . ' جنيه';
 }
 
 function url(string $path = '/'): string

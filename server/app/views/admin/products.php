@@ -1,4 +1,4 @@
-<?php /** @var array $products @var int $branch @var array $user */
+<?php /** @var array $products @var int $branch @var array $user @var int $cat @var string $show @var array $cats @var array $counts */
 $isOwner = ($user['role'] ?? '') === 'owner';
 $n = count($products);
 ?>
@@ -15,13 +15,35 @@ $n = count($products);
   <a class="btn btn-main btn-small" href="<?= e(r('admin.product')) ?>">منتج جديد</a>
 </div>
 
-<p class="muted">▲▼ بتغيّر ترتيب المنتج جوه قسمه، وده نفس الترتيب اللي العميل بيشوفه. عدّل السعر (بالجنيه للكيلو أو للعلبة) والمتاح (بالجرام أو بعدد العلب) لفرع <?= e(branch_name($branch)) ?>، وبعدين احفظ.</p>
+<form method="get" class="prod-filter" action="<?= e(r('admin.products')) ?>">
+  <input type="hidden" name="branch" value="<?= (int) $branch ?>">
+  <label>القسم
+    <select name="cat">
+      <option value="0">كل الأقسام</option>
+      <?php foreach ($cats as $c): $cn = $counts[$c['id']] ?? ['n' => 0, 'shown' => 0]; ?>
+        <option value="<?= (int) $c['id'] ?>"<?= (int) $c['id'] === $cat ? ' selected' : '' ?>><?= e($c['name']) ?> (<?= (int) $cn['shown'] ?>/<?= (int) $cn['n'] ?> معروض)</option>
+      <?php endforeach; ?>
+    </select>
+  </label>
+  <label>الظهور
+    <select name="show">
+      <option value="">الكل</option>
+      <option value="on"<?= $show === 'on' ? ' selected' : '' ?>>المعروض بس</option>
+      <option value="off"<?= $show === 'off' ? ' selected' : '' ?>>المخفي بس</option>
+    </select>
+  </label>
+  <button class="btn btn-small">اعرض</button>
+</form>
+
+<p class="muted">▲▼ بتغيّر ترتيب المنتج جوه قسمه، وده نفس الترتيب اللي العميل بيشوفه. عدّل السعر (بالجنيه للكيلو أو للعلبة) والمتاح (بالجرام أو بعدد العلب) لفرع <?= e(branch_name($branch)) ?>. علامة «معروض» بتظهر المنتج للعملاء في الموقع والتطبيق، وشيلها تخفيه. وبعدين احفظ.</p>
 
 <form method="post" action="<?= e(r('admin.stock')) ?>">
   <?= csrf_field() ?>
   <input type="hidden" name="branch" value="<?= (int) $branch ?>">
+  <input type="hidden" name="cat" value="<?= (int) $cat ?>">
+  <input type="hidden" name="show_filter" value="<?= e($show) ?>">
   <table class="table table-edit">
-    <thead><tr><th scope="col">الترتيب</th><th>المنتج</th><th>القسم</th><th>السعر</th><th>المتاح</th><th>الحالة</th><th></th><?php if ($isOwner): ?><th scope="col">حذف</th><?php endif; ?></tr></thead>
+    <thead><tr><th scope="col">الترتيب</th><th>المنتج</th><th>القسم</th><th>السعر</th><th>المتاح</th><th scope="col"><label class="check-all"><input type="checkbox" data-check-all="show-box"> معروض</label></th><th></th><?php if ($isOwner): ?><th scope="col">حذف</th><?php endif; ?></tr></thead>
     <tbody>
       <?php foreach ($products as $i => $p):
         $pid   = (int) $p['id'];
@@ -45,7 +67,10 @@ $n = count($products);
             <label class="sr-only" for="st-<?= (int) $p['id'] ?>">متاح <?= e($p['name']) ?></label>
             <input id="st-<?= (int) $p['id'] ?>" class="num" type="number" step="1" min="0" name="grams[<?= (int) $p['id'] ?>]" value="<?= (int) ($p['grams'] ?? 0) ?>">
           </td>
-          <td><?= (int) $p['active'] === 1 ? 'معروض' : 'مخفي' ?></td>
+          <td class="show-cell">
+            <label><input type="checkbox" class="show-box" name="show[<?= $pid ?>]" value="1"<?= (int) $p['active'] === 1 ? ' checked' : '' ?>>
+              <span class="sr-only">اعرض <?= e($p['name']) ?></span></label>
+          </td>
           <td><a href="<?= e(r('admin.product', ['id' => (int) $p['id']])) ?>">تعديل</a></td>
           <?php if ($isOwner): ?>
           <td><button class="btn-del" form="prod-del-<?= $pid ?>" title="امسح المنتج" aria-label="امسح <?= e($p['name']) ?>">🗑</button></td>
@@ -54,7 +79,8 @@ $n = count($products);
       <?php endforeach; ?>
     </tbody>
   </table>
-  <button class="btn btn-main">احفظ أسعار <?= e(branch_name($branch)) ?></button>
+  <?php if ($products === []): ?><p class="muted">مفيش منتجات بالفلتر ده.</p><?php endif; ?>
+  <div class="save-bar"><button class="btn btn-main">احفظ أسعار <?= e(branch_name($branch)) ?> والظهور</button></div>
 </form>
 
 <?php /* فورمات الترتيب والمسح برّه فورم الأسعار (مينفعش فورم جوه فورم) */ ?>

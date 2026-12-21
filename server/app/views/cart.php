@@ -34,7 +34,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
 
         <div class="line-main">
           <h2><a href="<?= e(r('product', ['slug' => $p['slug']])) ?>"><?= e(tr_name($p)) ?></a></h2>
-          <p class="line-rate"><?= e(money_short_l((int) $p['price'])) ?> <?= e(unit_suffix_l($p)) ?></p>
+          <p class="line-rate"><?= e(money_short_l((int) $p['price'])) ?> <?= e(unit_suffix_l($p)) ?> <?php if (!empty($p['price_before'])): ?><s class="was"><?= e(money_short_l((int) $p['price_before'])) ?></s><?php endif; ?></p>
 
           <div class="line-chips">
             <span class="pill-select">

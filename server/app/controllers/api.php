@@ -112,7 +112,8 @@ function api_config(): never
         'free_delivery_over' => setting_int('free_delivery_over', 0),
         'delivery_range' => ['min' => $dMin, 'max' => $dMax],
         'otp_channel' => otp_channel(),
-        'email_required' => otp_channel() === 'email',
+        'email_required' => order_code_on() && otp_channel() === 'email',
+        'order_code' => order_code_on(),
         'grind_options' => $grinds,
         'loyalty'    => ['on' => loyalty_on(), 'needed' => stamps_needed()],
         'soon'       => ['on' => $soon, 'seconds_left' => (int) $left],
@@ -171,7 +172,7 @@ function api_home(): never
 
 function api_categories(): never
 {
-    api_ok(['categories' => array_map('api_category', categories())]);
+    api_ok(['categories' => array_map('api_category', categories_live())]);
 }
 
 function api_products(): never
@@ -286,7 +287,8 @@ function api_checkout_start(): never
             $email = mb_strtolower($clean);
         }
     }
-    if (otp_channel() === 'email' && $email === '') {
+    $codeOn = order_code_on();
+    if ($codeOn && otp_channel() === 'email' && $email === '') {
         $errors['email'] = 'اكتب إيميل صحيح علشان نبعتلك كود التأكيد.';
     }
     [$gift, $giftErrors] = gift_read(api_body(), $fulfilment);
@@ -299,6 +301,9 @@ function api_checkout_start(): never
     if (!rate_limit('order:' . $phone, $limits['order_per_hour'], 3600, false)) {
         api_fail('too_many_orders', 'عملت طلبات كتير من نفس الرقم. كلّمنا على الفرع وهنكمّل معاك.', 429);
     }
+    if (!order_nocode_ok('ip:' . client_ip())) {
+        api_fail('too_many_orders', 'طلبات كتير من نفس الجهاز. كلّمنا على الفرع وهنكمّل معاك.', 429);
+    }
 
     $code = mb_strtoupper(api_str('coupon', 24));
     if ($code !== '') {
@@ -307,9 +312,12 @@ function api_checkout_start(): never
             api_fail('coupon', REF_NOT_ELIGIBLE, 422, ['fields' => ['coupon' => REF_NOT_ELIGIBLE]]);
         }
     }
-    [$ok, $message] = otp_send((string) $phone, $email !== '' ? $email : null);
-    if (!$ok) {
-        api_fail('otp', $message, 429);
+    $message = 'بنسجّل طلبك.';
+    if ($codeOn) {
+        [$ok, $message] = otp_send((string) $phone, $email !== '' ? $email : null);
+        if (!$ok) {
+            api_fail('otp', $message, 429);
+        }
     }
 
     $items = array_map(static fn($l) => [
@@ -341,6 +349,8 @@ function api_checkout_start(): never
         'message'     => $message,
         'resend_after' => 30,
         'expires_in'  => API_FLOW_TTL,
+        // false = التأكيد بالكود مقفول: التطبيق يأكّد على طول من غير شاشة الكود
+        'verify'      => $codeOn,
     ]);
 }
 
@@ -366,9 +376,11 @@ function api_checkout_verify(): never
         api_fail('expired', 'الخطوة دي خلصت صلاحيتها. ابعت الطلب من الأول.', 410);
     }
     $d = $flow['data'];
-    [$ok, $error] = otp_verify((string) $d['phone'], api_str('code', 10));
-    if (!$ok) {
-        api_fail('bad_code', $error, 422);
+    if (order_code_on()) {
+        [$ok, $error] = otp_verify((string) $d['phone'], api_str('code', 10));
+        if (!$ok) {
+            api_fail('bad_code', $error, 422);
+        }
     }
     // ضغطتين على «أكّد» في نفس اللحظة: واحدة بس اللي تعمل الطلب
     if (!api_flow_advance((int) $flow['id'], 'verify', 'placing')) {

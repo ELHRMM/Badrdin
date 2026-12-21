@@ -71,6 +71,7 @@ data class AppConfig(
     @SerialName("delivery_range") val deliveryRange: Range = Range(),
     @SerialName("otp_channel") val otpChannel: String = "log",
     @SerialName("email_required") val emailRequired: Boolean = false,
+    @SerialName("order_code") val orderCode: Boolean = true,
     @SerialName("grind_options") val grindOptions: List<GrindOption> = emptyList(),
     val loyalty: LoyaltyConfig = LoyaltyConfig(),
     val soon: SoonState = SoonState(),
@@ -103,6 +104,9 @@ data class Product(
     val unit: String = "kg",
     @SerialName("unit_label") val unitLabel: String = "للكيلو",
     val price: Int = 0,
+    /** السعر قبل الخصم — موجود بس لو المنتج عليه خصم دلوقتي. */
+    @SerialName("price_before") val priceBefore: Int? = null,
+    @SerialName("sale_percent") val salePercent: Int = 0,
     val stock: Int = 0,
     @SerialName("in_stock") val inStock: Boolean = false,
     val grind: Boolean = false,
@@ -198,6 +202,8 @@ data class CheckoutStarted(
     @SerialName("sent_to") val sentTo: String = "",
     val message: String = "",
     @SerialName("resend_after") val resendAfter: Int = 30,
+    /** false = التأكيد بالكود مقفول من الإدارة: نأكّد الطلب على طول من غير شاشة الكود. */
+    val verify: Boolean = true,
 )
 
 @Serializable

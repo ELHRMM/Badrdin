@@ -7,6 +7,16 @@ DB = sys.argv[1]
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
+        q = parse_qs(urlparse(self.path).query)
+        if 'order_code' in q:
+            # الاختبار بيقفل/يفتح التأكيد بالكود زي ما الإدارة بتعمل من الإعدادات
+            con = sqlite3.connect(DB)
+            con.execute("DELETE FROM settings WHERE name = 'order_code'")
+            con.execute("INSERT INTO settings(name, value) VALUES('order_code', ?)", (q['order_code'][0],))
+            con.commit(); con.close()
+            body = b'{"ok":true}'
+            self.send_response(200); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+            return
         phone = parse_qs(urlparse(self.path).query).get('phone', [''])[0]
         con = sqlite3.connect(DB)
         row = con.execute("SELECT body FROM messages WHERE target = ? ORDER BY id DESC LIMIT 1", (phone,)).fetchone()

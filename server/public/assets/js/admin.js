@@ -102,3 +102,14 @@
     if (msg && !window.confirm(msg)) { ev.preventDefault(); }
   });
 }());
+
+/* «علّم الكل» في جدول المنتجات */
+(function () {
+  'use strict';
+  document.addEventListener('change', function (ev) {
+    var all = ev.target;
+    if (!all || !all.matches || !all.matches('[data-check-all]')) { return; }
+    var cls = all.getAttribute('data-check-all');
+    document.querySelectorAll('input.' + cls).forEach(function (b) { b.checked = all.checked; });
+  });
+}());

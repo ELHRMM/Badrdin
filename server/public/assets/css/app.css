@@ -1530,3 +1530,11 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 /* ===== ادعي صاحبك ===== */
 .ref-code { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ref-code code { font-size: 1.3rem; font-weight: 800; letter-spacing: .12em; background: var(--shell); border: 1px dashed var(--brass); border-radius: 12px; padding: 6px 14px; }
+
+/* الخصومات: السعر القديم متشطّب + شارة النسبة */
+.was { color: var(--ink-soft); font-weight: 400; font-size: 0.85em; margin-inline-start: 6px; text-decoration-thickness: 1.5px; }
+.on-sale { color: var(--ember); }
+.tile-art { position: relative; }
+.tile-sale, .sale-badge { display: inline-block; background: var(--ember); color: #fff; font-weight: 700; font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; }
+.tile-sale { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 1; }
+.sale-badge { margin: 0 0 6px; }

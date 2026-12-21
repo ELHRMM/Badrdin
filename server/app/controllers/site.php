@@ -36,7 +36,7 @@ function page_home(): void
         'showcase'   => showcase_products($branch),
         'shelves'    => $shelves,
         'is_open'    => shop_open(),
-        'categories' => categories(),
+        'categories' => categories_live(),
         'banners'    => active_banners(),
         'featured'   => best_sellers($branch, 8),
         'branch'     => $branch,
@@ -63,7 +63,7 @@ function page_shop(): void
 
     render('shop', [
         'groups'     => $groups,
-        'categories' => categories(),
+        'categories' => categories_live(),
         'active'     => $cat,
         'search'     => $search,
         'count'      => count($items),
@@ -317,6 +317,7 @@ function page_checkout(): void
         'stage'    => $stage,
         'pending'  => $_SESSION['checkout'] ?? [],
         'channel'  => otp_channel(),
+        'codeOn'   => order_code_on(),
         'title'    => t('إتمام الطلب'),
     ]);
 }
@@ -367,7 +368,7 @@ function action_checkout_start(): void
     if ($fulfilment === 'delivery' && mb_strlen($address) < 10) {
         $errors['address'] = 'اكتب العنوان بالتفصيل: المنطقة والشارع ورقم العمارة.';
     }
-    if (otp_channel() === 'email') {
+    if (order_code_on() && otp_channel() === 'email') {
         $clean = valid_email($email);
         if ($clean === null) {
             $errors['email'] = 'اكتب إيميل صحيح علشان نبعتلك كود التأكيد.';
@@ -398,12 +399,20 @@ function action_checkout_start(): void
         flash(t('عملت طلبات كتير من نفس الرقم. كلّمنا على الفرع وهنكمّل معاك.'), 'warn');
         redirect(r_raw('cart'));
     }
+    if (!order_nocode_ok('ip:' . client_ip())) {
+        flash(t('طلبات كتير من نفس الجهاز. كلّمنا على الفرع وهنكمّل معاك.'), 'warn');
+        redirect(r_raw('cart'));
+    }
 
-    [$ok, $message] = otp_send((string) $phone, $email !== '' ? $email : null);
-    if (!$ok) {
-        flash($message, 'warn');
-        keep_old($_POST);
-        redirect(r_raw('checkout'));
+    $codeOn  = order_code_on();
+    $message = '';
+    if ($codeOn) {
+        [$ok, $message] = otp_send((string) $phone, $email !== '' ? $email : null);
+        if (!$ok) {
+            flash($message, 'warn');
+            keep_old($_POST);
+            redirect(r_raw('checkout'));
+        }
     }
 
     $_SESSION['checkout'] = [
@@ -421,6 +430,10 @@ function action_checkout_start(): void
         'sent_at'    => now(),
     ];
     clear_old();
+    if (!$codeOn) {
+        // التأكيد بالكود مقفول من الإعدادات: الطلب يتسجّل على طول
+        action_checkout_verify();
+    }
     flash($message);
     redirect(r_raw('checkout'));
 }
@@ -443,11 +456,13 @@ function action_checkout_verify(): void
     if ($pending === null || ($pending['stage'] ?? '') !== 'verify') {
         redirect(r_raw('checkout'));
     }
-    $code = clean_text($_POST['code'] ?? '', 10);
-    [$ok, $error] = otp_verify((string) $pending['phone'], $code);
-    if (!$ok) {
-        flash($error, 'warn');
-        redirect(r_raw('checkout'));
+    if (order_code_on()) {
+        $code = clean_text($_POST['code'] ?? '', 10);
+        [$ok, $error] = otp_verify((string) $pending['phone'], $code);
+        if (!$ok) {
+            flash($error, 'warn');
+            redirect(r_raw('checkout'));
+        }
     }
 
     $lines = cart_lines();

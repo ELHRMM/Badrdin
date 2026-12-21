@@ -26,10 +26,10 @@ import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 
-/** القرش ← «١٨٠ ج.م» بنفس شكل الموقع (أرقام عادية ومن غير أصفار زيادة). */
+/** القرش ← «١٨٠ جنيه» بنفس شكل الموقع (أرقام عادية ومن غير أصفار زيادة). */
 fun money(piastres: Int): String {
     val pounds = BigDecimal(piastres).divide(BigDecimal(100), 2, RoundingMode.HALF_UP).stripTrailingZeros()
-    return pounds.toPlainString() + " ج.م"
+    return pounds.toPlainString() + " جنيه"
 }
 
 private val months = arrayOf("يناير", "فبراير", "مارس", "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")

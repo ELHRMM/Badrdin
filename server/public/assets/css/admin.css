@@ -232,3 +232,18 @@ a.gift-count:hover { background: #fae2c4; }
 .who-bar .who { margin: 0; }
 .btn-out { border: 1px solid var(--line-strong, rgba(46, 26, 16, 0.3)); background: transparent; color: var(--ember, #9c2a14); }
 .btn-out:hover { background: var(--ember, #9c2a14); color: #fff; border-color: var(--ember, #9c2a14); }
+
+/* فلتر المنتجات + خانة الظهور */
+.prod-filter { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 0 0 14px; }
+.prod-filter label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--ink-soft); }
+.prod-filter select { min-width: 200px; }
+.show-cell { text-align: center; }
+.show-cell input, .check-all input { width: 20px; height: 20px; accent-color: var(--flame); }
+.check-all { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.save-bar { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--shell) 30%); }
+
+/* صفحة الخصومات */
+.choice-inline { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 4px 18px; }
+.cat-picks { margin-top: 8px; padding: 10px 12px; border: 1px dashed var(--line-strong, rgba(46, 26, 16, 0.3)); border-radius: 12px; }
+.ok-text { color: var(--olive, #51612e); }
+td.actions { white-space: nowrap; }

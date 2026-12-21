@@ -145,6 +145,16 @@ private fun Medal(mark: String, size: Dp, alpha: Float) {
     }
 }
 
+/** شارة الخصم على المنتج. */
+@Composable
+fun SaleBadge(percent: Int, modifier: Modifier = Modifier) {
+    Text(
+        "خصم $percent٪",
+        style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color.White,
+        modifier = modifier.clip(RoundedCornerShape(50)).background(Badr.Ember).padding(horizontal = 10.dp, vertical = 3.dp),
+    )
+}
+
 /** بطاقة منتج على الرف. */
 @Composable
 fun ProductCard(p: Product, onOpen: () -> Unit, onQuickAdd: (() -> Unit)?, modifier: Modifier = Modifier, compact: Boolean = false) {
@@ -156,7 +166,10 @@ fun ProductCard(p: Product, onOpen: () -> Unit, onQuickAdd: (() -> Unit)?, modif
             .clickable(interactionSource = source, indication = LocalIndication.current, onClick = onOpen)
             .testTag("product-${p.slug}"),
     ) {
-        ProductArt(p.image, p.mark, Modifier.fillMaxWidth().aspectRatio(if (compact) 0.95f else 1.1f), medal = if (compact) 70.dp else 92.dp, dim = !p.inStock)
+        Box {
+            ProductArt(p.image, p.mark, Modifier.fillMaxWidth().aspectRatio(if (compact) 0.95f else 1.1f), medal = if (compact) 70.dp else 92.dp, dim = !p.inStock)
+            if (p.salePercent > 0) SaleBadge(p.salePercent, Modifier.align(Alignment.TopStart).padding(8.dp))
+        }
         Spacer(Modifier.height(8.dp))
         Text(
             p.name,
@@ -168,7 +181,10 @@ fun ProductCard(p: Product, onOpen: () -> Unit, onQuickAdd: (() -> Unit)?, modif
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 if (p.inStock) {
-                    Text(money(p.price), style = MaterialTheme.typography.labelLarge, color = Badr.Ink)
+                    Text(money(p.price), style = MaterialTheme.typography.labelLarge, color = if (p.priceBefore != null) Badr.Ember else Badr.Ink)
+                    if (p.priceBefore != null) {
+                        Text(money(p.priceBefore), style = MaterialTheme.typography.labelSmall.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough), color = Badr.InkSoft, modifier = Modifier.testTag("was-${p.slug}"))
+                    }
                     Text(p.unitLabel, style = MaterialTheme.typography.labelSmall, color = Badr.InkSoft)
                 } else {
                     Text("خلص من الفرع", style = MaterialTheme.typography.labelMedium, color = Badr.Ember)

@@ -229,7 +229,7 @@ function welcome_coupon(): ?array
     return $row;
 }
 
-/** وصف الكوبون بالعامية: «خصم ١٠٪ على أول طلب من ١٥٠ ج.م». */
+/** وصف الكوبون بالعامية: «خصم ١٠٪ على أول طلب من ١٥٠ جنيه». */
 function coupon_words(array $c): string
 {
     $amount = ($c['kind'] ?? 'percent') === 'percent'

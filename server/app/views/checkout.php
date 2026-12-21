@@ -1,5 +1,6 @@
 <?php
-/** @var array $lines @var int $subtotal @var int $discount @var ?array $coupon @var int $branch @var string $stage @var array $pending @var string $channel @var ?array $me */
+/** @var array $lines @var int $subtotal @var int $discount @var ?array $coupon @var int $branch @var string $stage @var array $pending @var string $channel @var ?array $me @var bool $codeOn */
+$codeOn = $codeOn ?? true;
 $errors = $_SESSION['checkout_errors'] ?? [];
 unset($_SESSION['checkout_errors']);
 $afterCut = max(0, $subtotal - $discount);
@@ -10,7 +11,11 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
 <section class="page-head">
   <div class="page-head-in">
     <h1><?= e(t('إتمام الطلب')) ?></h1>
+    <?php if ($codeOn): ?>
     <p><?= e(t('خطوتين وخلاص: بياناتك، وكود بيوصلك على')) ?> <?= e($channelWord) ?>.</p>
+    <?php else: ?>
+    <p><?= e(t('اكتب بياناتك وطلبك يتسجّل على طول.')) ?></p>
+    <?php endif; ?>
   </div>
 </section>
 
@@ -63,7 +68,7 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
         <?php if (isset($errors['phone'])): ?><p class="field-error"><?= e($errors['phone']) ?></p><?php endif; ?>
       </div>
 
-      <?php if ($channel === 'email'): ?>
+      <?php if ($codeOn && $channel === 'email'): ?>
       <div class="field">
         <label for="email"><?= e(t('إيميلك')) ?></label>
         <input id="email" name="email" type="email" required maxlength="80" value="<?= e(old('email', (string) ($pending['email'] ?? ''))) ?>" autocomplete="email">
@@ -180,7 +185,7 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
         <textarea id="note" name="note" rows="2" maxlength="300" placeholder="<?= e(t('اطحنوا البن ناعم، أو ميعاد يناسبك للتوصيل')) ?>"><?= e(old('note')) ?></textarea>
       </div>
 
-      <button class="btn btn-main btn-block"><?= e(t('ابعتلي الكود')) ?></button>
+      <button class="btn btn-main btn-block"><?= e($codeOn ? t('ابعتلي الكود') : t('أكّد الطلب')) ?></button>
       <p class="hint"><?= e(t('الدفع كاش وانت بتستلم. مابناخدش أي بيانات فيزا ولا محافظ.')) ?></p>
     </form>
   <?php endif; ?>

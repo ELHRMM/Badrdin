@@ -74,7 +74,7 @@ $first = $showcase[0] ?? null;
           <input type="hidden" name="back" value="<?= e(r_raw('home')) ?>">
           <div class="buy-head">
             <h2><?= e(tr_name($p)) ?></h2>
-            <span class="buy-rate"><?= e(money_short_l((int) $p['price'])) ?> <?= e(t('الكيلو')) ?></span>
+            <span class="buy-rate"><?= e(money_short_l((int) $p['price'])) ?> <?= e(t('الكيلو')) ?> <?php if (!empty($p['price_before'])): ?><s class="was"><?= e(money_short_l((int) $p['price_before'])) ?></s><?php endif; ?></span>
           </div>
           <?php if ((int) $p['grams'] <= 0): ?>
             <p class="buy-out"><?= e(t('خلص من الفرع ده دلوقتي. جرّب الفرع التاني من فوق.')) ?></p>
