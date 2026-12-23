@@ -80,7 +80,7 @@ $out = (int) $product['grams'] <= 0;
           <span><?= e(t('الإجمالي')) ?></span>
           <b data-total><?= e(money_l(price_for($product, default_qty($product)))) ?></b>
         </div>
-        <button class="btn btn-main btn-block"><?= e(t('حطّه في السلة')) ?></button>
+        <button class="btn btn-main btn-block"><?= e(t('إضافة للسلة')) ?></button>
       </form>
       <?php if (sub_on()): $meSub = customer(); $sd = sub_discount(); ?>
         <details class="sub-box">

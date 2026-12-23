@@ -92,7 +92,7 @@ $first = $showcase[0] ?? null;
               <span><?= e(t('الإجمالي')) ?></span>
               <b data-total><?= e(money_l((int) price_for($p, default_qty($p)))) ?></b>
             </div>
-            <button class="btn btn-main btn-block"><?= e(t('حطّه في السلة')) ?></button>
+            <button class="btn btn-main btn-block"><?= e(t('إضافة للسلة')) ?></button>
           <?php endif; ?>
         </form>
       <?php endforeach; ?>

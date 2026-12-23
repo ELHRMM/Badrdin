@@ -36,7 +36,7 @@ return [
     'شوف كل الأصناف' => 'See everything',
     'فروعنا فين' => 'Where we are',
     'اطلب دلوقتي' => 'Order now',
-    'حطّه في السلة' => 'Add to cart',
+    'إضافة للسلة' => 'Add to cart',
     'الإجمالي' => 'Total',
     'خلص من الفرع ده دلوقتي. جرّب الفرع التاني من فوق.' => 'Sold out here today. Try the other shop from the bar above.',
     'الأكثر طلبًا' => 'Most ordered',
@@ -67,7 +67,7 @@ return [
     'جرّب كلمة تانية، أو اتفرّج على كل الأصناف.' => 'Try another word, or browse everything.',
     'كمان من نفس القسم' => 'More from this category',
     'عايز قد إيه؟' => 'How much?',
-    'حطّه' => 'Add',
+    'إضافة' => 'Add',
     'الرئيسية' => 'Home',
 
     // السلة والطلب
