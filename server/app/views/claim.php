@@ -1,9 +1,13 @@
-<?php /** @var string $phone @var string $channel */ ?>
+<?php /** @var string $phone @var string $channel @var bool $isNew */ $isNew = $isNew ?? false; ?>
 <section class="page-head">
   <div class="page-head-in">
     <p class="auth-kicker"><?= e(t('خطوة أخيرة')) ?></p>
     <h1><?= e(t('أكّد رقمك')) ?></h1>
+    <?php if ($isNew): ?>
+    <p><?= e(t('بعتنالك رسالة فيها كود من ٦ أرقام على')) ?> <span dir="ltr"><?= e($phone) ?></span>. <?= e(t('اكتبه هنا وحسابك يتفتح على طول.')) ?></p>
+    <?php else: ?>
     <p><?= e(t('الرقم')) ?> <?= e($phone) ?> <?= e(t('عليه طلبات قبل كده، فبنتأكد إنه رقمك قبل ما نربط الحساب.')) ?></p>
+    <?php endif; ?>
   </div>
 </section>
 

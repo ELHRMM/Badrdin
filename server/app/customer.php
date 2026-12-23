@@ -52,7 +52,7 @@ function customer_sign_in(array $row, bool $remember = true): array
 }
 
 /** إنشاء حساب جديد. يرجع [ok, errorsOrRow]. */
-function customer_register(string $name, string $phoneRaw, string $emailRaw, string $password, string $confirm, bool $terms, bool $signIn = true): array
+function customer_register(string $name, string $phoneRaw, string $emailRaw, string $password, string $confirm, bool $terms, bool $signIn = true, bool $verify = false): array
 {
     $errors = [];
     $name = clean_text($name, 60);
@@ -95,6 +95,10 @@ function customer_register(string $name, string $phoneRaw, string $emailRaw, str
     // الرقم ده طلب قبل كده كضيف: نتأكد منه بكود قبل ما نديله كلمة مرور
     if ($existing !== null) {
         return [false, ['claim' => (int) $existing['id'], 'phone' => $phone, 'name' => $name, 'email' => $email, 'password' => $password]];
+    }
+    // تأكيد الرقم برسالة مفعّل: الحساب مابيتعملش غير بعد الكود (claim = 0 يعني حساب جديد)
+    if ($verify) {
+        return [false, ['claim' => 0, 'phone' => $phone, 'name' => $name, 'email' => $email, 'password' => $password]];
     }
 
     q(

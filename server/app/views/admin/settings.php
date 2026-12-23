@@ -64,7 +64,33 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
 
   <section class="setting-group">
     <h2>رسائل SMS</h2>
-    <p class="muted">حط رابط البوابة بتاعتك. المتغيرات دي بتتبدّل وقت الإرسال: <code>{phone}</code> و<code>{phone_intl}</code> و<code>{text}</code> و<code>{sender}</code> و<code>{user}</code> و<code>{pass}</code>.</p>
+    <label class="check-line">
+      <input type="checkbox" name="signup_code" value="1"<?= signup_code_on() ? ' checked' : '' ?>>
+      <span><b>تأكيد الرقم برسالة عند إنشاء حساب على الموقع</b> — العميل بيوصله كود SMS ولازم يكتبه قبل ما الحساب يتفتح.</span>
+    </label>
+    <?php $bal = zadx_balance(); if ($bal !== null): ?>
+      <p class="notice">رصيد الرسايل: <b><?= (int) $bal['left'] ?></b> من <?= (int) $bal['quota'] ?><?= $bal['expires'] !== '' ? ' — الباقة لحد ' . e(substr($bal['expires'], 0, 10)) : '' ?></p>
+    <?php endif; ?>
+    <fieldset class="field">
+      <legend>البوابة</legend>
+      <label class="choice-inline"><input type="radio" name="sms_provider" value="zadx"<?= setting('sms_provider') === 'zadx' ? ' checked' : '' ?>> ZADX</label>
+      <label class="choice-inline"><input type="radio" name="sms_provider" value="url"<?= setting('sms_provider') !== 'zadx' ? ' checked' : '' ?>> بوابة تانية برابط</label>
+    </fieldset>
+    <div class="grid-2">
+      <div class="field">
+        <label for="zadx_key">ZADX — X-API-KEY</label>
+        <input id="zadx_key" name="zadx_key" type="password" maxlength="200" placeholder="<?= e($mask('zadx_key')) ?>" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="zadx_secret">ZADX — X-API-SECRET</label>
+        <input id="zadx_secret" name="zadx_secret" type="password" maxlength="200" placeholder="<?= e($mask('zadx_secret')) ?>" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="zadx_template">رقم قالب الكود (Template ID) <span class="opt">اختياري</span></label>
+        <input id="zadx_template" name="zadx_template" class="num" inputmode="numeric" maxlength="12" value="<?= e(setting('zadx_template')) ?>">
+      </div>
+    </div>
+    <p class="muted">لو اخترت «بوابة تانية برابط»: حط رابط البوابة بتاعتك. المتغيرات دي بتتبدّل وقت الإرسال: <code>{phone}</code> و<code>{phone_intl}</code> و<code>{text}</code> و<code>{sender}</code> و<code>{user}</code> و<code>{pass}</code>.</p>
     <div class="field">
       <label for="sms_url">رابط البوابة</label>
       <input id="sms_url" name="sms_url" maxlength="300" value="<?= e(setting('sms_url')) ?>" placeholder="https://api.smsmisr.com/v1/send?username={user}&password={pass}&to={phone}&message={text}" autocomplete="off">

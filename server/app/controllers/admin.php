@@ -435,6 +435,16 @@ function admin_settings_save(): void
     }
 
     // SMS
+    setting_set('signup_code', isset($_POST['signup_code']) ? '1' : '0');
+    setting_set('sms_provider', ($_POST['sms_provider'] ?? '') === 'zadx' ? 'zadx' : 'url');
+    foreach (['zadx_key', 'zadx_secret'] as $k) {
+        $v = trim((string) ($_POST[$k] ?? ''));
+        if ($v !== '' && $v !== '********') {
+            setting_set($k, header_safe(mb_substr($v, 0, 200)), true);
+        }
+    }
+    setting_set('zadx_template', preg_replace('/\D+/', '', (string) ($_POST['zadx_template'] ?? '')) ?? '');
+    setting_set('zadx_balance_cache', '');
     setting_set('sms_url', clean_text($_POST['sms_url'] ?? '', 300));
     setting_set('sms_body', clean_text($_POST['sms_body'] ?? '', 500));
     setting_set('sms_sender', clean_text($_POST['sms_sender'] ?? '', 40));

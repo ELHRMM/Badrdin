@@ -44,17 +44,21 @@ function action_register(): void
         (string) ($_POST['email'] ?? ''),
         (string) ($_POST['password'] ?? ''),
         (string) ($_POST['password_confirm'] ?? ''),
-        isset($_POST['terms'])
+        isset($_POST['terms']),
+        true,
+        signup_code_on()
     );
-    // رقم عليه طلبات قديمة: كود تأكيد الأول
+    // رقم عليه طلبات قديمة، أو تأكيد الرقم برسالة مفعّل: كود تأكيد الأول
     if (!$ok && isset($result['claim'])) {
-        [$sent, $message] = otp_send((string) $result['phone'], $result['email'] ?: null);
+        [$sent, $message] = otp_send((string) $result['phone'], $result['email'] ?: null, signup_via(), 'signup');
         if ($sent) {
             // كلمة المرور مابتتخزنش كنص في ملف الجلسة — الهاش بس
             $result['password_hash'] = password_hash((string) $result['password'], PASSWORD_DEFAULT);
             unset($result['password']);
             $_SESSION['claim'] = $result;
-            flash(t('الرقم ده عليه طلبات قبل كده. بعتنالك كود عليه، أكّده وحسابك يبقى جاهز.'));
+            flash((int) $result['claim'] === 0
+                ? t('بعتنالك رسالة فيها كود على رقمك. اكتبه وحسابك يبقى جاهز.')
+                : t('الرقم ده عليه طلبات قبل كده. بعتنالك كود عليه، أكّده وحسابك يبقى جاهز.'));
             redirect(r_raw('claim'));
         }
         flash($message, 'warn');
@@ -313,7 +317,8 @@ function page_claim(): void
     }
     render('claim', [
         'phone'   => (string) $_SESSION['claim']['phone'],
-        'channel' => otp_channel(),
+        'isNew'   => (int) ($_SESSION['claim']['claim'] ?? 0) === 0,
+        'channel' => signup_via(),
         'title'   => t('أكّد رقمك'),
     ]);
 }
@@ -334,11 +339,41 @@ function action_claim_verify(): void
         flash($error, 'warn');
         redirect(r_raw('claim'));
     }
+    $claimId = (int) $pending['claim'];
+    if ($claimId === 0) {
+        // حساب جديد بعد تأكيد الرقم. بنراجع تاني لأن ممكن حد سبق وعمل حساب بنفس الرقم أو الإيميل
+        $phone    = (string) $pending['phone'];
+        $existing = customer_by_phone($phone);
+        $email    = $pending['email'] ?: null;
+        if (($existing !== null && !empty($existing['password_hash']))
+            || ($email !== null && ($byEmail = customer_by_email((string) $email)) !== null && (int) $byEmail['id'] !== (int) ($existing['id'] ?? 0))) {
+            unset($_SESSION['claim']);
+            flash(t('الرقم أو الإيميل ده اتعمل بيه حساب. ادخل بيه أو اعمل كلمة مرور جديدة.'), 'warn');
+            redirect(r_raw('login'));
+        }
+        if ($existing !== null) {
+            $claimId = (int) $existing['id'];   // طلب كضيف في النص: نربطه بنفس الحساب
+        } else {
+            q(
+                'INSERT INTO customers(phone, email, password_hash, name, terms_at, orders_count, created_at, last_login) VALUES(?,?,?,?,?,0,?,?)',
+                [$phone, $email, (string) $pending['password_hash'], (string) $pending['name'], now(), now(), now()]
+            );
+            $row = customer_by_phone($phone);
+            unset($_SESSION['claim']);
+            if ($row !== null) {
+                customer_sign_in($row);
+                mail_welcome($row);
+            }
+            audit('customer', 'customer_register', 'حساب جديد (الرقم متأكد برسالة)');
+            flash(t('أهلاً بيك في بدر الدين. حسابك جاهز.'));
+            redirect(r_raw('orders'));
+        }
+    }
     q(
         'UPDATE customers SET password_hash = ?, name = COALESCE(?, name), email = COALESCE(?, email), terms_at = ? WHERE id = ?',
-        [(string) ($pending['password_hash'] ?? ''), $pending['name'] ?: null, $pending['email'] ?: null, now(), (int) $pending['claim']]
+        [(string) ($pending['password_hash'] ?? ''), $pending['name'] ?: null, $pending['email'] ?: null, now(), $claimId]
     );
-    $row = one('SELECT * FROM customers WHERE id = ?', [(int) $pending['claim']]);
+    $row = one('SELECT * FROM customers WHERE id = ?', [$claimId]);
     unset($_SESSION['claim']);
     if ($row !== null) {
         customer_sign_in($row);
@@ -355,7 +390,7 @@ function action_claim_resend(): void
     if ($pending === null) {
         redirect(r_raw('login'));
     }
-    [$ok, $message] = otp_send((string) $pending['phone'], null);
+    [$ok, $message] = otp_send((string) $pending['phone'], $pending['email'] ?: null, signup_via(), 'signup');
     flash($message, $ok ? 'ok' : 'warn');
     redirect(r_raw('claim'));
 }

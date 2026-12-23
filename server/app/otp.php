@@ -21,6 +21,25 @@ function order_nocode_ok(string $who): bool
     return order_code_on() || rate_limit('order-nocode:' . $who, 8, 3600);
 }
 
+/** تأكيد رقم الموبايل برسالة عند إنشاء حساب على الموقع (من الإعدادات). */
+function signup_code_on(): bool
+{
+    return setting('signup_code', '0') === '1';
+}
+
+/** القناة اللي بيروح عليها كود إنشاء الحساب: SMS لو مظبوطة، وإلا قناة التأكيد العامة. */
+function signup_via(): string
+{
+    return sms_ready() ? 'sms' : otp_channel();
+}
+
+function sms_ready(): bool
+{
+    return setting('sms_provider') === 'zadx'
+        ? setting('zadx_key') !== '' && setting('zadx_secret') !== ''
+        : setting('sms_url') !== '';
+}
+
 /** تأكيد الطلب بكود شغّال؟ لو مقفول الطلب بيتسجّل على طول (من الإعدادات). */
 function order_code_on(): bool
 {
@@ -48,6 +67,11 @@ function otp_send(string $phone, ?string $email = null, ?string $via = null, str
         return [false, 'طلبات كتير من نفس الجهاز. استنى شوية.'];
     }
 
+    // رصيد الرسايل محدود: حد إضافي لأكواد إنشاء الحساب علشان محدش يصرفه بأرقام عشوائية
+    if ($purpose === 'signup' && (!rate_limit('otp-signup-ip:' . client_ip(), 4, 3600) || !rate_limit('otp-signup-all', 30, 3600))) {
+        return [false, 'طلبات كتير دلوقتي. استنى شوية وجرّب تاني.'];
+    }
+
     $code    = (string) random_int(100000, 999999);
     $hash    = password_hash($code, PASSWORD_DEFAULT);
     $channel = $via !== null && $via !== '' ? $via : otp_channel();
@@ -71,16 +95,18 @@ function otp_send(string $phone, ?string $email = null, ?string $via = null, str
         return [true, 'بعتنالك الكود على الإيميل. بُص في سبام كمان لو مالقتهوش.'];
     }
 
-    $text   = $purpose === 'reset'
-        ? "كود تغيير كلمة المرور في محمصة بدر الدين: $code\nصالح لمدة $minutes دقايق. متديهوش لحد."
-        : "كود تأكيد طلبك من محمصة بدر الدين: $code\nصالح لمدة $minutes دقايق. متديهوش لحد.";
+    $text = match ($purpose) {
+        'reset'  => "كود تغيير كلمة المرور في محمصة بدر الدين: $code\nصالح لمدة $minutes دقايق. متديهوش لحد.",
+        'signup' => "كود التحقق الخاص بـ محمصة بدر الدين هو: $code",
+        default  => "كود تأكيد طلبك من محمصة بدر الدين: $code\nصالح لمدة $minutes دقايق. متديهوش لحد.",
+    };
     $target = $channel === 'email' ? (string) $email : $phone;
 
     if ($channel === 'email' && ($email === null || $email === '')) {
         return [false, 'اكتب إيميل صحيح علشان نبعتلك الكود.'];
     }
 
-    [$ok, $err] = send_message($target, $text, 'otp', $channel);
+    [$ok, $err] = send_message($target, $text, 'otp', $channel, $code);
     if (!$ok) {
         return [false, 'تعذّر إرسال الكود دلوقتي. جرّب تاني أو كلّمنا على الفرع.'];
     }
@@ -122,7 +148,7 @@ function otp_verify(string $phone, string $code): array
 }
 
 /** إرسال رسالة عبر القناة المفعّلة. يرجع [ok, error]. */
-function send_message(string $target, string $text, string $purpose = 'general', ?string $via = null): array
+function send_message(string $target, string $text, string $purpose = 'general', ?string $via = null, ?string $code = null): array
 {
     $channel = $via !== null && $via !== '' ? $via : otp_channel();
     $ok      = false;
@@ -134,7 +160,7 @@ function send_message(string $target, string $text, string $purpose = 'general',
                 [$ok, $error] = send_whatsapp($target, $text);
                 break;
             case 'sms':
-                [$ok, $error] = send_sms($target, $text);
+                [$ok, $error] = send_sms($target, $text, $code);
                 break;
             case 'email':
                 [$ok, $error] = send_email($target, 'محمصة بدر الدين', $text);
@@ -222,8 +248,11 @@ function send_whatsapp(string $phone, string $text): array
  * SMS عبر بوابة HTTP عامة.
  * الرابط والجسم يتظبطوا من اللوحة، والمتغيرات {phone} و{text} بتتبدّل.
  */
-function send_sms(string $phone, string $text): array
+function send_sms(string $phone, string $text, ?string $code = null): array
 {
+    if (setting('sms_provider') === 'zadx') {
+        return zadx_send($phone, $text, $code);
+    }
     $url = setting('sms_url');
     if ($url === '') {
         return [false, 'رابط بوابة SMS غير مضبوط'];
@@ -257,6 +286,93 @@ function send_sms(string $phone, string $text): array
         return [true, null];
     }
     return [false, 'HTTP ' . $status . ' — ' . mb_substr((string) $resp, 0, 200)];
+}
+
+const ZADX_API = 'https://smsapi.zadx.net/api/v1';
+
+function zadx_headers(bool $write): array
+{
+    $h = [
+        'Accept: application/json',
+        'X-Api-Key: ' . header_safe(setting('zadx_key')),
+        'X-Api-Secret: ' . header_safe(setting('zadx_secret')),
+    ];
+    if ($write) {
+        $h[] = 'Idempotency-Key: ' . bin2hex(random_bytes(16));
+        $h[] = 'Content-Type: application/json';
+    }
+    return $h;
+}
+
+/** رقم الموبايل بالصيغة الدولية اللي ZADX بتستقبلها: +2010… */
+function zadx_to(string $phone): string
+{
+    return '+' . phone_intl($phone);
+}
+
+/**
+ * إرسال عن طريق ZADX. الأكواد بتروح على مسار OTP بالقالب المعتمد؛
+ * لو القالب مش متحدد والبوابة رفضت، بنبعت الكود كرسالة عادية.
+ */
+function zadx_send(string $phone, string $text, ?string $code = null): array
+{
+    if (setting('zadx_key') === '' || setting('zadx_secret') === '') {
+        return [false, 'مفاتيح ZADX مش مظبوطة'];
+    }
+    $to = zadx_to($phone);
+    if ($code !== null) {
+        $payload  = ['to' => $to, 'otp' => $code];
+        $template = (int) setting('zadx_template');
+        if ($template > 0) {
+            $payload['template_id'] = $template;
+        }
+        [$status, $resp, $err] = http_post_raw(ZADX_API . '/otp/send', (string) json_encode($payload), zadx_headers(true));
+        if ($err === null && $status >= 200 && $status < 300) {
+            return [true, null];
+        }
+        if ($template > 0 || $err !== null || $status >= 500 || $status === 401 || $status === 402 || $status === 403) {
+            return [false, $err ?? ('HTTP ' . $status . ' — ' . mb_substr((string) $resp, 0, 200))];
+        }
+    }
+    [$status, $resp, $err] = http_post_raw(
+        ZADX_API . '/sms/send',
+        (string) json_encode(['to' => $to, 'message' => $text], JSON_UNESCAPED_UNICODE),
+        zadx_headers(true)
+    );
+    if ($err !== null) {
+        return [false, $err];
+    }
+    if ($status >= 200 && $status < 300) {
+        return [true, null];
+    }
+    return [false, 'HTTP ' . $status . ' — ' . mb_substr((string) $resp, 0, 200)];
+}
+
+/** رصيد رسايل ZADX للوحة الإدارة (بيتخزّن ١٠ دقايق). null لو مش متاح. */
+function zadx_balance(): ?array
+{
+    if (setting('sms_provider') !== 'zadx' || setting('zadx_key') === '') {
+        return null;
+    }
+    $cached = json_decode(setting('zadx_balance_cache'), true);
+    if (is_array($cached) && ($cached['at'] ?? 0) > now() - 600) {
+        return ($cached['left'] ?? -1) >= 0 ? $cached : null;
+    }
+    [$status, $resp] = http_get(ZADX_API . '/sms/balance', zadx_headers(false));
+    $d = json_decode((string) $resp, true);
+    if ($status !== 200 || !is_array($d)) {
+        // البوابة مش بترد: مانستناهاش تاني كل مرة تفتح الإعدادات
+        setting_set('zadx_balance_cache', (string) json_encode(['at' => now(), 'left' => -1]));
+        return null;
+    }
+    $out = [
+        'at'      => now(),
+        'left'    => (int) ($d['remaining_credits'] ?? 0),
+        'quota'   => (int) ($d['quota'] ?? 0),
+        'expires' => (string) ($d['expires_at'] ?? ''),
+    ];
+    setting_set('zadx_balance_cache', (string) json_encode($out));
+    return $out;
 }
 
 /** إيميل عبر SMTP أو دالة mail() حسب الإعداد. */
