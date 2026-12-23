@@ -1553,3 +1553,20 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 .tile-buy .btn-add.is-added { background: var(--olive); color: #fffaf1; opacity: 1; }
 .tile-buy .btn-add.is-added::before { content: "✓"; font-weight: 700; font-size: 1em; }
 @media (prefers-reduced-motion: reduce) { .tile-buy .btn-add { transition: none; } .tile-buy .btn-add:active { transform: none; } }
+
+/* صفوف الأقسام في الرئيسية: ٣ منتجات باينين والباقي بيتسحب يمين وشمال */
+.shelf-rail {
+  position: relative; /* يحبس عناصر sr-only جوه الصف بدل ما توسّع الصفحة */
+  --rail-gap: clamp(14px, 2vw, 26px);
+  grid-template-columns: none; grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * var(--rail-gap)) / 3.12);
+  gap: var(--rail-gap);
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity; scroll-padding-inline: 20px;
+  margin-inline: -20px; padding: 4px 20px 14px;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.shelf-rail > .tile { scroll-snap-align: start; }
+@media (hover: none) { .shelf-rail { scrollbar-width: none; } .shelf-rail::-webkit-scrollbar { display: none; } }
+@media (max-width: 720px) { .shelf-rail { --rail-gap: 10px; padding-bottom: 4px; } }

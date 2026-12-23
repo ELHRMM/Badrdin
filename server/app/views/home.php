@@ -131,7 +131,7 @@ $first = $showcase[0] ?? null;
   </div>
 </section>
 
-<?php /* كل قسم ومعاه أكتر ٣ حاجات بتتطلب فيه */ ?>
+<?php /* كل قسم ومعاه أكتر حاجات بتتطلب فيه: ٣ باينين والباقي بالسحب */ ?>
 <?php foreach ($shelves as $shelf): $cat = $shelf['cat']; ?>
   <section class="section" aria-labelledby="cat-<?= e($cat['slug']) ?>">
     <div class="section-head">
@@ -140,7 +140,7 @@ $first = $showcase[0] ?? null;
         <?= e(t('عرض الكل')) ?><?= $shelf['total'] > 3 ? ' (' . (int) $shelf['total'] . ')' : '' ?>
       </a>
     </div>
-    <div class="shelf shelf-3">
+    <div class="shelf shelf-3<?= count($shelf['items']) > 3 ? ' shelf-rail' : '' ?>">
       <?php $compact = true; foreach ($shelf['items'] as $p): ?>
         <?php require __DIR__ . '/partials/product_tile.php'; ?>
       <?php endforeach; $compact = false; ?>

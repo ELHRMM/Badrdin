@@ -14,10 +14,10 @@ function page_home(): void
     }
     $branch = current_branch();
 
-    // كل قسم ومعاه أكتر ٣ منتجات بتتطلب فيه — الأقسام الفاضية بتتشال
+    // كل قسم ومعاه أكتر ١٢ منتج بيتطلبوا فيه، في صف بيتسحب بالإيد — الأقسام الفاضية بتتشال
     $shelves = [];
     foreach (categories() as $cat) {
-        $items = top_in_category($branch, (string) $cat['slug'], 3);
+        $items = top_in_category($branch, (string) $cat['slug'], 12);
         if ($items === []) {
             continue;
         }
