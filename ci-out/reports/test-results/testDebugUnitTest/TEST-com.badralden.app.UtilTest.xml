@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.badralden.app.UtilTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T22:29:23.395Z" hostname="runnervmee2he" time="0.051">
+  <properties/>
+  <testcase name="etaReadsNaturally" classname="com.badralden.app.UtilTest" time="0.019"/>
+  <testcase name="moneyMatchesSite" classname="com.badralden.app.UtilTest" time="0.001"/>
+  <testcase name="phonesNormalizeLikeServer" classname="com.badralden.app.UtilTest" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

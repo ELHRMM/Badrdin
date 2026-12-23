@@ -1,0 +1,265 @@
+[Wed Dec 23 22:32:16 2026] PHP Warning:  JIT is incompatible with third party extensions that override zend_execute_ex(). JIT disabled. in Unknown on line 0
+[Wed Dec 23 22:32:16 2026] PHP 8.3.38 Development Server (http://0.0.0.0:8081) started
+[Wed Dec 23 22:32:18 2026] 127.0.0.1:59730 Accepted
+[Wed Dec 23 22:32:18 2026] 127.0.0.1:59730 Closing
+[Wed Dec 23 22:34:03 2026] 127.0.0.1:34286 Accepted
+[Wed Dec 23 22:34:03 2026] 127.0.0.1:34286 Closing
+[Wed Dec 23 22:34:04 2026] 127.0.0.1:34290 Accepted
+[Wed Dec 23 22:34:04 2026] 127.0.0.1:34290 Closing
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34294 Accepted
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34306 Accepted
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34314 Accepted
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34294 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34306 [200]: GET /assets/img/pouch-super.webp?v=1798064773
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34314 [200]: GET /assets/img/pouch-wood.webp?v=1798064773
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34294 Closing
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34306 Closing
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34314 Closing
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34322 Accepted
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34322 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34322 Closing
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34338 Accepted
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34338 [200]: GET /assets/img/pouch-super.webp?v=1798064773
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34338 Closing
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34354 Accepted
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34354 [200]: GET /assets/img/pouch-wood.webp?v=1798064773
+[Wed Dec 23 22:34:05 2026] 127.0.0.1:34354 Closing
+[Wed Dec 23 22:34:10 2026] 127.0.0.1:52004 Accepted
+[Wed Dec 23 22:34:10 2026] 127.0.0.1:52004 Closing
+[Wed Dec 23 22:34:10 2026] 127.0.0.1:52016 Accepted
+[Wed Dec 23 22:34:10 2026] 127.0.0.1:52016 Closing
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52030 Accepted
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52030 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52030 Closing
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52038 Accepted
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52038 [200]: GET /assets/img/pouch-super.webp?v=1798064773
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52038 Closing
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52048 Accepted
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52048 [200]: GET /assets/img/pouch-white.webp?v=1798064773
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52048 Closing
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52050 Accepted
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52050 [200]: GET /assets/img/pouch-wood.webp?v=1798064773
+[Wed Dec 23 22:34:12 2026] 127.0.0.1:52050 Closing
+[Wed Dec 23 22:34:15 2026] 127.0.0.1:52062 Accepted
+[Wed Dec 23 22:34:15 2026] 127.0.0.1:52062 Closing
+[Wed Dec 23 22:34:17 2026] 127.0.0.1:52064 Accepted
+[Wed Dec 23 22:34:17 2026] 127.0.0.1:52064 Closing
+[Wed Dec 23 22:34:21 2026] 127.0.0.1:44534 Accepted
+[Wed Dec 23 22:34:21 2026] 127.0.0.1:44534 Closing
+[Wed Dec 23 22:34:21 2026] 127.0.0.1:44538 Accepted
+[Wed Dec 23 22:34:22 2026] 127.0.0.1:44538 Closing
+[Wed Dec 23 22:34:22 2026] 127.0.0.1:44550 Accepted
+[Wed Dec 23 22:34:22 2026] 127.0.0.1:44550 Closing
+[Wed Dec 23 22:34:23 2026] 127.0.0.1:44562 Accepted
+[Wed Dec 23 22:34:23 2026] 127.0.0.1:44562 Closing
+[Wed Dec 23 22:34:23 2026] 127.0.0.1:44570 Accepted
+[Wed Dec 23 22:34:23 2026] 127.0.0.1:44570 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:34:23 2026] 127.0.0.1:44570 Closing
+[Wed Dec 23 22:34:26 2026] 127.0.0.1:44582 Accepted
+[Wed Dec 23 22:34:26 2026] 127.0.0.1:44592 Accepted
+[Wed Dec 23 22:34:26 2026] 127.0.0.1:44582 Closing
+[Wed Dec 23 22:34:26 2026] 127.0.0.1:44592 Closing
+[Wed Dec 23 22:34:27 2026] 127.0.0.1:44602 Accepted
+[Wed Dec 23 22:34:27 2026] 127.0.0.1:44602 Closing
+[Wed Dec 23 22:34:29 2026] 127.0.0.1:44610 Accepted
+[Wed Dec 23 22:34:29 2026] 127.0.0.1:44610 Closing
+[Wed Dec 23 22:34:34 2026] 127.0.0.1:43388 Accepted
+[Wed Dec 23 22:34:34 2026] 127.0.0.1:43388 Closing
+[Wed Dec 23 22:34:38 2026] 127.0.0.1:43392 Accepted
+[Wed Dec 23 22:34:38 2026] 127.0.0.1:43392 Closing
+[Wed Dec 23 22:34:40 2026] 127.0.0.1:37746 Accepted
+[Wed Dec 23 22:34:40 2026] 127.0.0.1:37746 Closing
+[Wed Dec 23 22:34:40 2026] 127.0.0.1:37750 Accepted
+[Wed Dec 23 22:34:40 2026] 127.0.0.1:37750 Closing
+[Wed Dec 23 22:34:42 2026] 127.0.0.1:37758 Accepted
+[Wed Dec 23 22:34:42 2026] 127.0.0.1:37758 Closing
+[Wed Dec 23 22:34:43 2026] 127.0.0.1:37770 Accepted
+[Wed Dec 23 22:34:43 2026] 127.0.0.1:37770 Closing
+[Wed Dec 23 22:34:44 2026] 127.0.0.1:37774 Accepted
+[Wed Dec 23 22:34:44 2026] 127.0.0.1:37774 Closing
+[Wed Dec 23 22:34:44 2026] 127.0.0.1:37776 Accepted
+[Wed Dec 23 22:34:44 2026] 127.0.0.1:37792 Accepted
+[Wed Dec 23 22:34:44 2026] 127.0.0.1:37776 Closing
+[Wed Dec 23 22:34:44 2026] 127.0.0.1:37792 Closing
+[Wed Dec 23 22:34:45 2026] 127.0.0.1:37800 Accepted
+[Wed Dec 23 22:34:45 2026] 127.0.0.1:37800 Closing
+[Wed Dec 23 22:34:47 2026] 127.0.0.1:37816 Accepted
+[Wed Dec 23 22:34:47 2026] 127.0.0.1:37816 Closing
+[Wed Dec 23 22:34:48 2026] 127.0.0.1:37824 Accepted
+[Wed Dec 23 22:34:48 2026] 127.0.0.1:37824 Closing
+[Wed Dec 23 22:34:48 2026] 127.0.0.1:37840 Accepted
+[Wed Dec 23 22:34:48 2026] 127.0.0.1:37840 Closing
+[Wed Dec 23 22:34:49 2026] 127.0.0.1:37852 Accepted
+[Wed Dec 23 22:34:49 2026] 127.0.0.1:37852 Closing
+[Wed Dec 23 22:34:50 2026] 127.0.0.1:48250 Accepted
+[Wed Dec 23 22:34:50 2026] 127.0.0.1:48250 Closing
+[Wed Dec 23 22:34:52 2026] 127.0.0.1:48252 Accepted
+[Wed Dec 23 22:34:52 2026] 127.0.0.1:48252 Closing
+[Wed Dec 23 22:34:53 2026] 127.0.0.1:48256 Accepted
+[Wed Dec 23 22:34:53 2026] 127.0.0.1:48256 Closing
+[Wed Dec 23 22:34:53 2026] 127.0.0.1:48262 Accepted
+[Wed Dec 23 22:34:53 2026] 127.0.0.1:48262 Closing
+[Wed Dec 23 22:34:55 2026] 127.0.0.1:48272 Accepted
+[Wed Dec 23 22:34:55 2026] 127.0.0.1:48272 Closing
+[Wed Dec 23 22:34:58 2026] 127.0.0.1:48286 Accepted
+[Wed Dec 23 22:34:58 2026] 127.0.0.1:48286 Closing
+[Wed Dec 23 22:35:02 2026] 127.0.0.1:52896 Accepted
+[Wed Dec 23 22:35:02 2026] 127.0.0.1:52896 Closing
+[Wed Dec 23 22:35:03 2026] 127.0.0.1:52906 Accepted
+[Wed Dec 23 22:35:03 2026] 127.0.0.1:52906 Closing
+[Wed Dec 23 22:35:04 2026] 127.0.0.1:52916 Accepted
+[Wed Dec 23 22:35:04 2026] 127.0.0.1:52916 Closing
+[Wed Dec 23 22:35:04 2026] 127.0.0.1:52932 Accepted
+[Wed Dec 23 22:35:04 2026] 127.0.0.1:52932 Closing
+[Wed Dec 23 22:35:04 2026] 127.0.0.1:52944 Accepted
+[Wed Dec 23 22:35:04 2026] 127.0.0.1:52944 Closing
+[Wed Dec 23 22:35:05 2026] 127.0.0.1:52948 Accepted
+[Wed Dec 23 22:35:05 2026] 127.0.0.1:52948 Closing
+[Wed Dec 23 22:35:05 2026] 127.0.0.1:52954 Accepted
+[Wed Dec 23 22:35:05 2026] 127.0.0.1:52954 Closing
+[Wed Dec 23 22:35:05 2026] 127.0.0.1:52968 Accepted
+[Wed Dec 23 22:35:05 2026] 127.0.0.1:52968 Closing
+[Wed Dec 23 22:35:06 2026] 127.0.0.1:52974 Accepted
+[Wed Dec 23 22:35:06 2026] 127.0.0.1:52974 Closing
+[Wed Dec 23 22:35:08 2026] 127.0.0.1:52978 Accepted
+[Wed Dec 23 22:35:08 2026] 127.0.0.1:52978 Closing
+[Wed Dec 23 22:35:08 2026] 127.0.0.1:52982 Accepted
+[Wed Dec 23 22:35:08 2026] 127.0.0.1:52982 Closing
+[Wed Dec 23 22:35:08 2026] 127.0.0.1:52988 Accepted
+[Wed Dec 23 22:35:08 2026] 127.0.0.1:52988 Closing
+[Wed Dec 23 22:35:10 2026] 127.0.0.1:45822 Accepted
+[Wed Dec 23 22:35:10 2026] 127.0.0.1:45822 Closing
+[Wed Dec 23 22:35:11 2026] 127.0.0.1:45832 Accepted
+[Wed Dec 23 22:35:11 2026] 127.0.0.1:45832 Closing
+[Wed Dec 23 22:35:13 2026] 127.0.0.1:45836 Accepted
+[Wed Dec 23 22:35:13 2026] 127.0.0.1:45836 Closing
+[Wed Dec 23 22:35:14 2026] 127.0.0.1:45840 Accepted
+[Wed Dec 23 22:35:14 2026] 127.0.0.1:45840 Closing
+[Wed Dec 23 22:35:14 2026] 127.0.0.1:45848 Accepted
+[Wed Dec 23 22:35:14 2026] 127.0.0.1:45848 Closing
+[Wed Dec 23 22:35:14 2026] 127.0.0.1:45862 Accepted
+[Wed Dec 23 22:35:14 2026] 127.0.0.1:45862 Closing
+[Wed Dec 23 22:35:15 2026] 127.0.0.1:45868 Accepted
+[Wed Dec 23 22:35:15 2026] 127.0.0.1:45868 Closing
+[Wed Dec 23 22:35:15 2026] 127.0.0.1:45870 Accepted
+[Wed Dec 23 22:35:15 2026] 127.0.0.1:45870 Closing
+[Wed Dec 23 22:35:18 2026] 127.0.0.1:45882 Accepted
+[Wed Dec 23 22:35:18 2026] 127.0.0.1:45882 Closing
+[Wed Dec 23 22:35:20 2026] 127.0.0.1:60196 Accepted
+[Wed Dec 23 22:35:20 2026] 127.0.0.1:60196 Closing
+[Wed Dec 23 22:35:20 2026] 127.0.0.1:60212 Accepted
+[Wed Dec 23 22:35:20 2026] 127.0.0.1:60212 Closing
+[Wed Dec 23 22:35:20 2026] 127.0.0.1:60214 Accepted
+[Wed Dec 23 22:35:20 2026] 127.0.0.1:60214 Closing
+[Wed Dec 23 22:35:31 2026] 127.0.0.1:42956 Accepted
+[Wed Dec 23 22:35:31 2026] 127.0.0.1:42956 Closing
+[Wed Dec 23 22:35:31 2026] 127.0.0.1:42960 Accepted
+[Wed Dec 23 22:35:31 2026] 127.0.0.1:42960 Closing
+[Wed Dec 23 22:35:31 2026] 127.0.0.1:42964 Accepted
+[Wed Dec 23 22:35:31 2026] 127.0.0.1:42964 Closing
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:42980 Accepted
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:42980 [200]: GET /assets/img/pouch-super.webp?v=1798064773
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:42980 Closing
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:42996 Accepted
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:42996 [200]: GET /assets/img/pouch-super.webp?v=1798064773
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:42996 Closing
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:42998 Accepted
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:43004 Accepted
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:42998 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:42998 Closing
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:43004 [200]: GET /assets/img/pouch-wood.webp?v=1798064773
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:43004 Closing
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:43010 Accepted
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:43010 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:35:32 2026] 127.0.0.1:43010 Closing
+[Wed Dec 23 22:35:36 2026] 127.0.0.1:43012 Accepted
+[Wed Dec 23 22:35:36 2026] 127.0.0.1:43012 Closing
+[Wed Dec 23 22:35:36 2026] 127.0.0.1:43026 Accepted
+[Wed Dec 23 22:35:36 2026] 127.0.0.1:43026 Closing
+[Wed Dec 23 22:35:36 2026] 127.0.0.1:43040 Accepted
+[Wed Dec 23 22:35:36 2026] 127.0.0.1:43040 Closing
+[Wed Dec 23 22:35:36 2026] 127.0.0.1:43044 Accepted
+[Wed Dec 23 22:35:36 2026] 127.0.0.1:43044 Closing
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43048 Accepted
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43048 [200]: GET /assets/img/pouch-super.webp?v=1798064773
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43048 Closing
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43064 Accepted
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43078 Accepted
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43064 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43078 [200]: GET /assets/img/pouch-wood.webp?v=1798064773
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43064 Closing
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43078 Closing
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43088 Accepted
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43088 [200]: GET /assets/img/pouch-white.webp?v=1798064773
+[Wed Dec 23 22:35:37 2026] 127.0.0.1:43088 Closing
+[Wed Dec 23 22:35:45 2026] 127.0.0.1:41960 Accepted
+[Wed Dec 23 22:35:45 2026] 127.0.0.1:41960 Closing
+[Wed Dec 23 22:35:47 2026] 127.0.0.1:41970 Accepted
+[Wed Dec 23 22:35:47 2026] 127.0.0.1:41970 Closing
+[Wed Dec 23 22:35:47 2026] 127.0.0.1:41980 Accepted
+[Wed Dec 23 22:35:47 2026] 127.0.0.1:41980 Closing
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:41990 Accepted
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:41990 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:41990 Closing
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42004 Accepted
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42004 [200]: GET /assets/img/pouch-super.webp?v=1798064773
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42004 Closing
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42008 Accepted
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42008 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42008 Closing
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42010 Accepted
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42010 [200]: GET /assets/img/pouch-super.webp?v=1798064773
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42010 Closing
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42012 Accepted
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42012 [200]: GET /assets/img/pouch-wood.webp?v=1798064773
+[Wed Dec 23 22:35:48 2026] 127.0.0.1:42012 Closing
+[Wed Dec 23 22:35:49 2026] 127.0.0.1:42014 Accepted
+[Wed Dec 23 22:35:49 2026] 127.0.0.1:42014 Closing
+[Wed Dec 23 22:36:16 2026] 127.0.0.1:39614 Accepted
+[Wed Dec 23 22:36:16 2026] 127.0.0.1:39626 Accepted
+[Wed Dec 23 22:36:16 2026] 127.0.0.1:39614 Closing
+[Wed Dec 23 22:36:16 2026] 127.0.0.1:39626 Closing
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39636 Accepted
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39636 [200]: GET /assets/img/pouch-syrian.webp?v=1798064773
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39636 Closing
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39648 Accepted
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39648 [200]: GET /assets/img/pouch-super.webp?v=1798064773
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39648 Closing
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39650 Accepted
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39650 [200]: GET /assets/img/pouch-wood.webp?v=1798064773
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39650 Closing
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39660 Accepted
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39660 [200]: GET /assets/img/pouch-white.webp?v=1798064773
+[Wed Dec 23 22:36:17 2026] 127.0.0.1:39660 Closing
+[Wed Dec 23 22:36:24 2026] 127.0.0.1:50100 Accepted
+[Wed Dec 23 22:36:24 2026] 127.0.0.1:50100 Closing
+[Wed Dec 23 22:36:29 2026] 127.0.0.1:50102 Accepted
+[Wed Dec 23 22:36:29 2026] 127.0.0.1:50102 Closing
+[Wed Dec 23 22:37:04 2026] 127.0.0.1:50672 Accepted
+[Wed Dec 23 22:37:04 2026] 127.0.0.1:50682 Accepted
+[Wed Dec 23 22:37:04 2026] 127.0.0.1:50672 Closing
+[Wed Dec 23 22:37:04 2026] 127.0.0.1:50682 Closing
+[Wed Dec 23 22:37:09 2026] 127.0.0.1:50698 Accepted
+[Wed Dec 23 22:37:09 2026] 127.0.0.1:50698 Closing
+[Wed Dec 23 22:37:17 2026] 127.0.0.1:48624 Accepted
+[Wed Dec 23 22:37:17 2026] 127.0.0.1:48624 Closing
+[Wed Dec 23 22:37:20 2026] 127.0.0.1:38414 Accepted
+[Wed Dec 23 22:37:20 2026] 127.0.0.1:38414 Closing
+[Wed Dec 23 22:37:23 2026] 127.0.0.1:38422 Accepted
+[Wed Dec 23 22:37:23 2026] 127.0.0.1:38422 Closing
+[Wed Dec 23 22:38:04 2026] 127.0.0.1:34166 Accepted
+[Wed Dec 23 22:38:04 2026] 127.0.0.1:34166 Closing
+[Wed Dec 23 22:38:11 2026] 127.0.0.1:57038 Accepted
+[Wed Dec 23 22:38:11 2026] 127.0.0.1:57038 Closing
+[Wed Dec 23 22:38:12 2026] 127.0.0.1:57052 Accepted
+[Wed Dec 23 22:38:12 2026] 127.0.0.1:57052 Closing
+[Wed Dec 23 22:38:21 2026] 127.0.0.1:58240 Accepted
+[Wed Dec 23 22:38:21 2026] 127.0.0.1:58240 Closing
+[Wed Dec 23 22:38:30 2026] 127.0.0.1:38868 Accepted
+[Wed Dec 23 22:38:30 2026] 127.0.0.1:38868 Closing
+[Wed Dec 23 22:38:44 2026] 127.0.0.1:33806 Accepted
+[Wed Dec 23 22:38:44 2026] 127.0.0.1:33806 Closing
+[Wed Dec 23 22:38:47 2026] 127.0.0.1:33810 Accepted
+[Wed Dec 23 22:38:47 2026] 127.0.0.1:33810 Closing
+[Wed Dec 23 22:38:57 2026] 127.0.0.1:37702 Accepted
+[Wed Dec 23 22:38:57 2026] 127.0.0.1:37702 Closing
