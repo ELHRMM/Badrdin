@@ -45,7 +45,7 @@ $back = r_raw($backRoute, $backArgs);
             <?php endif; ?>
           <?php endforeach; ?>
         </select>
-        <button class="btn btn-small"><?= e(t('إضافة')) ?></button>
+        <button class="btn btn-small btn-add" data-added="<?= e(t('اتضاف')) ?>"><?= e(t('إضافة')) ?></button>
       </form>
     <?php endif; ?>
   </div>

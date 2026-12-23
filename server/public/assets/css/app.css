@@ -1538,3 +1538,18 @@ html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 .tile-sale, .sale-badge { display: inline-block; background: var(--ember); color: #fff; font-weight: 700; font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; }
 .tile-sale { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 1; }
 .sale-badge { margin: 0 0 6px; }
+
+/* زرار «إضافة» على بطاقة المنتج: بن غامق وخط دهبي */
+.tile-buy .btn-add {
+  min-height: 44px; border: 0; border-radius: 12px; font-weight: 700;
+  background: var(--ink); color: #f6e3bd;
+  outline: 1px solid var(--brass); outline-offset: -5px;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.15s var(--ease);
+}
+.tile-buy .btn-add::before { content: "+"; font-size: 1.2em; font-weight: 400; line-height: 1; }
+.tile-buy .btn-add:hover { background: #43281a; color: #fff3d9; }
+.tile-buy .btn-add:active { transform: scale(0.97); }
+.tile-buy .btn-add:focus-visible { outline: 3px solid var(--flame); outline-offset: 2px; }
+.tile-buy .btn-add.is-added { background: var(--olive); color: #fffaf1; opacity: 1; }
+.tile-buy .btn-add.is-added::before { content: "✓"; font-weight: 700; font-size: 1em; }
+@media (prefers-reduced-motion: reduce) { .tile-buy .btn-add { transition: none; } .tile-buy .btn-add:active { transform: none; } }

@@ -550,7 +550,17 @@
         if (typeof d.count === 'number') { setCount(d.count, d.total); }
         toast(d.message || '', !d.ok);
         if (d.ok && document.querySelector('.cart-items')) { refreshCart(); }
-        if (btn) {
+        if (btn && btn.classList.contains('btn-add')) {
+          // زرار المنتج: يقلب «اتضاف ✓» بس لو نزل السلة فعلاً
+          if (d.ok) {
+            var label = btn.getAttribute('data-done') || btn.textContent;
+            btn.setAttribute('data-done', label);
+            btn.textContent = btn.getAttribute('data-added') || label;
+            btn.classList.add('is-added');
+            clearTimeout(btn._added);
+            btn._added = setTimeout(function () { btn.textContent = label; btn.classList.remove('is-added'); }, 1400);
+          }
+        } else if (btn) {
           var old = btn.getAttribute('data-done') || btn.textContent;
           btn.setAttribute('data-done', old);
           btn.textContent = '✓';
