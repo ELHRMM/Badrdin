@@ -14,10 +14,10 @@ function page_home(): void
     }
     $branch = current_branch();
 
-    // كل قسم ومعاه أكتر ١٢ منتج بيتطلبوا فيه، في صف بيتسحب بالإيد — الأقسام الفاضية بتتشال
+    // كل قسم ومعاه أكتر ٦ منتجات بيتطلبوا فيه، في مكان واحد بيتبدّل — الأقسام الفاضية بتتشال
     $shelves = [];
     foreach (categories() as $cat) {
-        $items = top_in_category($branch, (string) $cat['slug'], 12);
+        $items = top_in_category($branch, (string) $cat['slug'], 6);
         if ($items === []) {
             continue;
         }
@@ -188,6 +188,7 @@ function action_cart_add(): void
             'count'   => cart_count(),
             'total'   => money_short_l(cart_subtotal()),
             'full'    => money_l(cart_subtotal()),
+            'qty'     => (int) (cart_raw()[$pid] ?? 0),
             'name'    => $product !== null ? tr_name($product) : '',
         ]);
     }
@@ -239,6 +240,7 @@ function action_cart_update(): void
                 'subtotal' => money_l($subtotal),
                 'discount' => $discount > 0 ? money_l($discount) : '',
                 'total'    => money_l($subtotal),
+                'short'    => money_short_l($subtotal),
                 'min_left' => max(0, setting_int('min_order', 0) - $subtotal),
             ]);
         }

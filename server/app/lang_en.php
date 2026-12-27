@@ -68,6 +68,10 @@ return [
     'كمان من نفس القسم' => 'More from this category',
     'عايز قد إيه؟' => 'How much?',
     'إضافة' => 'Add',
+    'زوّد' => 'Increase',
+    'قلّل' => 'Decrease',
+    'كل الأقسام' => 'All categories',
+    'شوف كل' => 'See all',
     'اتضاف' => 'Added',
     'الرئيسية' => 'Home',
 

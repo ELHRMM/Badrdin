@@ -498,6 +498,7 @@
       .catch(function () { /* عادي */ });
   }
 
+  window.badrSetCount      = setCount;
   window.badrToast         = toast;
   window.badrRefreshCart   = refreshCart;
   window.badrRefreshSummary = refreshSummary;
@@ -548,19 +549,12 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (typeof d.count === 'number') { setCount(d.count, d.total); }
-        toast(d.message || '', !d.ok);
+        // أزرار «إضافة» الجديدة بتبيّن النتيجة بنفسها (premium.js)، فالرسالة تظهر لو فيه مشكلة بس
+        var own = btn && (btn.classList.contains('btn-add') || btn.classList.contains('btn-price'));
+        document.dispatchEvent(new CustomEvent('badr:added', { detail: { d: d, form: form, btn: btn } }));
+        if (!own || !d.ok) { toast(d.message || '', !d.ok); }
         if (d.ok && document.querySelector('.cart-items')) { refreshCart(); }
-        if (btn && btn.classList.contains('btn-add')) {
-          // زرار المنتج: يقلب «اتضاف ✓» بس لو نزل السلة فعلاً
-          if (d.ok) {
-            var label = btn.getAttribute('data-done') || btn.textContent;
-            btn.setAttribute('data-done', label);
-            btn.textContent = btn.getAttribute('data-added') || label;
-            btn.classList.add('is-added');
-            clearTimeout(btn._added);
-            btn._added = setTimeout(function () { btn.textContent = label; btn.classList.remove('is-added'); }, 1400);
-          }
-        } else if (btn) {
+        if (btn && !own) {
           var old = btn.getAttribute('data-done') || btn.textContent;
           btn.setAttribute('data-done', old);
           btn.textContent = '✓';

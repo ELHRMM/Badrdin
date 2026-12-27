@@ -88,11 +88,7 @@ $first = $showcase[0] ?? null;
                 </label>
               <?php endforeach; ?>
             </div>
-            <div class="buy-total">
-              <span><?= e(t('الإجمالي')) ?></span>
-              <b data-total><?= e(money_l((int) price_for($p, default_qty($p)))) ?></b>
-            </div>
-            <button class="btn btn-main btn-block"><?= e(t('إضافة للسلة')) ?></button>
+            <button class="btn btn-main btn-block btn-price"><span data-label data-added="<?= e(t('اتضاف')) ?>"><?= e(t('إضافة للسلة')) ?></span><b data-total><?= e(money_short_l((int) price_for($p, default_qty($p)))) ?></b></button>
           <?php endif; ?>
         </form>
       <?php endforeach; ?>
@@ -119,48 +115,46 @@ $first = $showcase[0] ?? null;
   </div>
 </section>
 
-<section class="section">
+<section class="section best">
   <div class="section-head">
-    <h2><?= e(t('الأكثر طلبًا')) ?> <span class="hot" aria-hidden="true">🔥</span></h2>
+    <h2><?= e(t('الأكثر طلبًا')) ?></h2>
     <a class="more-link" href="<?= e(r('shop')) ?>"><?= e(t('شوف الكل')) ?></a>
   </div>
-  <div class="shelf">
+  <div class="rail">
     <?php foreach ($featured as $p): ?>
       <?php require __DIR__ . '/partials/product_tile.php'; ?>
     <?php endforeach; ?>
   </div>
 </section>
 
-<?php /* كل قسم ومعاه أكتر حاجات بتتطلب فيه: ٣ باينين والباقي بالسحب */ ?>
-<?php foreach ($shelves as $shelf): $cat = $shelf['cat']; ?>
-  <section class="section" aria-labelledby="cat-<?= e($cat['slug']) ?>">
-    <div class="section-head">
-      <h2 id="cat-<?= e($cat['slug']) ?>"><?= e(tr_name($cat)) ?></h2>
-      <a class="more-link" href="<?= e(r('shop', ['c' => $cat['slug']])) ?>">
-        <?= e(t('عرض الكل')) ?><?= $shelf['total'] > 3 ? ' (' . (int) $shelf['total'] . ')' : '' ?>
-      </a>
-    </div>
-    <div class="shelf shelf-3<?= count($shelf['items']) > 3 ? ' shelf-rail' : '' ?>">
-      <?php $compact = true; foreach ($shelf['items'] as $p): ?>
-        <?php require __DIR__ . '/partials/product_tile.php'; ?>
-      <?php endforeach; $compact = false; ?>
-    </div>
-  </section>
-<?php endforeach; ?>
-
-<section class="section">
-  <div class="section-head">
-    <h2><?= e(t('الأقسام')) ?></h2>
-  </div>
-  <div class="cats">
-    <?php foreach ($categories as $c): ?>
-      <a class="cat" href="<?= e(r('shop', ['c' => $c['slug']])) ?>">
-        <span class="cat-glyph" aria-hidden="true"></span>
-        <span class="cat-name"><?= e(tr_name($c)) ?></span>
-      </a>
+<?php
+/* كل الأقسام في مكان واحد: التبويب بيبدّل المنتجات. من غير جافاسكريبت التبويب لينك عادي للقسم. */
+$openCat = 0;
+foreach ($shelves as $i => $shelf) {
+    if ($shelf['cat']['slug'] !== 'lub') { $openCat = $i; break; }   // اللب ليه واجهته فوق، فبنفتح على اللي بعده
+}
+?>
+<?php if ($shelves !== []): ?>
+<section class="section all-cats" id="cats" data-cats>
+  <h2><?= e(t('كل الأقسام')) ?></h2>
+  <div class="cat-tabs" role="tablist" aria-label="<?= e(t('كل الأقسام')) ?>">
+    <?php foreach ($shelves as $i => $shelf): $cat = $shelf['cat']; ?>
+      <a role="tab" id="ct-<?= e($cat['slug']) ?>" aria-controls="cp-<?= e($cat['slug']) ?>" aria-selected="<?= $i === $openCat ? 'true' : 'false' ?>"
+         href="<?= e(r('shop', ['c' => $cat['slug']])) ?>"><?= e(tr_name($cat)) ?></a>
     <?php endforeach; ?>
   </div>
+  <?php foreach ($shelves as $i => $shelf): $cat = $shelf['cat']; ?>
+    <div class="cat-panel" role="tabpanel" id="cp-<?= e($cat['slug']) ?>" aria-labelledby="ct-<?= e($cat['slug']) ?>"<?= $i === $openCat ? '' : ' hidden' ?>>
+      <div class="cat-grid">
+        <?php foreach ($shelf['items'] as $p): ?>
+          <?php require __DIR__ . '/partials/product_tile.php'; ?>
+        <?php endforeach; ?>
+      </div>
+      <a class="btn btn-ghost btn-block cat-all" href="<?= e(r('shop', ['c' => $cat['slug']])) ?>"><?= e(t('شوف كل')) ?> <?= e(tr_name($cat)) ?> (<?= (int) $shelf['total'] ?>)</a>
+    </div>
+  <?php endforeach; ?>
 </section>
+<?php endif; ?>
 
 <?php require __DIR__ . '/partials/branches_map.php'; ?>
 <?php require __DIR__ . '/partials/delivery_cta.php'; ?>

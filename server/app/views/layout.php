@@ -19,6 +19,7 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(url('assets/css/app.css')) ?>">
+<link rel="stylesheet" href="<?= e(url('assets/css/premium.css')) ?>">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <meta name="app-base" content="<?= e(url('')) ?>">
 <link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
@@ -158,6 +159,7 @@ if (($_GET['r'] ?? '') === 'home' && $pre !== ''):
   <script src="<?= e(url('assets/js/pickmap.js')) ?>" defer></script>
 <?php endif; ?>
 <script src="<?= e(url('assets/js/store.js')) ?>" defer></script>
+<script src="<?= e(url('assets/js/premium.js')) ?>" defer></script>
 <?php if (!empty($showcase)): ?>
 <script src="<?= e(url('assets/js/showcase.js')) ?>" defer></script>
 <script src="<?= e(url('assets/js/latte.js')) ?>" defer></script>
