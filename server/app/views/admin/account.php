@@ -2,7 +2,7 @@
 <div class="two-col">
   <form class="block form-wide" method="post" action="<?= e(r('admin.account')) ?>">
     <?= csrf_field() ?>
-    <h2>غيّر الباسورد</h2>
+    <h2>غير الباسورد</h2>
     <div class="field">
       <label for="current">الباسورد الحالي</label>
       <input id="current" name="current" type="password" required autocomplete="current-password" maxlength="200">

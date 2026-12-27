@@ -9,7 +9,7 @@ declare(strict_types=1);
    =========================================================== */
 
 const API_TOKEN_DAYS  = 365;
-const API_FLOW_TTL    = 900;      // ربع ساعة لأي خطوة معلّقة
+const API_FLOW_TTL    = 900;      // ربع ساعة لأي خطوة معلقة
 const API_BODY_MAX    = 65536;    // أقصى حجم لطلب JSON
 const API_ITEMS_MAX   = 40;       // نفس حد السلة في الموقع
 
@@ -114,7 +114,7 @@ function api_branch(mixed $raw): int
 function api_throttle(string $bucket, int $max, int $seconds): void
 {
     if (!rate_limit('api:' . $bucket . ':' . client_ip(), $max, $seconds)) {
-        api_fail('slow_down', 'طلبات كتير ورا بعض. استنى شوية وجرّب تاني.', 429);
+        api_fail('slow_down', 'طلبات كتير ورا بعض. استنى شوية وجرب تاني.', 429);
     }
 }
 
@@ -228,7 +228,7 @@ function api_token_revoke(): void
     }
 }
 
-/* ---------------- الخطوات المعلّقة (كود تأكيد) ---------------- */
+/* ---------------- الخطوات المعلقة (كود تأكيد) ---------------- */
 
 function api_flow_create(string $kind, string $stage, array $data, ?int $customerId = null): string
 {
@@ -241,7 +241,7 @@ function api_flow_create(string $kind, string $stage, array $data, ?int $custome
     return $id;
 }
 
-/** خطوة معلّقة من نوع معيّن في مرحلة معيّنة، أو null. */
+/** خطوة معلقة من نوع معين في مرحلة معينة، أو null. */
 function api_flow_get(string $publicId, string $kind, string $stage): ?array
 {
     if (preg_match('/^[a-f0-9]{32}$/', $publicId) !== 1) {
@@ -257,7 +257,7 @@ function api_flow_get(string $publicId, string $kind, string $stage): ?array
 
 /**
  * نقل خطوة من مرحلة لمرحلة بخطوة واحدة في الداتابيز.
- * لو ضغطتين وصلوا في نفس اللحظة، واحدة بس هي اللي تعدّي.
+ * لو ضغطتين وصلوا في نفس اللحظة، واحدة بس هي اللي تعدي.
  */
 function api_flow_advance(int $id, string $from, string $to): bool
 {
@@ -405,9 +405,9 @@ function api_me(array $c): array
 /* ---------------- السلة: من التطبيق للأسعار الحقيقية ---------------- */
 
 /**
- * بيحوّل أصناف التطبيق لسطور محسوبة من الداتابيز، بنفس قواعد سلة الموقع:
- * الوزن لازم يكون من القايمة، والمنتج مفعّل وموجود في الفرع، والكمية متتعداش المتاح.
- * يرجع [lines, issues] — issues للأصناف اللي اتشالت أو اتقصّت علشان التطبيق يبلّغ العميل.
+ * بيحول أصناف التطبيق لسطور محسوبة من الداتابيز، بنفس قواعد سلة الموقع:
+ * الوزن لازم يكون من القايمة، والمنتج مفعل وموجود في الفرع، والكمية متتعداش المتاح.
+ * يرجع [lines, issues] — issues للأصناف اللي اتشالت أو اتقصت علشان التطبيق يبلغ العميل.
  */
 function api_lines(mixed $items, int $branch): array
 {
@@ -458,7 +458,7 @@ function api_lines(mixed $items, int $branch): array
             }
             $qty   = (int) max($fit);
             $short = true;
-            $issues[] = ['product_id' => $pid, 'kind' => 'short', 'qty' => $qty, 'message' => '«' . $product['name'] . '»: المتاح أقل، فقلّلناه لـ ' . qty_label($product, $qty) . '.'];
+            $issues[] = ['product_id' => $pid, 'kind' => 'short', 'qty' => $qty, 'message' => '«' . $product['name'] . '»: المتاح أقل، فقللناه لـ ' . qty_label($product, $qty) . '.'];
         }
 
         $grind = null;

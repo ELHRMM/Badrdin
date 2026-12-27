@@ -5,7 +5,7 @@ $eCats = $e ? sale_ids((string) $e['categories']) : [];
 $eBr   = $e ? sale_ids((string) $e['branches']) : [];
 $live  = array_column(sales_live(), 'id');
 ?>
-<p class="muted">الخصم بينزل على سعر المنتج نفسه، والعميل بيشوف السعر القديم متشطّب جنبه في الموقع والتطبيق. لو أكتر من خصم بيطبّق على نفس المنتج، بياخد الأعلى بس (مابيتجمعوش). أكواد الخصم بتشتغل فوقه عادي.</p>
+<p class="muted">الخصم بينزل على سعر المنتج نفسه، والعميل بيشوف السعر القديم متشطب جنبه في الموقع والتطبيق. لو أكتر من خصم بيطبق على نفس المنتج، بياخد الأعلى بس (مابيتجمعوش). أكواد الخصم بتشتغل فوقه عادي.</p>
 
 <?php if ($sales !== []): ?>
 <table class="table">
@@ -21,13 +21,13 @@ $live  = array_column(sales_live(), 'id');
             <?= !empty($s['starts_at']) ? e(date('Y-m-d', (int) $s['starts_at'])) : '—' ?> → <?= !empty($s['ends_at']) ? e(date('Y-m-d', (int) $s['ends_at'])) : '—' ?>
           <?php else: ?>مفتوح<?php endif; ?>
         </td>
-        <td><?= $on ? '<b class="ok-text">شغّال دلوقتي</b>' : ((int) $s['active'] === 1 ? 'مستني ميعاده / خلص' : 'متوقف') ?></td>
+        <td><?= $on ? '<b class="ok-text">شغال دلوقتي</b>' : ((int) $s['active'] === 1 ? 'مستني ميعاده / خلص' : 'متوقف') ?></td>
         <td class="actions">
           <a class="btn btn-quiet btn-small" href="<?= e(r('admin.sales', ['edit' => (int) $s['id']])) ?>">تعديل</a>
           <form method="post" action="<?= e(r('admin.sale.flip')) ?>" class="inline-form">
             <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
-            <button class="btn btn-quiet btn-small"><?= (int) $s['active'] === 1 ? 'أوقفه' : 'شغّله' ?></button>
+            <button class="btn btn-quiet btn-small"><?= (int) $s['active'] === 1 ? 'أوقفه' : 'شغله' ?></button>
           </form>
           <form method="post" action="<?= e(r('admin.sale.del')) ?>" class="inline-form" data-confirm="تمسح خصم «<?= e($s['name']) ?>»؟ الأسعار هترجع زي ما كانت.">
             <?= csrf_field() ?>
@@ -59,11 +59,11 @@ $live  = array_column(sales_live(), 'id');
   </div>
 
   <fieldset class="field">
-    <legend>يطبّق على</legend>
+    <legend>يطبق على</legend>
     <label class="choice-inline"><input type="radio" name="scope" value="all"<?= ($e['scope'] ?? 'all') === 'all' ? ' checked' : '' ?>> الموقع كله</label>
-    <label class="choice-inline"><input type="radio" name="scope" value="cats"<?= ($e['scope'] ?? '') === 'cats' ? ' checked' : '' ?>> أقسام معيّنة بس</label>
+    <label class="choice-inline"><input type="radio" name="scope" value="cats"<?= ($e['scope'] ?? '') === 'cats' ? ' checked' : '' ?>> أقسام معينة بس</label>
     <div class="cat-picks">
-      <p class="muted">لو اخترت «أقسام معيّنة»: علّم على الأقسام اللي عليها الخصم، والباقي مش هيتخصم.</p>
+      <p class="muted">لو اخترت «أقسام معينة»: علم على الأقسام اللي عليها الخصم، والباقي مش هيتخصم.</p>
       <?php foreach ($cats as $c): ?>
         <label class="choice-inline"><input type="checkbox" name="cats[]" value="<?= (int) $c['id'] ?>"<?= in_array((int) $c['id'], $eCats, true) ? ' checked' : '' ?>> <?= e($c['name']) ?></label>
       <?php endforeach; ?>
@@ -88,6 +88,6 @@ $live  = array_column(sales_live(), 'id');
       <input id="send" name="ends_at" type="date" value="<?= !empty($e['ends_at']) ? e(date('Y-m-d', (int) $e['ends_at'])) : '' ?>">
     </div>
   </div>
-  <button class="btn btn-main"><?= $e ? 'احفظ التعديل' : 'شغّل الخصم' ?></button>
+  <button class="btn btn-main"><?= $e ? 'احفظ التعديل' : 'شغل الخصم' ?></button>
   <?php if ($e): ?><a class="btn btn-quiet" href="<?= e(r('admin.sales')) ?>">إلغاء</a><?php endif; ?>
 </form>

@@ -48,7 +48,7 @@ function action_register(): void
         true,
         signup_code_on()
     );
-    // رقم عليه طلبات قديمة، أو تأكيد الرقم برسالة مفعّل: كود تأكيد الأول
+    // رقم عليه طلبات قديمة، أو تأكيد الرقم برسالة مفعل: كود تأكيد الأول
     if (!$ok && isset($result['claim'])) {
         [$sent, $message] = otp_send((string) $result['phone'], $result['email'] ?: null, signup_via(), 'signup');
         if ($sent) {
@@ -58,7 +58,7 @@ function action_register(): void
             $_SESSION['claim'] = $result;
             flash((int) $result['claim'] === 0
                 ? t('بعتنالك رسالة فيها كود على رقمك. اكتبه وحسابك يبقى جاهز.')
-                : t('الرقم ده عليه طلبات قبل كده. بعتنالك كود عليه، أكّده وحسابك يبقى جاهز.'));
+                : t('الرقم ده عليه طلبات قبل كده. بعتنالك كود عليه، أكده وحسابك يبقى جاهز.'));
             redirect(r_raw('claim'));
         }
         flash($message, 'warn');
@@ -111,7 +111,7 @@ function action_forgot_start(): void
     $identifier = clean_text($_POST['identifier'] ?? '', 80);
     $row = customer_by_identifier($identifier);
 
-    // نفس الرسالة في الحالتين علشان محدش يعرف الأرقام المسجّلة
+    // نفس الرسالة في الحالتين علشان محدش يعرف الأرقام المسجلة
     if ($row === null) {
         flash(t('لو الرقم ده عندنا، هيوصلك كود دلوقتي.'), 'ok');
         redirect(r_raw('forgot'));
@@ -133,7 +133,7 @@ function action_forgot_start(): void
         'where' => $via === 'email' ? mask_email((string) $email) : mask_phone((string) $row['phone']),
     ];
     flash($via === 'email'
-        ? t('بعتنالك الكود على الإيميل. بُص في سبام كمان لو مالقتهوش.')
+        ? t('بعتنالك الكود على الإيميل. بص في سبام كمان لو مالقتهوش.')
         : t('لو الرقم ده عندنا، هيوصلك كود دلوقتي.'));
     redirect(r_raw('forgot'));
 }
@@ -176,7 +176,7 @@ function action_forgot_reset(): void
         customer_sign_in($row);
     }
     audit('customer', 'customer_password_reset', '');
-    flash(t('غيّرنا كلمة المرور ودخلناك على حسابك.'));
+    flash(t('غيرنا كلمة المرور ودخلناك على حسابك.'));
     redirect(r_raw('orders'));
 }
 
@@ -286,7 +286,7 @@ function action_track_phone(): void
     }
     $orders = active_orders_for_phone($phone);
     if ($orders === []) {
-        flash(t('مفيش طلب شغّال على الرقم ده دلوقتي.'), 'warn');
+        flash(t('مفيش طلب شغال على الرقم ده دلوقتي.'), 'warn');
         redirect(r_raw('track'));
     }
     if (count($orders) === 1) {
@@ -319,7 +319,7 @@ function page_claim(): void
         'phone'   => (string) $_SESSION['claim']['phone'],
         'isNew'   => (int) ($_SESSION['claim']['claim'] ?? 0) === 0,
         'channel' => signup_via(),
-        'title'   => t('أكّد رقمك'),
+        'title'   => t('أكد رقمك'),
     ]);
 }
 
@@ -409,7 +409,7 @@ function page_delete_account(): void
             redirect(r_raw('delete'));
         }
         if (empty($_POST['sure']) || !password_verify((string) ($_POST['password'] ?? ''), (string) ($me['password_hash'] ?? ''))) {
-            flash(t('كلمة المرور غلط، أو ماعلّمتش على التأكيد.'), 'warn');
+            flash(t('كلمة المرور غلط، أو ماعلمتش على التأكيد.'), 'warn');
             redirect(r_raw('delete'));
         }
         [$ok, $message] = customer_delete((int) $me['id']);
@@ -437,7 +437,7 @@ function action_sub_create(): void
         redirect(r_raw('login'));
     }
     if (!rate_limit('subs:' . (int) $me['id'], 30, 3600, false)) {
-        flash(t('محاولات كتير، جرّب بعد شوية.'), 'warn');
+        flash(t('محاولات كتير، جرب بعد شوية.'), 'warn');
         redirect(r_raw('profile'));
     }
     $pid = (int) ($_POST['product_id'] ?? 0);
@@ -468,7 +468,7 @@ function action_sub_update(): void
         redirect(r_raw('login'));
     }
     if (!rate_limit('subs:' . (int) $me['id'], 60, 3600, false)) {
-        flash(t('محاولات كتير، جرّب بعد شوية.'), 'warn');
+        flash(t('محاولات كتير، جرب بعد شوية.'), 'warn');
         redirect(r_raw('profile'));
     }
     [$ok, $message] = sub_action(

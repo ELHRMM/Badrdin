@@ -47,10 +47,10 @@ $qs = static fn (array $extra = []): array => array_filter(array_merge([
   <?php endif; ?>
 
   <button class="btn btn-small">عرض</button>
-  <a class="btn btn-small btn-ghost" href="<?= e(r('admin.export', $qs())) ?>">⬇ نزّل Excel/CSV</a>
+  <a class="btn btn-small btn-ghost" href="<?= e(r('admin.export', $qs())) ?>">⬇ نزل Excel/CSV</a>
 </form>
 
-<p class="muted">التصدير بينزّل نفس اللي ظاهر قدامك بالفلاتر دي — <b><?= (int) $total ?></b> عميل. الملف فيه الموبايل بالكود الدولي كمان، وده اللي فيسبوك وجوجل بيطلبوه في حملات Custom Audience.</p>
+<p class="muted">التصدير بينزل نفس اللي ظاهر قدامك بالفلاتر دي — <b><?= (int) $total ?></b> عميل. الملف فيه الموبايل بالكود الدولي كمان، وده اللي فيسبوك وجوجل بيطلبوه في حملات Custom Audience.</p>
 
 <?php if ($rows === []): ?>
   <p class="muted">مفيش عملاء بالفلاتر دي.</p>
@@ -66,7 +66,7 @@ $qs = static fn (array $extra = []): array => array_filter(array_merge([
       <th>إجمالي شرائه</th>
       <th>آخر طلب</th>
       <th>المكان</th>
-      <th>مسجّل من</th>
+      <th>مسجل من</th>
     </tr>
   </thead>
   <tbody>

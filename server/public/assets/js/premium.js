@@ -1,10 +1,10 @@
-/* الشكل الجديد: عدّاد الوزن على المنتج، السعر المتحرك، التبويبات، وطيران المنتج للسلة. */
+/* الشكل الجديد: عداد الوزن على المنتج، السعر المتحرك، التبويبات، وطيران المنتج للسلة. */
 (function () {
   'use strict';
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var all = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
-  /** الرقم بيعدّ لحد القيمة الجديدة بدل ما ينط. النص زي «1,160 جنيه». */
+  /** الرقم بيعد لحد القيمة الجديدة بدل ما ينط. النص زي «1,160 جنيه». */
   function countTo(el, text) {
     var num = function (s) { return parseFloat((String(s).match(/[\d,.]+/) || ['0'])[0].replace(/,/g, '')) || 0; };
     var to = num(text), from = num(el.textContent), dec = (String(text).match(/\.(\d+)/) || ['', ''])[1].length;
@@ -56,7 +56,7 @@
     };
   }
 
-  /* ---------- عدّاد الوزن ---------- */
+  /* ---------- عداد الوزن ---------- */
   var opts = function (f) { if (!f._o) { try { f._o = JSON.parse(f.dataset.step) || []; } catch (e) { f._o = []; } } return f._o; };
 
   /** يرسم حالة المنتج في كل مكان ظاهر فيه في الصفحة. */
@@ -109,7 +109,7 @@
     save(f);
   });
 
-  // أول ضغطة: الزرار يتحوّل على طول، والسيرفر بيأكّد وراه
+  // أول ضغطة: الزرار يتحول على طول، والسيرفر بيأكد وراه
   document.addEventListener('submit', function (ev) {
     var f = ev.target;
     if (!f.matches || !f.matches('.tile-buy') || !window.fetch) { return; }
@@ -138,7 +138,7 @@
     }
   });
 
-  /* ---------- وزن اللب: المؤشر بيتزحلق والسعر بيعدّ ---------- */
+  /* ---------- وزن اللب: المؤشر بيتزحلق والسعر بيعد ---------- */
   all('.show-form, .pdp-buy').forEach(function (form) {
     var box = form.querySelector('.qty'), total = form.querySelector('[data-total]');
     if (!box) { return; }
@@ -172,7 +172,7 @@
       });
       var a = tab.getBoundingClientRect(), s = strip.getBoundingClientRect();
       strip.scrollBy({ left: a.left + a.width / 2 - s.left - s.width / 2, behavior: calm ? 'auto' : 'smooth' });
-      // لو نازل في نص القسم، نرجّعه لأول المنتجات الجديدة
+      // لو نازل في نص القسم، نرجعه لأول المنتجات الجديدة
       var gap = strip.nextElementSibling.parentNode.querySelector('.cat-panel:not([hidden])').getBoundingClientRect().top - s.bottom;
       if (gap < -40) { scrollBy({ top: gap, behavior: calm ? 'auto' : 'smooth' }); }
     };
@@ -191,7 +191,7 @@
     strip2.scrollBy({ left: h.left + h.width / 2 - z.left - z.width / 2, behavior: 'instant' });
   }
 
-  /* ---------- السلة: نفس العدّاد بدل القايمة المنسدلة ---------- */
+  /* ---------- السلة: نفس العداد بدل القايمة المنسدلة ---------- */
   function stepLines() {
     all('select[data-line]').forEach(function (sel) {
       if (sel._step || sel.options.length < 2) { return; }
@@ -201,7 +201,7 @@
       box.innerHTML = '<div class="stepper"><button type="button"><i class="i-plus" aria-hidden="true"></i></button><output></output><button type="button"><i class="i-minus" aria-hidden="true"></i></button></div>';
       var b = all('button', box), out = box.querySelector('output'), t = null;
       var en = document.documentElement.lang === 'en';
-      b[0].setAttribute('aria-label', en ? 'Increase' : 'زوّد'); b[1].setAttribute('aria-label', en ? 'Decrease' : 'قلّل');
+      b[0].setAttribute('aria-label', en ? 'Increase' : 'زود'); b[1].setAttribute('aria-label', en ? 'Decrease' : 'قلل');
       var draw = function () {
         out.textContent = sel.options[sel.selectedIndex].text;
         b[0].disabled = sel.selectedIndex >= sel.options.length - 1; b[1].disabled = sel.selectedIndex <= 0;

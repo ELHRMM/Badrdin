@@ -13,7 +13,7 @@ $current = current_branch();
     <header class="map-head">
       <p class="map-eyebrow"><?= e(t('فرعين في القاهرة')) ?></p>
       <h2 id="branches-h"><?= e(t('إحنا قريبين منك')) ?></h2>
-      <p class="map-lead"><?= e(t('اختار الفرع اللي جنبك، وطلبك هيروح له على طول ويتجهّز منه.')) ?></p>
+      <p class="map-lead"><?= e(t('اختار الفرع اللي جنبك، وطلبك هيروح له على طول ويتجهز منه.')) ?></p>
     </header>
 
     <div class="map-cards">

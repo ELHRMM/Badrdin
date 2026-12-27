@@ -1,11 +1,11 @@
 <?php /** @var array $rows @var int $active */ ?>
 <p class="muted">
-  <b><?= (int) $active ?></b> اشتراك شغّال. الطلب بيتعمل لوحده الساعة ٩ الصبح يوم معاده (أو أول ما الفرع يفتح)،
+  <b><?= (int) $active ?></b> اشتراك شغال. الطلب بيتعمل لوحده الساعة ٩ الصبح يوم معاده (أو أول ما الفرع يفتح)،
   والعميل بيوصله إشعار قبلها بيوم. طلبات الاشتراك عليها علامة 🔁 في صفحة الطلبات.
   <?= sub_discount() > 0 ? 'خصم الاشتراك الحالي ' . (int) sub_discount() . '٪.' : '' ?>
 </p>
 <?php if (setting_int('cron_last', 0) === 0): ?>
-  <div class="flash flash-warn" role="status">المهام التلقائية لسه مااشتغلتش، فالاشتراكات مش هتتحوّل لطلبات.</div>
+  <div class="flash flash-warn" role="status">المهام التلقائية لسه مااشتغلتش، فالاشتراكات مش هتتحول لطلبات.</div>
 <?php endif; ?>
 
 <?php if ($rows === []): ?>
@@ -22,7 +22,7 @@
           <td><?= e(branch_name((int) $s['branch'])) ?></td>
           <td><?= $s['fulfilment'] === 'pickup' ? 'استلام' : 'توصيل' ?></td>
           <td><?= $s['status'] === 'active' ? e(ar_day((int) $s['next_at'])) : '—' ?></td>
-          <td><?= $s['status'] === 'active' ? '<span class="ok-text">شغّال</span>' : '<span class="muted">متوقف</span>' ?></td>
+          <td><?= $s['status'] === 'active' ? '<span class="ok-text">شغال</span>' : '<span class="muted">متوقف</span>' ?></td>
         </tr>
       <?php endforeach; ?>
     </tbody>

@@ -47,14 +47,14 @@
         <?php if (!empty($order['gift_message'])): ?>
           <p><b>رسالة الكارت:</b> «<?= e((string) $order['gift_message']) ?>»</p>
         <?php endif; ?>
-        <p class="muted">⚠ متحطش أسعار ولا فاتورة جوه العلبة. حصّل المبلغ من المرسل (<?= e((string) $order['customer']) ?> — <span dir="ltr"><?= e((string) $order['phone']) ?></span>) قبل ما الطلب يخرج، علشان المستلم مايدفعش حاجة.</p>
+        <p class="muted">⚠ متحطش أسعار ولا فاتورة جوه العلبة. حصل المبلغ من المرسل (<?= e((string) $order['customer']) ?> — <span dir="ltr"><?= e((string) $order['phone']) ?></span>) قبل ما الطلب يخرج، علشان المستلم مايدفعش حاجة.</p>
       </div>
     <?php endif; ?>
 
     <form class="status-form" method="post" action="<?= e(r('admin.order.status')) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="id" value="<?= (int) $order['id'] ?>">
-      <label for="status">غيّر الحالة</label>
+      <label for="status">غير الحالة</label>
       <select id="status" name="status">
         <?php foreach (order_statuses() as $key => $label): ?>
           <option value="<?= e($key) ?>"<?= $order['status'] === $key ? ' selected' : '' ?>><?= e($label) ?></option>
@@ -68,17 +68,17 @@
     <form class="status-form" method="post" action="<?= e(r('admin.order.branch')) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="id" value="<?= (int) $order['id'] ?>">
-      <label for="branch">حوّل الطلب لفرع</label>
+      <label for="branch">حول الطلب لفرع</label>
       <select id="branch" name="branch">
         <?php foreach (branches() as $bid => $bb): ?>
           <option value="<?= (int) $bid ?>"<?= (int) $order['branch'] === (int) $bid ? ' selected' : '' ?>><?= e($bb['name']) ?></option>
         <?php endforeach; ?>
       </select>
       <label class="sr-only" for="bnote">سبب التحويل</label>
-      <input id="bnote" name="note" maxlength="200" placeholder="السبب (اختياري) — بيتسجّل في تاريخ الطلب">
-      <button class="btn btn-ghost btn-small">حوّل الطلب</button>
+      <input id="bnote" name="note" maxlength="200" placeholder="السبب (اختياري) — بيتسجل في تاريخ الطلب">
+      <button class="btn btn-ghost btn-small">حول الطلب</button>
     </form>
-    <p class="muted">التحويل بيرجّع الكميات للفرع القديم ويخصمها من الجديد، والأسعار المتفق عليها مع العميل مابتتغيرش، وبيوصله رسالة بالتحويل.</p>
+    <p class="muted">التحويل بيرجع الكميات للفرع القديم ويخصمها من الجديد، والأسعار المتفق عليها مع العميل مابتتغيرش، وبيوصله رسالة بالتحويل.</p>
 
     <?php if (sees_all_branches()): ?>
       <form class="danger-form" method="post" action="<?= e(r('admin.order.delete')) ?>"

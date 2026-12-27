@@ -1,8 +1,8 @@
 <?php /** @var string $message */ ?>
 <section class="maint">
   <span class="brand-mark" aria-hidden="true">بد</span>
-  <h1>بنظبّط الموقع</h1>
-  <p><?= $message !== '' ? e($message) : ('إحنا بنعمل تحديث صغير ونرجع على طول. تقدر تعدّي على الفرع في أي وقت ' . hours_text() . '.') ?></p>
+  <h1>بنظبط الموقع</h1>
+  <p><?= $message !== '' ? e($message) : ('إحنا بنعمل تحديث صغير ونرجع على طول. تقدر تعدي على الفرع في أي وقت ' . hours_text() . '.') ?></p>
   <div class="maint-branches">
     <?php foreach (branches() as $id => $b): $info = branch_info((int) $id); ?>
       <div class="maint-branch">

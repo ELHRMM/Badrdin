@@ -1,4 +1,4 @@
-/* تنبيه الطلبات الجديدة في اللوحة: بيسأل السيرفر كل ٢٠ ثانية ويصوّت لو جه طلب. */
+/* تنبيه الطلبات الجديدة في اللوحة: بيسأل السيرفر كل ٢٠ ثانية ويصوت لو جه طلب. */
 (function () {
   'use strict';
 
@@ -17,7 +17,7 @@
   } catch (e) { /* المتصفح مانع التخزين */ }
 
   var paint = function () {
-    btn.textContent = sound ? 'التنبيه شغّال ✓' : 'فعّل التنبيه';
+    btn.textContent = sound ? 'التنبيه شغال ✓' : 'فعل التنبيه';
     btn.setAttribute('aria-pressed', sound ? 'true' : 'false');
   };
   paint();
@@ -103,7 +103,7 @@
   });
 }());
 
-/* «علّم الكل» في جدول المنتجات */
+/* «علم الكل» في جدول المنتجات */
 (function () {
   'use strict';
   document.addEventListener('change', function (ev) {

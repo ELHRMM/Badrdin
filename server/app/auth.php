@@ -10,7 +10,7 @@ function ensure_owner(): void
     $user = (string) env('ADMIN_USER', 'owner');
     $pass = (string) env('ADMIN_PASSWORD', '');
     if (strlen($pass) < 12) {
-        return; // بدون باسورد قوي لا يُنشأ حساب
+        return; // بدون باسورد قوي لا ينشأ حساب
     }
     q(
         'INSERT INTO users(username, name, password_hash, role, active, created_at) VALUES(?,?,?,?,1,?)',
@@ -26,7 +26,7 @@ function auth_user(): ?array
         return $cached;
     }
     if (empty($_SESSION['uid'])) {
-        // جهاز فرع اتسجّل عليه قبل كده: بيرجع يدخل لوحده من غير باسورد
+        // جهاز فرع اتسجل عليه قبل كده: بيرجع يدخل لوحده من غير باسورد
         $user = admin_keep_resume();
         return $cached = $user;
     }
@@ -96,11 +96,11 @@ function admin_keep_issue(int $userId): void
     $validator = bin2hex(random_bytes(32));
     q('INSERT INTO admin_keep(user_id, selector, validator_hash, created_at, used_at) VALUES(?,?,?,?,?)',
       [$userId, $selector, hash('sha256', $validator), now(), now()]);
-    // المتصفحات مابتقبلش كوكي أطول من ٤٠٠ يوم — بنجدّدها مع كل استخدام فمابتخلصش
+    // المتصفحات مابتقبلش كوكي أطول من ٤٠٠ يوم — بنجددها مع كل استخدام فمابتخلصش
     admin_keep_cookie($selector . ':' . $validator, now() + 400 * 86400);
 }
 
-/** يرجّع المستخدم من مفتاح الجهاز لو صالح، ويفتحله جلسة جديدة. */
+/** يرجع المستخدم من مفتاح الجهاز لو صالح، ويفتحله جلسة جديدة. */
 function admin_keep_resume(): ?array
 {
     $raw = (string) ($_COOKIE[ADMIN_KEEP_COOKIE] ?? '');
@@ -129,7 +129,7 @@ function admin_keep_resume(): ?array
     return $user;
 }
 
-/** يقفل الدخول الدايم: لجهاز واحد (خروج) أو لكل أجهزة المستخدم (باسورد اتغيّر / الحساب اتقفل). */
+/** يقفل الدخول الدايم: لجهاز واحد (خروج) أو لكل أجهزة المستخدم (باسورد اتغير / الحساب اتقفل). */
 function admin_keep_forget(?int $userId = null): void
 {
     if ($userId !== null) {
@@ -161,7 +161,7 @@ function require_owner(): array
     return $user;
 }
 
-/** تسجيل الدخول مع حدّ للمحاولات. يرجع [ok, error]. */
+/** تسجيل الدخول مع حد للمحاولات. يرجع [ok, error]. */
 function auth_login(string $username, string $password): array
 {
     $limits = app_config('limits');
@@ -171,7 +171,7 @@ function auth_login(string $username, string $password): array
     if (!rate_limit($ipKey, $limits['login_attempts'] * 3, $limits['login_window'], false)
         || !rate_limit($userKey, $limits['login_attempts'], $limits['login_window'], false)) {
         audit($username, 'login_blocked', 'تجاوز عدد المحاولات');
-        return [false, 'محاولات كتير. استنى ربع ساعة وجرّب تاني.'];
+        return [false, 'محاولات كتير. استنى ربع ساعة وجرب تاني.'];
     }
 
     $user = one('SELECT * FROM users WHERE username = ? AND active = 1', [$username]);
@@ -261,7 +261,7 @@ function user_branch(): int
     return $u === null ? 0 : (int) ($u['branch'] ?? 0);
 }
 
-/** الفرع اللي اللوحة هتشتغل عليه: مستخدم الفرع مربوط بفرعه ومش بيبدّل. */
+/** الفرع اللي اللوحة هتشتغل عليه: مستخدم الفرع مربوط بفرعه ومش بيبدل. */
 function admin_branch(int $wanted = 0): int
 {
     $mine = user_branch();

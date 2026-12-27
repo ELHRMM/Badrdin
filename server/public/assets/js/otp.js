@@ -106,7 +106,7 @@
 
   if (real.value) { fill(real.value); } else { boxes[0].focus(); }
 
-  /* ابعته تاني — عدّاد ٣٠ ثانية عشان ميضغطش عليه كل شوية */
+  /* ابعته تاني — عداد ٣٠ ثانية عشان ميضغطش عليه كل شوية */
   var rf  = document.querySelector('[data-resend]');
   var btn = rf && rf.querySelector('[data-resend-btn]');
   if (btn) {

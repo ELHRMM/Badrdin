@@ -47,7 +47,7 @@ $first = $showcase[0] ?? null;
   <div class="show-in">
     <div class="show-copy">
       <h1><?= e(t('اللب اللي بتحبه')) ?></h1>
-      <p class="show-lead"><?= e(t('لفّ الكيس بإيدك، واختار الوزن، والسعر بيتحسب قدامك.')) ?></p>
+      <p class="show-lead"><?= e(t('لف الكيس بإيدك، واختار الوزن، والسعر بيتحسب قدامك.')) ?></p>
       <div class="show-actions">
         <a class="btn btn-main" href="<?= e(r('shop')) ?>"><?= e(t('شوف كل الأصناف')) ?></a>
       </div>
@@ -77,7 +77,7 @@ $first = $showcase[0] ?? null;
             <span class="buy-rate"><?= e(money_short_l((int) $p['price'])) ?> <?= e(t('الكيلو')) ?> <?php if (!empty($p['price_before'])): ?><s class="was"><?= e(money_short_l((int) $p['price_before'])) ?></s><?php endif; ?></span>
           </div>
           <?php if ((int) $p['grams'] <= 0): ?>
-            <p class="buy-out"><?= e(t('خلص من الفرع ده دلوقتي. جرّب الفرع التاني من فوق.')) ?></p>
+            <p class="buy-out"><?= e(t('خلص من الفرع ده دلوقتي. جرب الفرع التاني من فوق.')) ?></p>
           <?php else: ?>
             <div class="qty" role="radiogroup" aria-label="<?= e(t('اختار الوزن')) ?>">
               <?php $defaultQty = default_qty($p); foreach (weight_options_l($p) as $g => $label):
@@ -111,7 +111,7 @@ $first = $showcase[0] ?? null;
 
 <section class="band" aria-label="<?= e(t('ليه بدر الدين')) ?>">
   <div class="band-in">
-    <p><b><?= e(t('بنحمّص كل يوم')) ?></b> <?= e(t('على دفعات صغيرة، مش بنبيع محمّص من إمبارح.')) ?></p>
+    <p><b><?= e(t('بنحمص كل يوم')) ?></b> <?= e(t('على دفعات صغيرة، مش بنبيع محمص من إمبارح.')) ?></p>
   </div>
 </section>
 
@@ -128,7 +128,7 @@ $first = $showcase[0] ?? null;
 </section>
 
 <?php
-/* كل الأقسام في مكان واحد: التبويب بيبدّل المنتجات. من غير جافاسكريبت التبويب لينك عادي للقسم. */
+/* كل الأقسام في مكان واحد: التبويب بيبدل المنتجات. من غير جافاسكريبت التبويب لينك عادي للقسم. */
 $openCat = 0;
 foreach ($shelves as $i => $shelf) {
     if ($shelf['cat']['slug'] !== 'lub') { $openCat = $i; break; }   // اللب ليه واجهته فوق، فبنفتح على اللي بعده

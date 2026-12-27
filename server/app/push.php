@@ -4,18 +4,18 @@ declare(strict_types=1);
 /* ===========================================================
    إشعارات الموبايل (Firebase Cloud Messaging — HTTP v1).
 
-   - كل موبايل بيسجّل «عنوانه» (token) عندنا. بنخزّن العنوان نفسه
+   - كل موبايل بيسجل «عنوانه» (token) عندنا. بنخزن العنوان نفسه
      علشان نبعتله، وبصمته (sha256) علشان نلاقيه بسرعة ومن غير تكرار.
-   - مفتاح Firebase السري ملف JSON برّه مجلد الموقع، ومش بيتكتب في
+   - مفتاح Firebase السري ملف JSON بره مجلد الموقع، ومش بيتكتب في
      أي مكان تاني ولا بيظهر في لوحة الإدارة.
    - العروض بتتبعت لـ«مواضيع» (topics): all و branch-1 و branch-2…
-     رسالة واحدة لجوجل وهي توصّلها لكل المشتركين.
+     رسالة واحدة لجوجل وهي توصلها لكل المشتركين.
    - حالة الطلب و«الصنف رجع» بيتبعتوا لموبايلات بعينها.
    =========================================================== */
 
 const PUSH_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 
-/** مكان ملف المفتاح: من .env لو متحدد، وإلا جنب مجلد الموقع (برّه public_html). */
+/** مكان ملف المفتاح: من .env لو متحدد، وإلا جنب مجلد الموقع (بره public_html). */
 function push_key_path(): string
 {
     $custom = env('FCM_KEY_FILE');
@@ -56,7 +56,7 @@ function push_ready(): bool
     return push_key() !== null;
 }
 
-/** عناوين جوجل. في بيئة الاختبار بس ممكن نوجّهها لسيرفر وهمي. */
+/** عناوين جوجل. في بيئة الاختبار بس ممكن نوجهها لسيرفر وهمي. */
 function push_base(string $which): string
 {
     $test = env('FCM_TEST_BASE');
@@ -71,7 +71,7 @@ function push_b64(string $raw): string
     return rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
 }
 
-/** مفتاح دخول مؤقت من جوجل (ساعة)، بنحتفظ بيه في ملف خاص لحد ما يقرّب يخلص. */
+/** مفتاح دخول مؤقت من جوجل (ساعة)، بنحتفظ بيه في ملف خاص لحد ما يقرب يخلص. */
 function push_access_token(bool $fresh = false): ?string
 {
     $key = push_key();
@@ -146,7 +146,7 @@ function push_device_save(string $token, int $branch, ?int $customerId): int
         q('UPDATE push_devices SET branch = ?, customer_id = ?, seen_at = ? WHERE id = ?', [$branch, $customerId, time(), (int) $row['id']]);
         return (int) $row['id'];
     }
-    // حد أقصى للأجهزة لكل عميل، علشان محدش يملّى الجدول بعناوين وهمية على حسابه
+    // حد أقصى للأجهزة لكل عميل، علشان محدش يملى الجدول بعناوين وهمية على حسابه
     if ($customerId !== null) {
         $ids = array_map(static fn ($r) => (int) $r['id'], all('SELECT id FROM push_devices WHERE customer_id = ? ORDER BY seen_at DESC', [$customerId]));
         foreach (array_slice($ids, 9) as $old) {
@@ -159,7 +159,7 @@ function push_device_save(string $token, int $branch, ?int $customerId): int
             [$token, $hash, $customerId, $branch, time(), time()]
         );
     } catch (PDOException $e) {
-        // اتسجّل في نفس اللحظة من طلب تاني
+        // اتسجل في نفس اللحظة من طلب تاني
         $row = one('SELECT id FROM push_devices WHERE token_hash = ?', [$hash]);
         return $row !== null ? (int) $row['id'] : 0;
     }
@@ -193,7 +193,7 @@ function push_link_order(int $orderId, int $deviceId): void
     }
 }
 
-/** «نبّهني لما يرجع» على الموبايل. */
+/** «نبهني لما يرجع» على الموبايل. */
 function push_stock_add(int $productId, int $branch, int $deviceId): void
 {
     $exists = one('SELECT id FROM push_stock WHERE product_id = ? AND branch = ? AND device_id = ? AND notified_at IS NULL', [$productId, $branch, $deviceId]);
@@ -334,7 +334,7 @@ function push_order_targets(array $order): array
     return array_values($out);
 }
 
-/** إشعار تغيّر حالة الطلب. مش بيوقّف أي حاجة لو فشل. */
+/** إشعار تغير حالة الطلب. مش بيوقف أي حاجة لو فشل. */
 function push_order_status(array $order, string $status): void
 {
     try {
@@ -347,11 +347,11 @@ function push_order_status(array $order, string $status): void
         }
         $pickup = ($order['fulfilment'] ?? '') === 'pickup';
         $texts = [
-            'preparing' => ['بنجهّز طلبك ☕', 'بدأنا نحمّص ونجهّز طلبك ' . $order['ref'] . '.'],
-            'ready'     => [$pickup ? 'طلبك جاهز في الفرع 🎉' : 'طلبك جاهز', $pickup ? 'تقدر تعدّي تستلمه من فرع ' . branch_name((int) $order['branch']) . '.' : 'هيخرج للتوصيل حالًا.'],
+            'preparing' => ['بنجهز طلبك ☕', 'بدأنا نحمص ونجهز طلبك ' . $order['ref'] . '.'],
+            'ready'     => [$pickup ? 'طلبك جاهز في الفرع 🎉' : 'طلبك جاهز', $pickup ? 'تقدر تعدي تستلمه من فرع ' . branch_name((int) $order['branch']) . '.' : 'هيخرج للتوصيل حالًا.'],
             'shipping'  => ['طلبك خرج للتوصيل 🛵', (int) ($order['eta_minutes'] ?? 0) > 0 ? 'يوصلك خلال ' . (int) $order['eta_minutes'] . ' دقيقة تقريبًا.' : 'المندوب في السكة ليك.'],
-            'done'      => ['اتسلّم، بالهنا والشفا 🧡', 'شكرًا إنك اخترت بدر الدين.'],
-            'cancelled' => ['طلبك اتلغى', 'لو فيه أي استفسار كلّمنا من التطبيق.'],
+            'done'      => ['اتسلم، بالهنا والشفا 🧡', 'شكرًا إنك اخترت بدر الدين.'],
+            'cancelled' => ['طلبك اتلغى', 'لو فيه أي استفسار كلمنا من التطبيق.'],
         ];
         if (!isset($texts[$status])) {
             return;

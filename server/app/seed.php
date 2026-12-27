@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * بيانات البداية. الأسعار بالقرش (18000 = 180.00 جنيه للكيلو).
- * يقدر صاحب المحل يعدّلها كلها من لوحة الإدارة.
+ * يقدر صاحب المحل يعدلها كلها من لوحة الإدارة.
  */
 
 return [
@@ -15,21 +15,21 @@ return [
             ['name' => 'لب خشب', 'name_en' => 'Wood seeds',       'slug' => 'lub-khashab', 'price' => 20000, 'tone' => 'wood',  'image' => 'pouch-wood.webp',   'featured' => true,  'blurb' => 'حبة طويلة ورفيعة بطعم محمص أعمق، الأشهر مع الشاي.'],
             ['name' => 'لب أبيض', 'name_en' => 'White seeds',      'slug' => 'lub-abyad',  'price' => 19000, 'tone' => 'white',  'image' => 'pouch-white.webp',  'featured' => true,  'blurb' => 'لب بطيخ أبيض بقشرة ناعمة وطعم هادئ، مناسب للعزومات.'],
             ['name' => 'لب أسمر', 'name_en' => 'Brown seeds',      'slug' => 'lub-asmar',  'price' => 17500, 'blurb' => 'لب عباد شمس بتحميص غامق وملح أقل.'],
-            ['name' => 'لب بالليمون', 'name_en' => 'Lemon seeds',  'slug' => 'lub-lemon',  'price' => 19500, 'blurb' => 'لب سوري متبّل بالليمون، حموضة خفيفة بعد التحميص.'],
+            ['name' => 'لب بالليمون', 'name_en' => 'Lemon seeds',  'slug' => 'lub-lemon',  'price' => 19500, 'blurb' => 'لب سوري متبل بالليمون، حموضة خفيفة بعد التحميص.'],
             ['name' => 'لب بالشطة', 'name_en' => 'Chilli seeds',    'slug' => 'lub-chili',  'price' => 19500, 'blurb' => 'لب سوري بخلطة شطة، حرارة متوسطة.'],
         ],
     ],
     [
         'name' => 'المكسرات', 'name_en' => 'Nuts', 'slug' => 'nuts',
         'products' => [
-            ['name' => 'فستق', 'name_en' => 'Pistachios',          'slug' => 'pistachio',      'price' => 95000, 'featured' => true, 'blurb' => 'فستق محمص بالقشر مع ملح خفيف، يتحمّص كل يوم على دفعات.'],
-            ['name' => 'فستق مقشر', 'name_en' => 'Peeled pistachios',     'slug' => 'pistachio-peeled','price' => 125000, 'blurb' => 'حبّ فستق أخضر مقشر، للحلويات أو للتقديم.'],
+            ['name' => 'فستق', 'name_en' => 'Pistachios',          'slug' => 'pistachio',      'price' => 95000, 'featured' => true, 'blurb' => 'فستق محمص بالقشر مع ملح خفيف، يتحمص كل يوم على دفعات.'],
+            ['name' => 'فستق مقشر', 'name_en' => 'Peeled pistachios',     'slug' => 'pistachio-peeled','price' => 125000, 'blurb' => 'حب فستق أخضر مقشر، للحلويات أو للتقديم.'],
             ['name' => 'كاجو', 'name_en' => 'Cashews',          'slug' => 'cashew',          'price' => 88000, 'featured' => true, 'blurb' => 'كاجو كامل درجة أولى، تحميص فاتح وملح ناعم.'],
-            ['name' => 'كاجو بالجبنة', 'name_en' => 'Cheese cashews',  'slug' => 'cashew-cheese',   'price' => 92000, 'blurb' => 'كاجو مغطى بخلطة الجبنة، يُحضّر بكميات صغيرة.'],
+            ['name' => 'كاجو بالجبنة', 'name_en' => 'Cheese cashews',  'slug' => 'cashew-cheese',   'price' => 92000, 'blurb' => 'كاجو مغطى بخلطة الجبنة، يحضر بكميات صغيرة.'],
             ['name' => 'لوز', 'name_en' => 'Almonds',           'slug' => 'almond',          'price' => 72000, 'blurb' => 'لوز محمص بالقشرة، مقرمش وبدون زيت زائد.'],
             ['name' => 'لوز مدخن', 'name_en' => 'Smoked almonds',      'slug' => 'almond-smoked',   'price' => 78000, 'blurb' => 'لوز بنكهة التدخين، طعم أعمق وملح أقل.'],
             ['name' => 'بندق', 'name_en' => 'Hazelnuts',          'slug' => 'hazelnut',        'price' => 86000, 'blurb' => 'بندق تركي محمص، يستخدم كمان في خلطات الشوكولاتة.'],
-            ['name' => 'عين جمل', 'name_en' => 'Walnuts',       'slug' => 'walnut',          'price' => 90000, 'blurb' => 'عين جمل نصفين، لونه فاتح وطعمه غير مُر.'],
+            ['name' => 'عين جمل', 'name_en' => 'Walnuts',       'slug' => 'walnut',          'price' => 90000, 'blurb' => 'عين جمل نصفين، لونه فاتح وطعمه غير مر.'],
             ['name' => 'سوداني', 'name_en' => 'Peanuts',        'slug' => 'peanut',          'price' => 22000, 'featured' => true, 'blurb' => 'سوداني بلدي محمص على دفعات صغيرة طول اليوم.'],
             ['name' => 'مكاديميا', 'name_en' => 'Macadamia',      'slug' => 'macadamia',       'price' => 140000, 'blurb' => 'مكاديميا بقشرة مفتوحة، أغلى المكسرات وأنعمها.'],
             ['name' => 'بيكان', 'name_en' => 'Pecans',         'slug' => 'pecan',           'price' => 110000, 'blurb' => 'بيكان أمريكي، حلو بطبيعته ومناسب للحلويات.'],
@@ -39,7 +39,7 @@ return [
     [
         'name' => 'البن', 'name_en' => 'Coffee', 'slug' => 'coffee',
         'products' => [
-            ['name' => 'بن فاتح', 'name_en' => 'Light roast',        'slug' => 'coffee-light',       'price' => 45000, 'featured' => true, 'blurb' => 'تحميص فاتح بحموضة واضحة، يُطحن على مزاجك.'],
+            ['name' => 'بن فاتح', 'name_en' => 'Light roast',        'slug' => 'coffee-light',       'price' => 45000, 'featured' => true, 'blurb' => 'تحميص فاتح بحموضة واضحة، يطحن على مزاجك.'],
             ['name' => 'بن وسط', 'name_en' => 'Medium roast',         'slug' => 'coffee-medium',      'price' => 45000, 'featured' => true, 'blurb' => 'التحميص الوسط، الأكثر طلبًا للقهوة التركي.'],
             ['name' => 'بن غامق', 'name_en' => 'Dark roast',        'slug' => 'coffee-dark',        'price' => 45000, 'blurb' => 'تحميص غامق بجسم تقيل ومرارة واضحة.'],
             ['name' => 'فاتح محوج', 'name_en' => 'Light + cardamom',      'slug' => 'coffee-light-spiced', 'price' => 48000, 'blurb' => 'بن فاتح مع حبهان مطحون طازج.'],

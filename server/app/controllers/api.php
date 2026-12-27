@@ -11,7 +11,7 @@ function api_dispatch(string $path, string $method): never
 {
     set_exception_handler(static function (Throwable $e): void {
         error_log('[badr-api] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
-        api_send(['ok' => false, 'error' => 'server', 'message' => 'حصل عطل مؤقت. جرّب تاني بعد شوية.'], 500);
+        api_send(['ok' => false, 'error' => 'server', 'message' => 'حصل عطل مؤقت. جرب تاني بعد شوية.'], 500);
     });
 
     if ($method === 'OPTIONS') {
@@ -255,12 +255,12 @@ function api_checkout_start(): never
         api_fail('empty', 'السلة فاضية أو الأصناف خلصت. راجع السلة.', 409, ['issues' => $issues]);
     }
     if ($issues !== []) {
-        // حاجة اتغيّرت في المتاح — العميل لازم يشوف السلة الجديدة قبل ما نبعت كود
-        api_fail('cart_changed', 'فيه أصناف اتغيّرت في المتاح. راجع السلة وكمّل.', 409, ['issues' => $issues]);
+        // حاجة اتغيرت في المتاح — العميل لازم يشوف السلة الجديدة قبل ما نبعت كود
+        api_fail('cart_changed', 'فيه أصناف اتغيرت في المتاح. راجع السلة وكمل.', 409, ['issues' => $issues]);
     }
     $min = setting_int('min_order', 0);
     if ($min > 0 && cart_subtotal($lines) < $min) {
-        api_fail('min_order', 'أقل طلب ' . money_short($min) . '. زوّد شوية وكمّل.', 409);
+        api_fail('min_order', 'أقل طلب ' . money_short($min) . '. زود شوية وكمل.', 409);
     }
 
     $name    = api_str('name', 60);
@@ -299,10 +299,10 @@ function api_checkout_start(): never
 
     $limits = app_config('limits');
     if (!rate_limit('order:' . $phone, $limits['order_per_hour'], 3600, false)) {
-        api_fail('too_many_orders', 'عملت طلبات كتير من نفس الرقم. كلّمنا على الفرع وهنكمّل معاك.', 429);
+        api_fail('too_many_orders', 'عملت طلبات كتير من نفس الرقم. كلمنا على الفرع وهنكمل معاك.', 429);
     }
     if (!order_nocode_ok('ip:' . client_ip())) {
-        api_fail('too_many_orders', 'طلبات كتير من نفس الجهاز. كلّمنا على الفرع وهنكمّل معاك.', 429);
+        api_fail('too_many_orders', 'طلبات كتير من نفس الجهاز. كلمنا على الفرع وهنكمل معاك.', 429);
     }
 
     $code = mb_strtoupper(api_str('coupon', 24));
@@ -312,7 +312,7 @@ function api_checkout_start(): never
             api_fail('coupon', REF_NOT_ELIGIBLE, 422, ['fields' => ['coupon' => REF_NOT_ELIGIBLE]]);
         }
     }
-    $message = 'بنسجّل طلبك.';
+    $message = 'بنسجل طلبك.';
     if ($codeOn) {
         [$ok, $message] = otp_send((string) $phone, $email !== '' ? $email : null);
         if (!$ok) {
@@ -349,7 +349,7 @@ function api_checkout_start(): never
         'message'     => $message,
         'resend_after' => 30,
         'expires_in'  => API_FLOW_TTL,
-        // false = التأكيد بالكود مقفول: التطبيق يأكّد على طول من غير شاشة الكود
+        // false = التأكيد بالكود مقفول: التطبيق يأكد على طول من غير شاشة الكود
         'verify'      => $codeOn,
     ]);
 }
@@ -382,9 +382,9 @@ function api_checkout_verify(): never
             api_fail('bad_code', $error, 422);
         }
     }
-    // ضغطتين على «أكّد» في نفس اللحظة: واحدة بس اللي تعمل الطلب
+    // ضغطتين على «أكد» في نفس اللحظة: واحدة بس اللي تعمل الطلب
     if (!api_flow_advance((int) $flow['id'], 'verify', 'placing')) {
-        api_fail('already', 'الطلب ده بيتسجّل بالفعل.', 409);
+        api_fail('already', 'الطلب ده بيتسجل بالفعل.', 409);
     }
 
     $branch = api_branch($d['branch'] ?? 1);
@@ -423,7 +423,7 @@ function api_checkout_verify(): never
         ], $lines, $branch);
     } catch (OutOfStock $e) {
         api_flow_drop((int) $flow['id']);
-        api_fail('out_of_stock', '«' . $e->itemName . '» خلص من الفرع في نفس اللحظة دي. ظبّط السلة وابعت الطلب تاني.', 409);
+        api_fail('out_of_stock', '«' . $e->itemName . '» خلص من الفرع في نفس اللحظة دي. ظبط السلة وابعت الطلب تاني.', 409);
     }
     api_flow_drop((int) $flow['id']);
 
@@ -460,7 +460,7 @@ function api_checkout_verify(): never
 
 function api_track(): never
 {
-    // الكود قصير، فبنمنع حد يجرّب أكواد عشوائية لحد ما يوصل لطلب حد تاني
+    // الكود قصير، فبنمنع حد يجرب أكواد عشوائية لحد ما يوصل لطلب حد تاني
     api_throttle('track', 60, 600);
     $order = order_by_token(clean_text((string) ($_GET['t'] ?? ''), 40));
     if ($order === null) {
@@ -488,7 +488,7 @@ function api_track_find(): never
 
 /**
  * تتبع برقم الموبايل بس.
- * بيرجّع حالة الطلبات الشغالة (وأي طلب خلص في آخر ٣ أيام) من غير أي بيانات شخصية:
+ * بيرجع حالة الطلبات الشغالة (وأي طلب خلص في آخر ٣ أيام) من غير أي بيانات شخصية:
  * لا عنوان ولا اسم ولا أصناف ولا مبالغ ولا رابط التتبع الكامل — اللي يعرف رقم حد مايعرفش عنه حاجة.
  */
 function api_track_phone(): never
@@ -500,7 +500,7 @@ function api_track_phone(): never
     }
     // حد أقصى لكل رقم كمان، مش لكل جهاز بس
     if (!rate_limit('api:track-phone-num:' . $phone, 30, 3600)) {
-        api_fail('slow_down', 'طلبات كتير ورا بعض. استنى شوية وجرّب تاني.', 429);
+        api_fail('slow_down', 'طلبات كتير ورا بعض. استنى شوية وجرب تاني.', 429);
     }
     $rows = all(
         "SELECT ref, branch, status, fulfilment, created_at, eta_minutes, shipped_at, id
@@ -576,7 +576,7 @@ function api_push_token(): ?string
 }
 
 /**
- * التطبيق بيسجّل الموبايل أول ما يفتح، ولما العميل يدخل أو يخرج أو يغيّر الفرع.
+ * التطبيق بيسجل الموبايل أول ما يفتح، ولما العميل يدخل أو يخرج أو يغير الفرع.
  * لو داخل بحسابه بنربط الموبايل بيه، ولو خرج بنفك الربط.
  */
 function api_push_register(): never
@@ -651,7 +651,7 @@ function api_auth_register(): never
         api_ok([
             'claim_id' => $id,
             'sent_to'  => mask_phone((string) $result['phone']),
-            'message'  => 'الرقم ده عليه طلبات قبل كده. بعتنالك كود عليه، أكّده وحسابك يبقى جاهز.',
+            'message'  => 'الرقم ده عليه طلبات قبل كده. بعتنالك كود عليه، أكده وحسابك يبقى جاهز.',
         ], 202);
     }
     if (!$ok) {
@@ -691,12 +691,12 @@ function api_auth_claim(): never
     api_ok(['token' => api_token_issue($cid, api_device()), 'me' => api_me($row)]);
 }
 
-/** نسيت كلمة المرور — نفس الرد سواء الحساب موجود أو لأ، علشان محدش يعرف الأرقام المسجّلة. */
+/** نسيت كلمة المرور — نفس الرد سواء الحساب موجود أو لأ، علشان محدش يعرف الأرقام المسجلة. */
 function api_forgot_start(): never
 {
     api_throttle('forgot', 10, 3600);
     $row     = customer_by_identifier(api_str('identifier', 80));
-    $generic = 'لو الحساب ده عندنا، هيوصلك كود على الإيميل أو الموبايل المسجّل.';
+    $generic = 'لو الحساب ده عندنا، هيوصلك كود على الإيميل أو الموبايل المسجل.';
 
     if ($row === null || empty($row['password_hash'])) {
         $id = api_flow_create('reset', 'verify', ['ghost' => true, 'tries' => 0]);
@@ -752,7 +752,7 @@ function api_forgot_reset(): never
         api_fail('invalid', $error, 422, ['fields' => ['password' => $error]]);
     }
     if (!api_flow_advance((int) $flow['id'], 'reset', 'done')) {
-        api_fail('already', 'اتغيّرت بالفعل.', 409);
+        api_fail('already', 'اتغيرت بالفعل.', 409);
     }
     api_flow_drop((int) $flow['id']);
     // كلمة مرور جديدة = كل الأجهزة القديمة تطلع
@@ -821,7 +821,7 @@ function api_me_password(): never
     $parts = api_token_parts();
     q('DELETE FROM api_tokens WHERE customer_id = ? AND selector <> ?', [(int) $me['id'], $parts[0] ?? '']);
     q('DELETE FROM remember_tokens WHERE customer_id = ?', [(int) $me['id']]);
-    api_ok(['message' => 'غيّرنا كلمة المرور.']);
+    api_ok(['message' => 'غيرنا كلمة المرور.']);
 }
 
 function api_me_place(): never

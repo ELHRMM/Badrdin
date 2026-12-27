@@ -13,7 +13,7 @@
 
 <p class="muted">
   العملاء اللي سابوا رقمهم على منتج خلص من فرع <?= e(branch_name($branch)) ?>.
-  أول ما تزوّد المتاح للمنتج من صفحة المنتجات، الرسايل تروح لهم لوحدها ويختفوا من هنا.
+  أول ما تزود المتاح للمنتج من صفحة المنتجات، الرسايل تروح لهم لوحدها ويختفوا من هنا.
 </p>
 
 <?php if ($rows === []): ?>
@@ -30,7 +30,7 @@
             <?= (int) $row['grams'] > 0 ? 'رجع (' . (int) $row['grams'] . ')' : 'خلصان' ?>
           </td>
           <td class="muted"><?= e(ar_date((int) $row['last_at'])) ?></td>
-          <td><a href="<?= e(r('admin.product', ['id' => (int) $row['product_id']])) ?>">زوّد المتاح</a></td>
+          <td><a href="<?= e(r('admin.product', ['id' => (int) $row['product_id']])) ?>">زود المتاح</a></td>
         </tr>
       <?php endforeach; ?>
     </tbody>

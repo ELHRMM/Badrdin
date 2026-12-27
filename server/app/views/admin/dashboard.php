@@ -9,7 +9,7 @@
     <b class="card-value"><?= e(money((int) $stats['today_revenue'])) ?></b>
   </div>
   <div class="card">
-    <span class="card-label">طلبات شغّالة</span>
+    <span class="card-label">طلبات شغالة</span>
     <b class="card-value"><?= (int) $stats['open_orders'] ?></b>
   </div>
   <div class="card">
@@ -38,14 +38,14 @@
   <span>
     <?php if (soon_on()): ?>
       <?php [$left] = soon_countdown(); ?>
-      صفحة «قربنا نفتح» شغّالة — الزوار شايفين العدّاد، وفاضل
+      صفحة «قربنا نفتح» شغالة — الزوار شايفين العداد، وفاضل
       <b><?= (int) floor($left / 86400) ?></b> يوم و<b><?= (int) floor(($left % 86400) / 3600) ?></b> ساعة.
     <?php else: ?>
-      الموقع مفتوح للزوار من غير عدّاد.
+      الموقع مفتوح للزوار من غير عداد.
     <?php endif; ?>
   </span>
   <button class="btn btn-small<?= soon_on() ? ' btn-main' : '' ?>">
-    <?= soon_on() ? 'اقفل العدّاد وافتح الموقع' : 'شغّل صفحة «قربنا نفتح»' ?>
+    <?= soon_on() ? 'اقفل العداد وافتح الموقع' : 'شغل صفحة «قربنا نفتح»' ?>
   </button>
 </form>
 <?php endif; ?>
@@ -53,7 +53,7 @@
 <section class="block">
   <div class="block-head"><h2>النهاردة في كل فرع</h2></div>
   <table class="table">
-    <thead><tr><th>الفرع</th><th>طلبات النهاردة</th><th>شغّالة دلوقتي</th><th>مبيعات النهاردة</th><th></th></tr></thead>
+    <thead><tr><th>الفرع</th><th>طلبات النهاردة</th><th>شغالة دلوقتي</th><th>مبيعات النهاردة</th><th></th></tr></thead>
     <tbody>
       <?php foreach ($stats['by_branch'] as $bid => $row): ?>
         <tr>
@@ -69,7 +69,7 @@
 </section>
 
 <?php if ($channel === 'log'): ?>
-  <p class="notice">قناة التأكيد شغّالة على «وضع التجربة»: الأكواد بتتسجّل في سجل الرسائل بدل ما تتبعت للعميل. اظبط واتساب أو SMS أو الإيميل من <a href="<?= e(r('admin.settings')) ?>">الإعدادات</a> قبل ما تفتح الموقع للناس.</p>
+  <p class="notice">قناة التأكيد شغالة على «وضع التجربة»: الأكواد بتتسجل في سجل الرسائل بدل ما تتبعت للعميل. اظبط واتساب أو SMS أو الإيميل من <a href="<?= e(r('admin.settings')) ?>">الإعدادات</a> قبل ما تفتح الموقع للناس.</p>
 <?php endif; ?>
 
 <section class="block">

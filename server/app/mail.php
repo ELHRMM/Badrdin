@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * بريد المحمصة — قالب HTML بهوية بدر الدين + نسخة نصية لأي برنامج بريد قديم.
- * كل الإرسال بيعدّي على send_email() في otp.php (SMTP أو mail()) وبيتسجّل في جدول messages.
+ * كل الإرسال بيعدي على send_email() في otp.php (SMTP أو mail()) وبيتسجل في جدول messages.
  */
 
 /** الرابط الأساسي للموقع في الرسايل. */
@@ -22,7 +22,7 @@ function mail_site_url(): string
  *
  * @param array<int,string>              $paragraphs فقرات نصية
  * @param array{label:string,url:string} $cta        زرار (اختياري)
- * @param string                         $highlight  صندوق مميّز (كود مثلًا)
+ * @param string                         $highlight  صندوق مميز (كود مثلًا)
  */
 function mail_html(string $heading, array $paragraphs, ?array $cta = null, string $highlight = '', string $footNote = ''): string
 {
@@ -77,7 +77,7 @@ function mail_html(string $heading, array $paragraphs, ?array $cta = null, strin
 }
 
 /**
- * إرسال رسالة بريد مصمّمة. بيرجّع [ok, error].
+ * إرسال رسالة بريد مصممة. بيرجع [ok, error].
  *
  * @param array<int,string>              $paragraphs
  * @param array{label:string,url:string} $cta
@@ -138,15 +138,15 @@ function mail_welcome(array $customer): array
     $first = $name === '' ? 'يا فندم' : (explode(' ', $name)[0]);
 
     $lines = [
-        'حسابك اتفتح خلاص. من دلوقتي تقدر تطلب لب ومكسرات وبن متحمّص في نفس اليوم، ويتبعتلك لحد باب البيت.',
+        'حسابك اتفتح خلاص. من دلوقتي تقدر تطلب لب ومكسرات وبن متحمص في نفس اليوم، ويتبعتلك لحد باب البيت.',
         'عندك في الحساب: طلباتك كلها في مكان واحد، تتبع الطلب لحظة بلحظة، وإعادة أي طلب قديم بضغطة واحدة.',
-        'بنحمّص كل يوم على دفعات صغيرة — يعني اللي بيوصلك طازة مش قاعد على الرف.',
+        'بنحمص كل يوم على دفعات صغيرة — يعني اللي بيوصلك طازة مش قاعد على الرف.',
     ];
 
-    // كوبون أول طلب — بيتحط بس لو متظبط وشغّال
+    // كوبون أول طلب — بيتحط بس لو متظبط وشغال
     $code = welcome_coupon();
     $gift = '';
-    $note = 'لو مش انت اللي سجّلت، اتجاهل الرسالة دي أو كلّمنا على الفرع.';
+    $note = 'لو مش انت اللي سجلت، اتجاهل الرسالة دي أو كلمنا على الفرع.';
     if ($code !== null) {
         $lines[] = 'وهدية أول طلب: اكتب الكود ده في السلة وخصمه بينزل على طول.';
         $gift    = $code['code'];
@@ -156,7 +156,7 @@ function mail_welcome(array $customer): array
     return mail_send(
         $email,
         'أهلًا بيك في محمصة بدر الدين 🧡',
-        'أهلًا ' . $first . '، نوّرت المحمصة',
+        'أهلًا ' . $first . '، نورت المحمصة',
         $lines,
         ['label' => 'اطلب دلوقتي', 'url' => mail_site_url() . '/shop'],
         $gift,
@@ -180,7 +180,7 @@ function mail_reset_code(string $email, string $code, int $minutes): array
     );
 }
 
-/** هل إعدادات البريد جاهزة؟ (SMTP مظبوط أو دالة mail شغّالة على السيرفر) */
+/** هل إعدادات البريد جاهزة؟ (SMTP مظبوط أو دالة mail شغالة على السيرفر) */
 function smtp_ready(): bool
 {
     if (header_safe(setting('smtp_host')) !== '') {
@@ -212,7 +212,7 @@ function mask_phone(string $phone): string
     return substr($digits, 0, 3) . '•••' . substr($digits, -3);
 }
 
-/** كوبون الترحيب لو متظبط في الإعدادات ولسه شغّال. */
+/** كوبون الترحيب لو متظبط في الإعدادات ولسه شغال. */
 function welcome_coupon(): ?array
 {
     $code = strtoupper(trim((string) setting('welcome_coupon', '')));

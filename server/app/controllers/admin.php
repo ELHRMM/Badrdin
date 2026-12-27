@@ -113,9 +113,9 @@ function admin_order_status(): void
         require_branch((int) $target['branch']);
     }
     if (!order_set_status($id, $status, (string) $user['username'], $note)) {
-        flash('مقدرناش نغيّر الحالة.', 'warn');
+        flash('مقدرناش نغير الحالة.', 'warn');
     } else {
-        flash('حدّثنا حالة الطلب وبعتنا رسالة للعميل.');
+        flash('حدثنا حالة الطلب وبعتنا رسالة للعميل.');
     }
     redirect(r_raw('admin.order', ['id' => $id]));
 }
@@ -272,7 +272,7 @@ function product_next_sort(int $categoryId): int
     return (int) scalar('SELECT COALESCE(MAX(sort), 0) + 1 FROM products WHERE category_id = ?', [$categoryId]);
 }
 
-/** طلّع/نزّل منتج جوه قسمه — نفس الترتيب اللي العميل بيشوفه. */
+/** طلع/نزل منتج جوه قسمه — نفس الترتيب اللي العميل بيشوفه. */
 function admin_product_move(): void
 {
     require_admin();
@@ -375,22 +375,22 @@ function admin_stock_save(): void
             $qty   = qty_input($qtys[$pid] ?? 0);
             // صف المنتج ممكن يبقى ناقصه صف مخزون للفرع ده (منتج جديد)
             if (scalar('SELECT 1 FROM stock WHERE product_id = ? AND branch = ?', [$pid, $branch]) === null) {
-                // المنتج مش متسجّل في الفرع ده: بيدخل الفرع بس لما يتحطله سعر
+                // المنتج مش متسجل في الفرع ده: بيدخل الفرع بس لما يتحطله سعر
                 if ($price > 0) {
                     q('INSERT INTO stock(product_id, branch, price, grams) VALUES(?,?,?,?)', [$pid, $branch, $price, $qty]);
                 }
             } else {
                 q('UPDATE stock SET price = ?, grams = ? WHERE product_id = ? AND branch = ?', [$price, $qty, $pid, $branch]);
             }
-            // «معروض» بقى من نفس الجدول: علّم وشيل واحفظ مرة واحدة
+            // «معروض» بقى من نفس الجدول: علم وشيل واحفظ مرة واحدة
             $want = isset($shown[$pid]) ? 1 : 0;
             $flips += q('UPDATE products SET active = ? WHERE id = ? AND active <> ?', [$want, $pid, $want])->rowCount();
             $told += alerts_flush($pid, $branch, $qty);
         }
     }
     audit((string) $user['username'], 'stock_update', 'فرع ' . branch_name($branch));
-    flash('حدّثنا الأسعار والمتاح في فرع ' . branch_name($branch) . '.'
-        . ($flips > 0 ? ' واتغيّر ظهور ' . $flips . ' منتج.' : '')
+    flash('حدثنا الأسعار والمتاح في فرع ' . branch_name($branch) . '.'
+        . ($flips > 0 ? ' واتغير ظهور ' . $flips . ' منتج.' : '')
         . ($told > 0 ? ' وبعتنا لـ' . $told . ' عميل كانوا مستنيين.' : ''));
     $back = ['branch' => $branch];
     $cat  = (int) ($_POST['cat'] ?? 0);
@@ -521,7 +521,7 @@ function admin_settings_save(): void
     setting_set('low_on', isset($_POST['low_on']) ? '1' : '0');
     setting_set('low_days_per_kg', (string) max(10, min(120, (int) ($_POST['low_days_per_kg'] ?? 40))));
 
-    // وضع الافتتاح (صفحة العدّاد)
+    // وضع الافتتاح (صفحة العداد)
     $soonOn  = isset($_POST['soon']) ? '1' : '0';
     $soonAt  = clean_text($_POST['soon_at'] ?? '', 20);
     $wasOn   = setting_int('soon', 0) === 1;
@@ -628,7 +628,7 @@ function admin_account(): void
     $user = require_admin();
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         [$ok, $error] = change_password((int) $user['id'], (string) ($_POST['current'] ?? ''), (string) ($_POST['new'] ?? ''));
-        flash($ok ? 'غيّرنا الباسورد.' : $error, $ok ? 'ok' : 'warn');
+        flash($ok ? 'غيرنا الباسورد.' : $error, $ok ? 'ok' : 'warn');
         redirect(r_raw('admin.account'));
     }
     render('admin/account', ['user' => $user, 'title' => 'حسابي'], 'admin/layout');
@@ -637,7 +637,7 @@ function admin_account(): void
 /** حفظ صورة مرفوعة بعد التحقق منها. يرجع اسم الملف أو null. */
 /**
  * خلية CSV آمنة: لو العميل كتب اسمه يبدأ بـ = أو + أو - أو @،
- * إكسل بيعتبرها معادلة وبيشغّلها. بنحط ' قبلها فتفضل نص عادي.
+ * إكسل بيعتبرها معادلة وبيشغلها. بنحط ' قبلها فتفضل نص عادي.
  */
 function csv_cell(mixed $value): string
 {
@@ -670,10 +670,10 @@ function store_upload(array $file): ?string
         return null;
     }
     // صورة صغيرة الحجم ممكن تكون أبعادها ضخمة، وفكها بياكل رامة السيرفر كلها
-    // (الحد ده أكبر من أي كاميرا موبايل بكتير، فمش هيعطّل رفع عادي)
+    // (الحد ده أكبر من أي كاميرا موبايل بكتير، فمش هيعطل رفع عادي)
     $pixels = (int) ($info[0] ?? 0) * (int) ($info[1] ?? 0);
     if ($pixels <= 0 || $pixels > 50_000_000) {
-        flash('الصورة دي أبعادها كبيرة جدًا. صغّرها الأول وبعدين ارفعها.', 'warn');
+        flash('الصورة دي أبعادها كبيرة جدًا. صغرها الأول وبعدين ارفعها.', 'warn');
         return null;
     }
     // التصغير + WebP + الحفظ في media/ علشان الصفحة تفتح بسرعة
@@ -783,7 +783,7 @@ function admin_maintenance_toggle(): void
     $on   = setting_int('maintenance', 0) === 1 ? '0' : '1';
     setting_set('maintenance', $on);
     audit((string) $user['username'], 'maintenance', $on === '1' ? 'قفل الموقع' : 'فتح الموقع');
-    flash($on === '1' ? 'قفلنا الموقع للزوار. إنت لسه شايفه عادي وإنت داخل باللوحة.' : 'الموقع رجع شغّال للزوار.');
+    flash($on === '1' ? 'قفلنا الموقع للزوار. إنت لسه شايفه عادي وإنت داخل باللوحة.' : 'الموقع رجع شغال للزوار.');
     redirect(r_raw('admin'));
 }
 
@@ -1048,7 +1048,7 @@ function admin_gift_act(): void
         }
         flash(reward_clear($id, (string) $user['username']) ? 'اتلغت هدايا العميل.' : 'مفيش هدايا عند العميل ده.', 'ok');
     } else {
-        flash(reward_give($id, (string) $user['username']) ? 'اتسلّمت. نقصنا هدية من رصيده.' : 'مفيش هدايا عند العميل ده.', 'ok');
+        flash(reward_give($id, (string) $user['username']) ? 'اتسلمت. نقصنا هدية من رصيده.' : 'مفيش هدايا عند العميل ده.', 'ok');
     }
     redirect(r_raw('admin.gifts'));
 }
@@ -1159,7 +1159,7 @@ function admin_sale_save(): void
         redirect($back);
     }
     if ($scope === 'cats' && $cats === []) {
-        flash('اخترت «أقسام معيّنة» بس ماعلّمتش على أي قسم.', 'warn');
+        flash('اخترت «أقسام معينة» بس ماعلمتش على أي قسم.', 'warn');
         redirect($back);
     }
     if ($starts === false || $ends === false || ($starts !== null && $ends !== null && $ends <= $starts)) {
@@ -1171,12 +1171,12 @@ function admin_sale_save(): void
         q('UPDATE sales SET name = ?, percent = ?, scope = ?, categories = ?, branches = ?, starts_at = ?, ends_at = ? WHERE id = ?',
           [$name, $percent, $scope, $catsCsv, $branchesCsv, $starts, $ends, $id]);
         audit((string) $user['username'], 'sale_update', $name . ' ' . $percent . '%');
-        flash('اتعدّل خصم «' . $name . '».');
+        flash('اتعدل خصم «' . $name . '».');
     } else {
         q('INSERT INTO sales(name, percent, scope, categories, branches, active, starts_at, ends_at, created_at) VALUES(?,?,?,?,?,1,?,?,?)',
           [$name, $percent, $scope, $catsCsv, $branchesCsv, $starts, $ends, now()]);
         audit((string) $user['username'], 'sale_create', $name . ' ' . $percent . '%');
-        flash('الخصم «' . $name . '» اتعمل' . ($starts !== null && $starts > now() ? ' وهيبدأ في ميعاده.' : ' وشغّال دلوقتي.'));
+        flash('الخصم «' . $name . '» اتعمل' . ($starts !== null && $starts > now() ? ' وهيبدأ في ميعاده.' : ' وشغال دلوقتي.'));
     }
     redirect(r_raw('admin.sales'));
 }
@@ -1400,10 +1400,10 @@ function admin_soon_toggle(): void
             setting_set('soon_at', date('Y-m-d\\TH:i', time() + 7 * 86400));
         }
     }
-    audit((string) $user['username'], 'soon', $on === '1' ? 'شغّل صفحة الافتتاح' : 'فتح الموقع');
+    audit((string) $user['username'], 'soon', $on === '1' ? 'شغل صفحة الافتتاح' : 'فتح الموقع');
     flash($on === '1'
-        ? 'شغّلنا صفحة «قربنا نفتح». الزوار هيشوفوا العدّاد، وإنت شايف الموقع عادي.'
-        : 'قفلنا صفحة العدّاد. الموقع ظاهر للكل دلوقتي.');
+        ? 'شغلنا صفحة «قربنا نفتح». الزوار هيشوفوا العداد، وإنت شايف الموقع عادي.'
+        : 'قفلنا صفحة العداد. الموقع ظاهر للكل دلوقتي.');
     redirect(r_raw('admin'));
 }
 
@@ -1466,7 +1466,7 @@ function admin_user_save(): void
             admin_keep_forget($id);
         }
         audit((string) $user['username'], 'user_update', $username);
-        flash('حدّثنا بيانات ' . $username . '.');
+        flash('حدثنا بيانات ' . $username . '.');
     } else {
         if (scalar('SELECT 1 FROM users WHERE username = ?', [$username])) {
             flash('الاسم ده مستخدم قبل كده.', 'warn');
@@ -1499,7 +1499,7 @@ function admin_user_flip(): void
     if ($on === 0) {
         admin_keep_forget($id);
     }
-    audit((string) $user['username'], 'user_flip', $row['username'] . ($on ? ' شغّال' : ' مقفول'));
+    audit((string) $user['username'], 'user_flip', $row['username'] . ($on ? ' شغال' : ' مقفول'));
     flash($on ? 'فتحنا الحساب.' : 'قفلنا الحساب.');
     redirect(r_raw('admin.users'));
 }
@@ -1569,7 +1569,7 @@ function admin_push_send(): void
     if ($sent > 0) {
         flash('اتبعت الإشعار لـ' . $audience . '. بيوصل خلال ثواني.');
     } else {
-        flash('جوجل مقبلتش الإشعار. اتأكد من مفتاح Firebase وجرّب تاني.', 'warn');
+        flash('جوجل مقبلتش الإشعار. اتأكد من مفتاح Firebase وجرب تاني.', 'warn');
     }
     redirect(r_raw('admin.push'));
 }

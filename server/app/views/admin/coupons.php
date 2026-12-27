@@ -1,5 +1,5 @@
 <?php /** @var array $coupons */ ?>
-<p class="muted">الكود بيتكتب في السلة قبل الطلب، والخصم بينزل من قيمة المنتجات. مش بيتطبّق على التوصيل.</p>
+<p class="muted">الكود بيتكتب في السلة قبل الطلب، والخصم بينزل من قيمة المنتجات. مش بيتطبق على التوصيل.</p>
 
 <?php if ($coupons !== []): ?>
 <table class="table">
@@ -21,12 +21,12 @@
           <?php endif; ?>
         </td>
         <td><?= (int) $c['branch'] === 0 ? 'الفرعين' : e(branch_name((int) $c['branch'])) ?></td>
-        <td><?= (int) $c['active'] === 1 ? 'شغّال' : 'متوقف' ?></td>
+        <td><?= (int) $c['active'] === 1 ? 'شغال' : 'متوقف' ?></td>
         <td>
           <form method="post" action="<?= e(r('admin.coupon.flip')) ?>" class="inline-form">
             <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
-            <button class="btn btn-quiet btn-small"><?= (int) $c['active'] === 1 ? 'أوقفه' : 'شغّله' ?></button>
+            <button class="btn btn-quiet btn-small"><?= (int) $c['active'] === 1 ? 'أوقفه' : 'شغله' ?></button>
           </form>
           <?php if (sees_all_branches()): ?>
             <form method="post" action="<?= e(r('admin.coupon.del')) ?>" class="inline-form"

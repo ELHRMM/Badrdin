@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** تهريب المخرجات — يُستخدم مع كل قيمة تظهر في HTML. */
+/** تهريب المخرجات — يستخدم مع كل قيمة تظهر في HTML. */
 function e($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
@@ -43,8 +43,8 @@ function app_key(): string
     $new = bin2hex(random_bytes(32));
     $written = @file_put_contents($file, $new, LOCK_EX);
     if ($written === false) {
-        error_log('[badr] تعذّر حفظ مفتاح التشفير في ' . $file);
-        abort(500, 'الموقع محتاج صلاحية كتابة على مجلد storage. كلّم الاستضافة أو خلي الصلاحية 770.');
+        error_log('[badr] تعذر حفظ مفتاح التشفير في ' . $file);
+        abort(500, 'الموقع محتاج صلاحية كتابة على مجلد storage. كلم الاستضافة أو خلي الصلاحية 770.');
     }
     @chmod($file, 0600);
     return $key = $new;
@@ -104,8 +104,8 @@ function pretty_urls(): bool
 }
 
 /**
- * يحوّل الراوت لمسار نضيف لو ينفع، وإلا يرجّع null.
- * بيرجّع [المسار، الباراميترات اللي فضلت].
+ * يحول الراوت لمسار نضيف لو ينفع، وإلا يرجع null.
+ * بيرجع [المسار، الباراميترات اللي فضلت].
  */
 function route_to_path(string $route, array $params): ?array
 {
@@ -361,7 +361,7 @@ function set_branch(int $b): void
     }
 }
 
-/** الإعدادات المخزّنة في قاعدة البيانات. */
+/** الإعدادات المخزنة في قاعدة البيانات. */
 function setting(string $name, string $default = '', bool $forget = false): string
 {
     static $cache = [];
@@ -406,10 +406,10 @@ function order_statuses(): array
 {
     return [
         'new'       => 'طلب جديد',
-        'preparing' => 'بنجهّزه',
+        'preparing' => 'بنجهزه',
         'ready'     => 'جاهز في الفرع',
         'shipping'  => 'خرج للتوصيل',
-        'done'      => 'اتسلّم',
+        'done'      => 'اتسلم',
         'cancelled' => 'اتلغى',
     ];
 }
@@ -421,7 +421,7 @@ function status_label(string $key): string
 
 function fulfilment_label(string $key): string
 {
-    return $key === 'pickup' ? 'هتستلمه من الفرع' : 'هنوصّله لعندك';
+    return $key === 'pickup' ? 'هتستلمه من الفرع' : 'هنوصله لعندك';
 }
 
 /** صورة المنتج أو البديل المرسوم. */
@@ -500,7 +500,7 @@ function wants_json(): bool
     return str_contains((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''), 'XMLHttpRequest');
 }
 
-/** يرجّع JSON ويقف. */
+/** يرجع JSON ويقف. */
 function json_out(array $data, int $code = 200): void
 {
     http_response_code($code);

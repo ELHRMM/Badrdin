@@ -30,7 +30,7 @@ require __DIR__ . '/auth.php';
 
 $config = app_config();
 
-// إظهار الأخطاء في التطوير فقط؛ في التشغيل تُسجَّل ولا تُعرض
+// إظهار الأخطاء في التطوير فقط؛ في التشغيل تسجل ولا تعرض
 ini_set('display_errors', $config['debug'] ? '1' : '0');
 ini_set('log_errors', '1');
 if (!is_dir($config['storage'])) {
@@ -52,7 +52,7 @@ set_exception_handler(static function (Throwable $e): void {
         echo $e->getMessage() . "\n" . $e->getTraceAsString();
         exit;
     }
-    abort(500, 'حصل عطل مؤقت. جرّب تاني بعد شوية.');
+    abort(500, 'حصل عطل مؤقت. جرب تاني بعد شوية.');
 });
 
 try {
@@ -62,10 +62,10 @@ try {
     if (app_config('debug')) {
         throw $e;
     }
-    abort(500, 'تعذّر الاتصال بقاعدة البيانات.');
+    abort(500, 'تعذر الاتصال بقاعدة البيانات.');
 }
 
-// العميل فاضل داخل: لو الجلسة راحت وفيه كوكي «فضّلني داخل» بنرجّعه قبل أي إخراج
+// العميل فاضل داخل: لو الجلسة راحت وفيه كوكي «فضلني داخل» بنرجعه قبل أي إخراج
 if (!defined('BADR_API') && empty($_SESSION['cid']) && isset($_COOKIE[REMEMBER_COOKIE])) {
     try {
         remember_login();

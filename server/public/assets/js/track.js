@@ -1,4 +1,4 @@
-/* متابعة الطلب: الوقت المتبقي بيتحدّث كل ثانية، والحالة بتتسأل من السيرفر كل ١٠ ثواني. */
+/* متابعة الطلب: الوقت المتبقي بيتحدث كل ثانية، والحالة بتتسأل من السيرفر كل ١٠ ثواني. */
 (function () {
   'use strict';
   var box = document.querySelector('[data-eta]');
@@ -39,7 +39,7 @@
         if (typeof data.remaining === 'number') { remaining = data.remaining; out.textContent = label(remaining); }
         if (typeof data.progress === 'number' && window.badrRideProgress) { window.badrRideProgress(data.progress); }
       })
-      .catch(function () { /* الشبكة وقعت، العدّاد بيكمّل لوحده */ });
+      .catch(function () { /* الشبكة وقعت، العداد بيكمل لوحده */ });
   }
   setInterval(refresh, 10000);
 })();

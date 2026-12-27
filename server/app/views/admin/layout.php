@@ -69,7 +69,7 @@ $items['admin.account'] = 'حسابي';
           <?= $isOwner ? 'OWNER' : e('مدير فرع ' . branch_name($myBranch)) ?>
         </p>
         <form method="post" action="<?= e(r('admin.logout')) ?>" class="inline-form"
-              data-confirm="<?= $isOwner ? 'تسجّل خروج من اللوحة؟' : 'تسجّل خروج؟ الجهاز ده هيحتاج الباسورد تاني علشان يدخل.' ?>">
+              data-confirm="<?= $isOwner ? 'تسجل خروج من اللوحة؟' : 'تسجل خروج؟ الجهاز ده هيحتاج الباسورد تاني علشان يدخل.' ?>">
           <?= csrf_field() ?>
           <button class="btn btn-small btn-out">تسجيل خروج</button>
         </form>
@@ -81,8 +81,8 @@ $items['admin.account'] = 'حسابي';
          data-ping-url="<?= e(r('admin.ping')) ?>">
       <span class="ping-dot" aria-hidden="true"></span>
       <span>طلبات جديدة مستنية: <b data-ping-count>—</b></span>
-      <button type="button" class="btn btn-small" data-ping-toggle aria-pressed="false">فعّل التنبيه</button>
-      <span class="ping-note">سيب اللوحة مفتوحة — هتصوّت ويطلعلك إشعار أول ما يدخل طلب.</span>
+      <button type="button" class="btn btn-small" data-ping-toggle aria-pressed="false">فعل التنبيه</button>
+      <span class="ping-note">سيب اللوحة مفتوحة — هتصوت ويطلعلك إشعار أول ما يدخل طلب.</span>
     </div>
 
     <?= $content ?>

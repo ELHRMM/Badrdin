@@ -5,7 +5,7 @@ $flow = ['new', 'preparing', 'ready', 'shipping', 'done'];
 <section class="page-head">
   <div class="page-head-in">
     <h1><?= e(t('طلبك فين؟')) ?></h1>
-    <p><?= e($order === null ? t('اكتب رقم موبايلك وهنوريك طلبك اللي شغّال دلوقتي.') : t('الصفحة دي بتتحدّث لوحدها، خليك فاتحها.')) ?></p>
+    <p><?= e($order === null ? t('اكتب رقم موبايلك وهنوريك طلبك اللي شغال دلوقتي.') : t('الصفحة دي بتتحدث لوحدها، خليك فاتحها.')) ?></p>
   </div>
 </section>
 
@@ -35,7 +35,7 @@ $flow = ['new', 'preparing', 'ready', 'shipping', 'done'];
       <input id="tphone" name="phone" required inputmode="tel" maxlength="20" placeholder="01012345678" autocomplete="tel" autofocus>
     </div>
     <button class="btn btn-main btn-block"><?= e(t('وريني طلبي')) ?></button>
-    <p class="hint"><?= e(t('بنعرض الطلبات اللي لسه شغّالة بس. الطلب اللي اتسلّم بيختفي من هنا، وتلاقيه في «طلباتي» لو عامل حساب.')) ?></p>
+    <p class="hint"><?= e(t('بنعرض الطلبات اللي لسه شغالة بس. الطلب اللي اتسلم بيختفي من هنا، وتلاقيه في «طلباتي» لو عامل حساب.')) ?></p>
   </form>
   <?php endif; ?>
 <?php else: ?>
@@ -46,8 +46,8 @@ $flow = ['new', 'preparing', 'ready', 'shipping', 'done'];
   $current = array_search($status, $flow, true);
   $current = $current === false ? 0 : (int) $current;
   $steps   = (string) $order['fulfilment'] === 'pickup'
-      ? ['new' => 'استلمنا الطلب', 'preparing' => 'بنجهّزه', 'ready' => 'جاهز في الفرع', 'done' => 'استلمته']
-      : ['new' => 'استلمنا الطلب', 'preparing' => 'بنجهّزه', 'shipping' => 'في السكة', 'done' => 'وصلك'];
+      ? ['new' => 'استلمنا الطلب', 'preparing' => 'بنجهزه', 'ready' => 'جاهز في الفرع', 'done' => 'استلمته']
+      : ['new' => 'استلمنا الطلب', 'preparing' => 'بنجهزه', 'shipping' => 'في السكة', 'done' => 'وصلك'];
   ?>
   <section class="track">
     <header class="track-head">
@@ -66,7 +66,7 @@ $flow = ['new', 'preparing', 'ready', 'shipping', 'done'];
       <div class="eta" data-eta data-eta-remaining="<?= (int) $remaining ?>" data-eta-url="<?= e(r('track.status', ['t' => $order['token']])) ?>">
         <span class="eta-label"><?= e(t('المندوب في السكة، يوصلك خلال')) ?></span>
         <b class="eta-value" data-eta-value><?= e(eta_text_l($remaining)) ?></b>
-        <span class="eta-note"><?= e(t('الوقت تقريبي وبيتحدّث لوحده حسب الزحمة.')) ?></span>
+        <span class="eta-note"><?= e(t('الوقت تقريبي وبيتحدث لوحده حسب الزحمة.')) ?></span>
       </div>
 
       <?php
@@ -113,7 +113,7 @@ $flow = ['new', 'preparing', 'ready', 'shipping', 'done'];
     <?php endif; ?>
 
     <?php if ($cancel): ?>
-      <p class="track-cancel"><?= e(t('الطلب ده اتلغى. لو ده مش صح كلّمنا على الفرع وهنظبطها.')) ?></p>
+      <p class="track-cancel"><?= e(t('الطلب ده اتلغى. لو ده مش صح كلمنا على الفرع وهنظبطها.')) ?></p>
     <?php else: ?>
       <ol class="steps">
         <?php foreach ($steps as $key => $label):

@@ -3,7 +3,7 @@
   <div class="page-head-in">
     <p class="auth-kicker"><?= e($tab === 'register' ? t('إنشاء حساب') : t('تسجيل الدخول')) ?></p>
     <h1><?= e($tab === 'register' ? t('انضم لعيلة بدر الدين') : t('أهلاً بعودتك')) ?></h1>
-    <p><?= e($tab === 'register' ? t('حساب واحد وطلباتك كلها قدامك.') : t('سجّل دخولك علشان تتابع طلباتك.')) ?></p>
+    <p><?= e($tab === 'register' ? t('حساب واحد وطلباتك كلها قدامك.') : t('سجل دخولك علشان تتابع طلباتك.')) ?></p>
   </div>
 </section>
 
@@ -50,7 +50,7 @@
         </label>
         <?php if (isset($errors['terms'])): ?><p class="field-error"><?= e($errors['terms']) ?></p><?php endif; ?>
         <button class="btn btn-main btn-block"><?= e(t('إنشاء حساب')) ?></button>
-        <p class="auth-switch"><?= e(t('عندك حساب؟')) ?> <a href="<?= e(r('login')) ?>"><?= e(t('سجّل دخولك')) ?></a></p>
+        <p class="auth-switch"><?= e(t('عندك حساب؟')) ?> <a href="<?= e(r('login')) ?>"><?= e(t('سجل دخولك')) ?></a></p>
       </form>
     <?php else: ?>
       <form method="post" action="<?= e(r('login.submit')) ?>" autocomplete="on">

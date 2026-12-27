@@ -12,7 +12,7 @@
   }
 
   ready(function () {
-    // الإجمالي بيتحدّث مع اختيار الوزن
+    // الإجمالي بيتحدث مع اختيار الوزن
     document.querySelectorAll('form').forEach(function (form) {
       var out = form.querySelector('[data-total]');
       if (!out) { return; }
@@ -106,7 +106,7 @@
           }, 90);
         }, { passive: true });
 
-        // لمس أو ضغط بيوقّفها مؤقت بس، وبترجع تلف لوحدها بعد ١٠ ثواني
+        // لمس أو ضغط بيوقفها مؤقت بس، وبترجع تلف لوحدها بعد ١٠ ثواني
         var wake;
         var pause = function () {
           auto = false;
@@ -147,7 +147,7 @@
         setTimeout(function () { placeForm.submit(); }, 350);
       };
 
-      // الخريطة: العميل بيحرّكها والدبوس ثابت في النص
+      // الخريطة: العميل بيحركها والدبوس ثابت في النص
       var mapBox  = locate.querySelector('[data-pickmap]');
       var mapOpen = locate.querySelector('[data-map-pick]');
       var mapUse  = locate.querySelector('[data-map-use]');
@@ -181,7 +181,7 @@
         }
       }
 
-      // خانة لينك خرايط جوجل — شغّالة سواء اللوكيشن متاح أو لأ
+      // خانة لينك خرايط جوجل — شغالة سواء اللوكيشن متاح أو لأ
       var wirePaste = function () {
           // بديل: الصق لينك مكانك من خرايط جوجل
           if (opener && paste) {
@@ -246,13 +246,13 @@
                   go.disabled = false;
                   if (d && d.ok) { use(d.lat, d.lng); }
                   else {
-                  say.innerHTML = 'اللينك ده مفيهوش مكان محدد. افتح خرايط جوجل ← دوس مطوّل على مكانك لحد ما يطلع دبوس أحمر '
+                  say.innerHTML = 'اللينك ده مفيهوش مكان محدد. افتح خرايط جوجل ← دوس مطول على مكانك لحد ما يطلع دبوس أحمر '
                     + '← هتلاقي أرقام فوق زي <b dir="ltr">30.0305, 31.4880</b> ← انسخها والصقها هنا.';
                 }
                 })
                 .catch(function () {
                   go.disabled = false;
-                  say.textContent = 'النت وقع. جرّب تاني.';
+                  say.textContent = 'النت وقع. جرب تاني.';
                 });
             });
           }
@@ -272,7 +272,7 @@
           var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
           var tip = ios
             ? 'افتح إعدادات الآيفون ← الخصوصية والأمان ← خدمات الموقع ← اتأكد إنها مفتوحة وإن المتصفح مسموح له.'
-            : 'افتح علامة القفل 🔒 جنب عنوان الموقع فوق ← الأذونات ← الموقع ← اسمح، وجرّب تاني.';
+            : 'افتح علامة القفل 🔒 جنب عنوان الموقع فوق ← الأذونات ← الموقع ← اسمح، وجرب تاني.';
           state.innerHTML = 'اللوكيشن مقفول من إعدادات جهازك. ' + tip
             + ' <span class="muted-inline">أو الصق لينك مكانك من خرايط جوجل تحت — نفس النتيجة بالظبط.</span>'
             + (why || '');
@@ -295,7 +295,7 @@
             autoSave('تمام، خدنا مكانك.');
           }, function (err) {
             btn.disabled = false;
-            // رسالة المتصفح بتتنضّف قبل ما تتعرض، مانحطش نص جاهز كـHTML
+            // رسالة المتصفح بتتنضف قبل ما تتعرض، مانحطش نص جاهز كـHTML
             var esc = function (t) {
               return String(t).replace(/[&<>"']/g, function (c) {
                 return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -305,7 +305,7 @@
                     + (err && err.message ? ' — ' + esc(err.message) : '') + ')</span>';
             if (err.code === 1) { blocked(why); }
             else if (err.code === 3) {
-              state.innerHTML = 'الـGPS واخد وقت. اتأكد إن اللوكيشن مفتوح في الموبايل وجرّب تاني.' + why;
+              state.innerHTML = 'الـGPS واخد وقت. اتأكد إن اللوكيشن مفتوح في الموبايل وجرب تاني.' + why;
               if (paste) { paste.hidden = false; }
               if (opener) { opener.hidden = true; }
             } else {
@@ -318,7 +318,7 @@
 
         btn.addEventListener('click', function () { ask(true); });
 
-        // بنسمع لتغيّر الإذن بس — مابنمنعش المحاولة بناءً عليه،
+        // بنسمع لتغير الإذن بس — مابنمنعش المحاولة بناءً عليه،
         // لأن بعض المتصفحات (سفاري) بترجع denied وهي أصلًا هتسأل
         if (navigator.permissions && navigator.permissions.query) {
           navigator.permissions.query({ name: 'geolocation' }).then(function (res) {
@@ -326,7 +326,7 @@
           }).catch(function () { /* المتصفح مش شايل الـAPI دي */ });
         }
 
-        // أول ما يختار «نوصّلك لحد عندك» بنحاول على طول — الدوسة دي كفاية للمتصفح
+        // أول ما يختار «نوصلك لحد عندك» بنحاول على طول — الدوسة دي كفاية للمتصفح
         var asked = false;
         askLocation = function () {
           if (asked || !latField || latField.value) { return; }
@@ -336,7 +336,7 @@
       }
     }
 
-    // طريقة الاستلام: العنوان يظهر للتوصيل بس، والإجمالي بيتحدّث
+    // طريقة الاستلام: العنوان يظهر للتوصيل بس، والإجمالي بيتحدث
     var choice = document.querySelector('[data-fulfilment]');
     var addressBlock = document.querySelector('[data-address]');
     var summary = document.querySelector('[data-summary]');
@@ -396,12 +396,12 @@
 
     bar = document.createElement('div');
     bar.className = 'install-bar';
-    bar.innerHTML = '<span>حطّ بدر الدين على شاشتك، يفتح أسرع من المتصفح.</span>';
+    bar.innerHTML = '<span>حط بدر الدين على شاشتك، يفتح أسرع من المتصفح.</span>';
 
     var yes = document.createElement('button');
     yes.className = 'btn btn-main btn-small';
     yes.type = 'button';
-    yes.textContent = 'ثبّت التطبيق';
+    yes.textContent = 'ثبت التطبيق';
     yes.addEventListener('click', function () {
       hide();
       if (!deferred) { return; }
@@ -464,7 +464,7 @@
     setTimeout(function () { if (t.parentNode) { t.parentNode.removeChild(t); } }, 2900);
   }
 
-  /** يحدّث محتوى صفحة السلة من غير ريلود. */
+  /** يحدث محتوى صفحة السلة من غير ريلود. */
   function refreshCart() {
     fetch(location.href, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
       .then(function (r) { return r.text(); })
@@ -484,7 +484,7 @@
       .catch(function () { /* عادي، الصفحة زي ما هي */ });
   }
 
-  // تحديث صندوق الملخّص بس — عشان زرار «يلا نكمّل» وحد أقل طلب
+  // تحديث صندوق الملخص بس — عشان زرار «يلا نكمل» وحد أقل طلب
   // والتوصيل المجاني يتظبطوا من غير ما نلمس خانات الكميات
   function refreshSummary() {
     fetch(location.href, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
@@ -549,7 +549,7 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (typeof d.count === 'number') { setCount(d.count, d.total); }
-        // أزرار «إضافة» الجديدة بتبيّن النتيجة بنفسها (premium.js)، فالرسالة تظهر لو فيه مشكلة بس
+        // أزرار «إضافة» الجديدة بتبين النتيجة بنفسها (premium.js)، فالرسالة تظهر لو فيه مشكلة بس
         var own = btn && (btn.classList.contains('btn-add') || btn.classList.contains('btn-price'));
         document.dispatchEvent(new CustomEvent('badr:added', { detail: { d: d, form: form, btn: btn } }));
         if (!own || !d.ok) { toast(d.message || '', !d.ok); }
@@ -577,7 +577,7 @@
     if (el && text) { el.textContent = text; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
   }
 
-  // زرار «ظبّط الكميات» مش محتاجينه، التعديل بقى فوري
+  // زرار «ظبط الكميات» مش محتاجينه، التعديل بقى فوري
   function hideSubmit() {
     var b = document.querySelector('[data-qty-submit]');
     if (b) { b.hidden = true; }
@@ -592,7 +592,7 @@
     // الـselect مربوط بفورمة بره السلة عن طريق form=""
     var form = (sel.form) || sel.closest('form');
     if (!form) { return; }
-    // مهم: نجهّز البيانات الأول وبعدين نقفل الخانة —
+    // مهم: نجهز البيانات الأول وبعدين نقفل الخانة —
     // الخانة المقفولة بتتشال من البيانات فكان الطحن بيوصل فاضي
     var data = new FormData(form);
     data.set('grind', sel.value);
@@ -636,7 +636,7 @@
         money(document.querySelector('[data-sum-total]'), d.total);
         document.querySelectorAll('[data-cart-total]').forEach(function (el) { el.textContent = d.total; });
 
-        // الملخّص كله (زرار «يلا نكمّل» وتنبيه أقل طلب) بيتجدّد من السيرفر
+        // الملخص كله (زرار «يلا نكمل» وتنبيه أقل طلب) بيتجدد من السيرفر
         clearTimeout(sumTimer);
         sumTimer = setTimeout(function () {
           if (window.badrRefreshSummary) { window.badrRefreshSummary(); }

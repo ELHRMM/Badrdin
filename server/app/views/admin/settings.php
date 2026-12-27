@@ -7,10 +7,10 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
 
   <section class="setting-group">
     <h2>قناة تأكيد الطلبات</h2>
-    <p class="muted">العميل بياخد كود من ٦ أرقام قبل ما الطلب يتسجّل، وبنبعتله نفس القناة لما تتغيّر حالة الطلب.</p>
+    <p class="muted">العميل بياخد كود من ٦ أرقام قبل ما الطلب يتسجل، وبنبعتله نفس القناة لما تتغير حالة الطلب.</p>
     <label class="check-line">
       <input type="checkbox" name="order_code" value="1"<?= order_code_on() ? ' checked' : '' ?>>
-      <span><b>تأكيد الطلب بكود</b> — لو شيلت العلامة، الطلب بيتسجّل على طول من غير كود (في الموقع والتطبيق). رجّعها لما خدمة الرسايل تشتغل.</span>
+      <span><b>تأكيد الطلب بكود</b> — لو شيلت العلامة، الطلب بيتسجل على طول من غير كود (في الموقع والتطبيق). رجعها لما خدمة الرسايل تشتغل.</span>
     </label>
     <div class="choice choice-grid">
       <?php foreach (['whatsapp' => 'واتساب', 'sms' => 'رسائل SMS', 'email' => 'إيميل', 'log' => 'وضع التجربة'] as $key => $label): ?>
@@ -22,7 +22,7 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
                 'whatsapp' => 'WhatsApp Cloud API من فيسبوك',
                 'sms'      => 'أي بوابة SMS بتشتغل برابط HTTP',
                 'email'    => 'السيرفر أو حساب SMTP',
-                'log'      => 'الكود يتسجّل في سجل الرسائل، للتجربة بس',
+                'log'      => 'الكود يتسجل في سجل الرسائل، للتجربة بس',
             ][$key]) ?></small>
           </span>
         </label>
@@ -90,7 +90,7 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
         <input id="zadx_template" name="zadx_template" class="num" inputmode="numeric" maxlength="12" value="<?= e(setting('zadx_template')) ?>">
       </div>
     </div>
-    <p class="muted">لو اخترت «بوابة تانية برابط»: حط رابط البوابة بتاعتك. المتغيرات دي بتتبدّل وقت الإرسال: <code>{phone}</code> و<code>{phone_intl}</code> و<code>{text}</code> و<code>{sender}</code> و<code>{user}</code> و<code>{pass}</code>.</p>
+    <p class="muted">لو اخترت «بوابة تانية برابط»: حط رابط البوابة بتاعتك. المتغيرات دي بتتبدل وقت الإرسال: <code>{phone}</code> و<code>{phone_intl}</code> و<code>{text}</code> و<code>{sender}</code> و<code>{user}</code> و<code>{pass}</code>.</p>
     <div class="field">
       <label for="sms_url">رابط البوابة</label>
       <input id="sms_url" name="sms_url" maxlength="300" value="<?= e(setting('sms_url')) ?>" placeholder="https://api.smsmisr.com/v1/send?username={user}&password={pass}&to={phone}&message={text}" autocomplete="off">
@@ -148,12 +148,12 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
       <div class="field">
         <label for="welcome_coupon">كوبون الترحيب <span class="opt">اختياري</span></label>
         <input id="welcome_coupon" name="welcome_coupon" maxlength="24" value="<?= e(setting('welcome_coupon')) ?>" placeholder="WELCOME10" autocomplete="off">
-        <small class="hint">بيتبعت في رسالة الترحيب لكل عميل جديد. لازم يكون معمول في «أكواد الخصم» وشغّال.</small>
+        <small class="hint">بيتبعت في رسالة الترحيب لكل عميل جديد. لازم يكون معمول في «أكواد الخصم» وشغال.</small>
       </div>
       <div class="field">
         <label for="fb_pixel">Meta Pixel ID <span class="opt">اختياري</span></label>
         <input id="fb_pixel" name="fb_pixel" maxlength="30" value="<?= e(setting('fb_pixel')) ?>" placeholder="١٥ رقم من Events Manager" autocomplete="off" inputmode="numeric">
-        <small class="hint">بيخلي إعلانات فيسبوك تعرف مين اشترى وتدوّر على زيّه. سيبه فاضي لو مش بتعلن.</small>
+        <small class="hint">بيخلي إعلانات فيسبوك تعرف مين اشترى وتدور على زيه. سيبه فاضي لو مش بتعلن.</small>
       </div>
       <div class="field">
         <label for="site_url">رابط الموقع في الرسايل</label>
@@ -177,7 +177,7 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
 
   <section class="setting-group">
     <h2>الفروع والتوصيل</h2>
-    <p class="muted">العنوان بيظهر للعميل، والإحداثيات بنحسب بيها وقت التوصيل. تقدر تاخدهم من جوجل ماب: دوس مطوّل على مكان الفرع وانسخ الرقمين. تأكد إن الدبوس على الفرع بالظبط علشان الوقت يطلع صح.</p>
+    <p class="muted">العنوان بيظهر للعميل، والإحداثيات بنحسب بيها وقت التوصيل. تقدر تاخدهم من جوجل ماب: دوس مطول على مكان الفرع وانسخ الرقمين. تأكد إن الدبوس على الفرع بالظبط علشان الوقت يطلع صح.</p>
     <?php foreach (branches() as $bid => $bb): ?>
       <h3>فرع <?= e($bb['name']) ?></h3>
       <div class="field">
@@ -201,7 +201,7 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
     <?php endforeach; ?>
 
     <h3>سعر التوصيل بالمسافة</h3>
-    <p class="muted">العميل بيشوف «<?= e(delivery_range_text()) ?> على حسب مكانك»، والسعر الفعلي بيتحسب بعد التأكيد من بُعده عن الفرع.</p>
+    <p class="muted">العميل بيشوف «<?= e(delivery_range_text()) ?> على حسب مكانك»، والسعر الفعلي بيتحسب بعد التأكيد من بعده عن الفرع.</p>
     <div class="bands">
       <?php foreach (delivery_bands() as $i => $band): ?>
         <div class="band-row">
@@ -224,20 +224,20 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
     </div>
 
     <h3>حساب وقت التوصيل</h3>
-    <p class="muted">لما تدوس «خرج للتوصيل» الموقع بيحسب الوقت ويبدأ العد عند العميل، وبيتحدّث كل ١٠ ثواني. لو حطيت مفتاح Google Maps هياخد الزمن الحقيقي بالزحمة، ومن غيره بيحسب بالمسافة ومتوسط السرعة.</p>
+    <p class="muted">لما تدوس «خرج للتوصيل» الموقع بيحسب الوقت ويبدأ العد عند العميل، وبيتحدث كل ١٠ ثواني. لو حطيت مفتاح Google Maps هياخد الزمن الحقيقي بالزحمة، ومن غيره بيحسب بالمسافة ومتوسط السرعة.</p>
     <div class="grid-2">
       <div class="field">
-        <label for="maps_provider">مزوّد حساب وقت التوصيل</label>
+        <label for="maps_provider">مزود حساب وقت التوصيل</label>
         <select id="maps_provider" name="maps_provider">
           <option value="tomtom"<?= setting('maps_provider', 'google') === 'tomtom' ? ' selected' : '' ?>>TomTom — مجاني من غير كارت، وبيحسب الزحمة</option>
           <option value="google"<?= setting('maps_provider', 'google') === 'google' ? ' selected' : '' ?>>Google Routes API — محتاج كارت</option>
         </select>
-        <small class="hint">من غير مفتاح خالص الموقع بيحسب الوقت بالمسافة، وشغّال عادي.</small>
+        <small class="hint">من غير مفتاح خالص الموقع بيحسب الوقت بالمسافة، وشغال عادي.</small>
       </div>
       <div class="field">
         <label for="maps_key">مفتاح الخريطة <span class="opt">اختياري</span></label>
         <input id="maps_key" name="maps_api_key" type="password" maxlength="200" placeholder="<?= e($mask('maps_api_key')) ?>" autocomplete="off">
-        <small class="hint">مفتاح المزوّد اللي فوق. TomTom: سجّل على developer.tomtom.com وخد المفتاح على طول.</small>
+        <small class="hint">مفتاح المزود اللي فوق. TomTom: سجل على developer.tomtom.com وخد المفتاح على طول.</small>
       </div>
       <div class="field">
         <label for="prep">وقت التجهيز بالدقايق</label>
@@ -283,7 +283,7 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
 
     <h3>🤝 ادعي صاحبك</h3>
     <div class="grid-2">
-      <label class="check-line"><input type="checkbox" name="ref_on" value="1"<?= ref_on() ? ' checked' : '' ?>> شغّال — كل عميل ليه كود، وصاحبه ياخد خصم على أول طلب، وهو ياخد ختم زيادة لما صاحبه يستلم</label>
+      <label class="check-line"><input type="checkbox" name="ref_on" value="1"<?= ref_on() ? ' checked' : '' ?>> شغال — كل عميل ليه كود، وصاحبه ياخد خصم على أول طلب، وهو ياخد ختم زيادة لما صاحبه يستلم</label>
       <div class="field">
         <label for="ref_kind">نوع خصم صاحبه</label>
         <select id="ref_kind" name="ref_kind">
@@ -350,10 +350,10 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
   <section class="setting-group">
     <h2>نقاط الولاء</h2>
     <div class="switches">
-      <label><input type="checkbox" name="loyalty_on" value="1"<?= setting_int('loyalty_on', 1) === 1 ? ' checked' : '' ?>> فعّل كارت الولاء</label>
+      <label><input type="checkbox" name="loyalty_on" value="1"<?= setting_int('loyalty_on', 1) === 1 ? ' checked' : '' ?>> فعل كارت الولاء</label>
     </div>
     <div class="field">
-      <label for="stamps">عدد الطلبات اللي تدّي مكافأة</label>
+      <label for="stamps">عدد الطلبات اللي تدي مكافأة</label>
       <input id="stamps" class="num" type="number" min="2" max="20" name="stamps_per_reward" value="<?= e((string) setting_int('stamps_per_reward', 5)) ?>">
     </div>
     <p class="muted">العميل بيشوف أختامه في «طلباتي»، ولما تكمل بتظهرله مكافأة يستلمها من الفرع برقم موبايله.</p>
@@ -361,31 +361,31 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
 
   <section class="setting-group">
     <h2>وضع التطوير</h2>
-    <p class="muted">لما تقفله، الزوار هيشوفوا صفحة «بنظبّط الموقع»، وإنت وأي حساب إدارة داخل هتشوفوا الموقع عادي وتكملوا شغل.</p>
+    <p class="muted">لما تقفله، الزوار هيشوفوا صفحة «بنظبط الموقع»، وإنت وأي حساب إدارة داخل هتشوفوا الموقع عادي وتكملوا شغل.</p>
     <div class="switches">
       <label><input type="checkbox" name="maintenance" value="1"<?= setting_int('maintenance', 0) === 1 ? ' checked' : '' ?>> اقفل الموقع للزوار مؤقتًا</label>
     </div>
     <div class="field">
       <label for="maint_note">الرسالة اللي تظهر للزوار <span class="opt">اختياري</span></label>
-      <input id="maint_note" name="maintenance_note" maxlength="200" value="<?= e(setting('maintenance_note')) ?>" placeholder="بنحدّث الأسعار، ارجعلنا بعد شوية">
+      <input id="maint_note" name="maintenance_note" maxlength="200" value="<?= e(setting('maintenance_note')) ?>" placeholder="بنحدث الأسعار، ارجعلنا بعد شوية">
     </div>
   </section>
 
   <section class="setting-group">
     <h2>صفحة «قربنا نفتح»</h2>
     <p class="muted">
-      لما تشغّلها، أي زائر هيشوف صفحة العدّاد بدل الموقع، وإنت وأي حساب إدارة داخل هتشوفوا الموقع عادي.
+      لما تشغلها، أي زائر هيشوف صفحة العداد بدل الموقع، وإنت وأي حساب إدارة داخل هتشوفوا الموقع عادي.
       أول ما توصل لمعاد الافتتاح، الموقع بيفتح لوحده من غير ما تعمل حاجة — أو اقفلها من هنا في أي وقت.
     </p>
     <div class="switches">
-      <label><input type="checkbox" name="soon" value="1"<?= setting_int('soon', 0) === 1 ? ' checked' : '' ?>> ورّي الزوار صفحة العدّاد</label>
+      <label><input type="checkbox" name="soon" value="1"<?= setting_int('soon', 0) === 1 ? ' checked' : '' ?>> وري الزوار صفحة العداد</label>
       <label><input type="checkbox" name="soon_auto" value="1"<?= setting_int('soon_auto', 1) === 1 ? ' checked' : '' ?>> افتح الموقع لوحده أول ما المعاد يجي</label>
-      <label><input type="checkbox" name="app_open_when_soon" value="1"<?= setting_int('app_open_when_soon', 0) === 1 ? ' checked' : '' ?>> خلي تطبيق الموبايل شغّال حتى والعدّاد ظاهر (للمختبرين ومراجعة جوجل بلاي)</label>
+      <label><input type="checkbox" name="app_open_when_soon" value="1"<?= setting_int('app_open_when_soon', 0) === 1 ? ' checked' : '' ?>> خلي تطبيق الموبايل شغال حتى والعداد ظاهر (للمختبرين ومراجعة جوجل بلاي)</label>
     </div>
     <div class="field">
       <label for="soon_at">معاد الافتتاح</label>
       <input id="soon_at" type="datetime-local" name="soon_at" value="<?= e(setting('soon_at')) ?>">
-      <p class="hint">بتوقيت القاهرة. سيبها فاضية والعدّاد هيشتغل ٧ أيام من ساعة ما تشغّله.</p>
+      <p class="hint">بتوقيت القاهرة. سيبها فاضية والعداد هيشتغل ٧ أيام من ساعة ما تشغله.</p>
     </div>
   </section>
 
@@ -396,7 +396,7 @@ $mask    = static fn(string $name): string => setting($name) !== '' ? '********'
 
 <form class="block form-wide" method="post" action="<?= e(r('admin.test')) ?>">
   <?= csrf_field() ?>
-  <h2>جرّب الإرسال</h2>
+  <h2>جرب الإرسال</h2>
   <p class="muted">بنبعت رسالة تجربة بالقناة المحفوظة دلوقتي (<?= e(channel_label(otp_channel())) ?>).</p>
   <div class="field">
     <label for="target"><?= $channel === 'email' ? 'إيميل للتجربة' : 'رقم موبايل للتجربة' ?></label>

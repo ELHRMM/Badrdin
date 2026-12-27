@@ -13,7 +13,7 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2E1A10">
-<meta name="description" content="<?= e(is_en() ? 'Badr Alden Roastery — seeds, nuts and coffee roasted every day. Order online from New Cairo or Zahraa El Maadi.' : 'محمصة بدر الدين — لب ومكسرات وبن بنحمّصه كل يوم. اطلب أونلاين من فرع التجمع أو زهراء المعادي.') ?>">
+<meta name="description" content="<?= e(is_en() ? 'Badr Alden Roastery — seeds, nuts and coffee roasted every day. Order online from New Cairo or Zahraa El Maadi.' : 'محمصة بدر الدين — لب ومكسرات وبن بنحمصه كل يوم. اطلب أونلاين من فرع التجمع أو زهراء المعادي.') ?>">
 <title><?= e($title ?? t('محمصة بدر الدين')) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,13 +29,13 @@ $backHere  = r_raw(preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')
 /* شكل اللينك لما يتبعت في واتساب أو فيسبوك */
 $ogDesc = is_en()
     ? 'Seeds, nuts and coffee roasted every day. Order online in Cairo.'
-    : 'لب ومكسرات وبن بنحمّصه كل يوم على دفعات صغيرة. اطلب أونلاين ويوصلك البيت.';
+    : 'لب ومكسرات وبن بنحمصه كل يوم على دفعات صغيرة. اطلب أونلاين ويوصلك البيت.';
 
-/* وصف مخصّص لكل صفحة — ده اللي بيظهر تحت العنوان في جوجل */
+/* وصف مخصص لكل صفحة — ده اللي بيظهر تحت العنوان في جوجل */
 if (($route ?? '') === 'product' && isset($product) && is_array($product)) {
     $blurb   = trim((string) ($product['blurb'] ?? ''));
     $ogDesc  = ($blurb !== '' ? $blurb . ' ' : '')
-             . 'اطلب ' . $product['name'] . ' من محمصة بدر الدين — بنحمّص كل يوم ونوصّلك.';
+             . 'اطلب ' . $product['name'] . ' من محمصة بدر الدين — بنحمص كل يوم ونوصلك.';
 } elseif (($route ?? '') === 'shop' && isset($active) && is_array($active)) {
     $ogDesc  = $active['name'] . ' من محمصة بدر الدين — طازة كل يوم، وبيوصلك البيت في التجمع وزهراء المعادي.';
 } elseif (($route ?? '') === 'branches') {
@@ -61,7 +61,7 @@ $ogUrl   = mail_site_url() . (string) ($_SERVER['REQUEST_URI'] ?? '/');
 <link rel="canonical" href="<?= e($ogUrl) ?>">
 
 <?php
-/* بيانات منظّمة — جوجل بيقراها ويعرض المنتج بالسعر والصورة في نتايج البحث */
+/* بيانات منظمة — جوجل بيقراها ويعرض المنتج بالسعر والصورة في نتايج البحث */
 $site = rtrim(mail_site_url(), '/');
 $ld   = null;
 
@@ -141,7 +141,7 @@ if ($route === 'product' && isset($product) && is_array($product)) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="بدر الدين">
 <?php
-/* أول بانر بيتحمّل مع الصفحة نفسها مش بعدها — ده اللي بيقطع تأخير الظهور */
+/* أول بانر بيتحمل مع الصفحة نفسها مش بعدها — ده اللي بيقطع تأخير الظهور */
 $pre = isset($banners) && is_array($banners) ? (string) ($banners[0]['image'] ?? '') : '';
 if (($_GET['r'] ?? '') === 'home' && $pre !== ''):
     $preBig   = product_image(['image' => $pre]) ?? '';
@@ -246,7 +246,7 @@ if ($route === 'done' && isset($order) && is_array($order)) {
 </header>
 
 <?php if (!shop_open()): ?>
-  <p class="closed-bar"><?= e(t('الفرع قافل دلوقتي')) ?><?= orders_paused() ? e(is_en() ? ' and orders are paused' : ' وبنوقف الطلبات') : '' ?> <?= e(t('— بنفتح')) ?> <?= e(hours_text_l()) ?><?= e(t('. تقدر تتفرّج على الأصناف عادي.')) ?></p>
+  <p class="closed-bar"><?= e(t('الفرع قافل دلوقتي')) ?><?= orders_paused() ? e(is_en() ? ' and orders are paused' : ' وبنوقف الطلبات') : '' ?> <?= e(t('— بنفتح')) ?> <?= e(hours_text_l()) ?><?= e(t('. تقدر تتفرج على الأصناف عادي.')) ?></p>
 <?php endif; ?>
 
 <?php if ($flash !== null): ?>
@@ -299,7 +299,7 @@ if ($route === 'done' && isset($order) && is_array($order)) {
 
 <main id="main"><?= $content ?></main>
 
-<nav class="tabbar" aria-label="<?= e(t('تنقّل سريع')) ?>">
+<nav class="tabbar" aria-label="<?= e(t('تنقل سريع')) ?>">
   <a href="<?= e(r('home')) ?>"<?= $route === 'home' ? ' aria-current="page"' : '' ?>>
     <span class="tab-ico" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>
@@ -329,7 +329,7 @@ if ($route === 'done' && isset($order) && is_array($order)) {
 <?php if (!in_array($route, ['cart', 'checkout'], true)): ?>
 <a class="cart-bar" href="<?= e(r('cart')) ?>"<?= $cartCount > 0 ? '' : ' hidden' ?>>
   <span class="cart-bar-count" data-cart-count><?= (int) $cartCount ?></span>
-  <span class="cart-bar-label"><?= e(t('كمّل طلبك')) ?></span>
+  <span class="cart-bar-label"><?= e(t('كمل طلبك')) ?></span>
   <b class="cart-bar-total" data-cart-total><?= e(money_short_l($cartTotal)) ?></b>
 </a>
 <?php endif; ?>

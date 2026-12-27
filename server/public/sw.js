@@ -1,5 +1,5 @@
 /* محمصة بدر الدين — خدمة الكاش. نسخة الكاش بتتغير مع كل تحديث للملفات. */
-const VERSION = 'badr-v38';
+const VERSION = 'badr-v39';
 const SHELL   = VERSION + '-shell';
 const PAGES   = VERSION + '-pages';
 
@@ -28,8 +28,8 @@ self.addEventListener('activate', (event) => {
 });
 
 /** مسارات ممنوع تتخزن: الإدارة، السلة، الحساب، الطلب، أي حاجة فيها بيانات شخصية. */
-/* الصفحات العامة بس هي الي ممكن تتخزّن. أي صفحة تانية (السلة، الحساب،
-   لوحة الإدارة مهما كان مسارها) بتعدّي للشبكة على طول من غير كاش. */
+/* الصفحات العامة بس هي الي ممكن تتخزن. أي صفحة تانية (السلة، الحساب،
+   لوحة الإدارة مهما كان مسارها) بتعدي للشبكة على طول من غير كاش. */
 function isPublicPage(url) {
   var open = ['', 'shop', 'product', 'branches', 'terms', 'privacy', 'offline.html'];
   var r = url.searchParams.get('r');
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // الملفات الثابتة: من الكاش الأول، وبنحدّثها في الخلفية
+  // الملفات الثابتة: من الكاش الأول، وبنحدثها في الخلفية
   if (url.pathname.indexOf('/assets/') !== -1 || url.pathname.endsWith('.webmanifest')) {
     event.respondWith(
       caches.match(req).then((hit) => {

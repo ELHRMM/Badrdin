@@ -1,4 +1,4 @@
-/* صبّ اللبن: معادلات Navier–Stokes مكتوبة بـC ومترجمة لـWebAssembly، والرسم بـCanvas. */
+/* صب اللبن: معادلات Navier–Stokes مكتوبة بـC ومترجمة لـWebAssembly، والرسم بـCanvas. */
 (function () {
   'use strict';
 
@@ -69,7 +69,7 @@
       }
     }
     fl.fl_step(1 / 60);
-    /* الرسم على ٤٠ إطار في الثانية يكفي ويريّح الموبايل */
+    /* الرسم على ٤٠ إطار في الثانية يكفي ويريح الموبايل */
     if (now - lastPaint > 24) { paint(); lastPaint = now; }
     if (visible && !document.hidden && !reduce) { raf = requestAnimationFrame(frame); }
   }

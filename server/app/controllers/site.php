@@ -14,7 +14,7 @@ function page_home(): void
     }
     $branch = current_branch();
 
-    // كل قسم ومعاه أكتر ٦ منتجات بيتطلبوا فيه، في مكان واحد بيتبدّل — الأقسام الفاضية بتتشال
+    // كل قسم ومعاه أكتر ٦ منتجات بيتطلبوا فيه، في مكان واحد بيتبدل — الأقسام الفاضية بتتشال
     $shelves = [];
     foreach (categories() as $cat) {
         $items = top_in_category($branch, (string) $cat['slug'], 6);
@@ -40,7 +40,7 @@ function page_home(): void
         'banners'    => active_banners(),
         'featured'   => best_sellers($branch, 8),
         'branch'     => $branch,
-        'title'      => is_en() ? 'Badr Alden Roastery — seeds, nuts and coffee roasted daily' : 'محمصة بدر الدين — لب ومكسرات وبن محمّص كل يوم',
+        'title'      => is_en() ? 'Badr Alden Roastery — seeds, nuts and coffee roasted daily' : 'محمصة بدر الدين — لب ومكسرات وبن محمص كل يوم',
     ]);
 }
 
@@ -59,7 +59,7 @@ function page_shop(): void
     if ($best && $search === '') {
         $items = best_page($branch, 24);
     } else {
-        // البحث من جوه «الأكثر طلبًا» بيدوّر في الموقع كله
+        // البحث من جوه «الأكثر طلبًا» بيدور في الموقع كله
         $cat   = $best ? null : $cat;
         $items = products($branch, ['category' => $cat['slug'] ?? '', 'q' => $search]);
     }
@@ -132,7 +132,7 @@ function action_coupon(): void
     }
     $code = mb_strtoupper(clean_text($_POST['code'] ?? '', 24));
     if (!rate_limit('coupon:' . client_ip(), 20, 600)) {
-        flash(t('جرّبت أكواد كتير. استنى شوية.'), 'warn');
+        flash(t('جربت أكواد كتير. استنى شوية.'), 'warn');
         redirect(r_raw('cart'));
     }
     $subtotal = cart_subtotal();
@@ -143,7 +143,7 @@ function action_coupon(): void
         redirect(r_raw('cart'));
     }
     $_SESSION['coupon'] = (string) $row['code'];
-    flash('تمام، ' . coupon_label($row) . ' اتطبّق.');
+    flash('تمام، ' . coupon_label($row) . ' اتطبق.');
     redirect(r_raw('cart'));
 }
 
@@ -185,7 +185,7 @@ function action_cart_add(): void
     $pid = (int) ($_POST['product_id'] ?? 0);
     $qty = (int) ($_POST['qty'] ?? 0);
     $ok  = cart_add($pid, $qty, isset($_POST['grind']) ? (string) $_POST['grind'] : null);
-    $msg = $ok ? t('زوّدنا الصنف في السلة.') : t('مقدرناش نضيف الصنف ده. جرّب تاني.');
+    $msg = $ok ? t('زودنا الصنف في السلة.') : t('مقدرناش نضيف الصنف ده. جرب تاني.');
 
     // الإضافة من غير ما الصفحة تعمل ريفريش
     if (wants_json()) {
@@ -261,7 +261,7 @@ function action_cart_update(): void
             cart_set((int) $pid, (int) $qty);
         }
     }
-    flash(t('حدّثنا السلة.'));
+    flash(t('حدثنا السلة.'));
     redirect(r_raw('cart'));
 }
 
@@ -290,7 +290,7 @@ function action_branch_set(): void
     $b = (int) ($_POST['branch'] ?? 1);
     set_branch($b);
     cart_clear();
-    flash('بدّلنا الفرع لـ' . branch_name(current_branch()) . '. السلة بدأت من جديد لأن الأسعار والمتاح بيختلفوا.');
+    flash('بدلنا الفرع لـ' . branch_name(current_branch()) . '. السلة بدأت من جديد لأن الأسعار والمتاح بيختلفوا.');
     $back = clean_text($_POST['back'] ?? '', 120);
     redirect(safe_back($back, r_raw('home')));
 }
@@ -311,7 +311,7 @@ function page_checkout(): void
     [$subtotal, $discount, $coupon] = cart_after_discount($lines);
     $min = setting_int('min_order', 0);
     if ($min > 0 && $subtotal < $min) {
-        flash('أقل طلب ' . money_short($min) . '. زوّد شوية وكمّل.', 'warn');
+        flash('أقل طلب ' . money_short($min) . '. زود شوية وكمل.', 'warn');
         redirect(r_raw('cart'));
     }
 
@@ -395,7 +395,7 @@ function action_checkout_start(): void
         redirect(r_raw('checkout'));
     }
 
-    // كود صاحبك على رقم طلب قبل كده (أو رقم صاحب الكود نفسه): بنشيله ونوضّح
+    // كود صاحبك على رقم طلب قبل كده (أو رقم صاحب الكود نفسه): بنشيله ونوضح
     $cpn = active_coupon($subtotalNow, $branch);
     if ($cpn !== null && !empty($cpn['referrer_id']) && !ref_eligible((string) $phone, (int) $cpn['referrer_id'])) {
         unset($_SESSION['coupon']);
@@ -406,11 +406,11 @@ function action_checkout_start(): void
 
     $limits = app_config('limits');
     if (!rate_limit('order:' . $phone, $limits['order_per_hour'], 3600, false)) {
-        flash(t('عملت طلبات كتير من نفس الرقم. كلّمنا على الفرع وهنكمّل معاك.'), 'warn');
+        flash(t('عملت طلبات كتير من نفس الرقم. كلمنا على الفرع وهنكمل معاك.'), 'warn');
         redirect(r_raw('cart'));
     }
     if (!order_nocode_ok('ip:' . client_ip())) {
-        flash(t('طلبات كتير من نفس الجهاز. كلّمنا على الفرع وهنكمّل معاك.'), 'warn');
+        flash(t('طلبات كتير من نفس الجهاز. كلمنا على الفرع وهنكمل معاك.'), 'warn');
         redirect(r_raw('cart'));
     }
 
@@ -441,7 +441,7 @@ function action_checkout_start(): void
     ];
     clear_old();
     if (!$codeOn) {
-        // التأكيد بالكود مقفول من الإعدادات: الطلب يتسجّل على طول
+        // التأكيد بالكود مقفول من الإعدادات: الطلب يتسجل على طول
         action_checkout_verify();
     }
     flash($message);
@@ -505,7 +505,7 @@ function action_checkout_verify(): void
     } catch (OutOfStock $e) {
         // حد سبقه بثواني على آخر كمية — بنقوله بوضوح بدل ما نوعده بحاجة مش موجودة
         unset($_SESSION['checkout']);
-        flash('«' . $e->itemName . '» خلص من الفرع في نفس اللحظة دي. ظبّط السلة وابعت الطلب تاني وهيوصلك كود جديد.', 'warn');
+        flash('«' . $e->itemName . '» خلص من الفرع في نفس اللحظة دي. ظبط السلة وابعت الطلب تاني وهيوصلك كود جديد.', 'warn');
         redirect(r_raw('cart'));
     }
 
@@ -542,9 +542,9 @@ function page_track(): void
 {
     $token = clean_text($_GET['t'] ?? '', 40);
 
-    // الكود قصير، فبنمنع حد يجرّب أكواد عشوائية لحد ما يوصل لطلب حد تاني
+    // الكود قصير، فبنمنع حد يجرب أكواد عشوائية لحد ما يوصل لطلب حد تاني
     if ($token !== '' && !rate_limit('track-link:' . client_ip(), 60, 600)) {
-        abort(429, 'محاولات كتير. استنى شوية وجرّب تاني.');
+        abort(429, 'محاولات كتير. استنى شوية وجرب تاني.');
     }
 
     $order = $token !== '' ? order_by_token($token) : null;
@@ -721,7 +721,7 @@ function tile_in_service_area(int $z, int $x, int $y): bool
     return $x >= $xFrom - 1 && $x <= $xTo + 1 && $y >= $yFrom - 1 && $y <= $yTo + 1;
 }
 
-/** عدد البلاطات المحفوظة — محسوبة ومخزّنة عشان مانعدّش الملفات كل مرة. */
+/** عدد البلاطات المحفوظة — محسوبة ومخزنة عشان مانعدش الملفات كل مرة. */
 function tiles_cached(): int
 {
     $n = (int) setting('tiles_cached', '0');
@@ -733,7 +733,7 @@ function tiles_cached(): int
 }
 
 /**
- * بروكسي بلاطات الخريطة: بنجيبها من TomTom بمفتاح السيرفر ونخزّنها عندنا.
+ * بروكسي بلاطات الخريطة: بنجيبها من TomTom بمفتاح السيرفر ونخزنها عندنا.
  * كده المفتاح مابيظهرش في المتصفح، والبلاطة المتكررة مابتتجابش تاني.
  */
 function action_tile(): void
@@ -767,7 +767,7 @@ function action_tile(): void
             'https://api.tomtom.com/map/1/tile/basic/main/%d/%d/%d.png?key=%s',
             $z, $x, $y, rawurlencode($key)
         );
-        // بنجرّب الأسماء بالعربي الأول، ولو الخدمة مارضيتش بناخد الافتراضي
+        // بنجرب الأسماء بالعربي الأول، ولو الخدمة مارضيتش بناخد الافتراضي
         $status = 0;
         $body   = '';
         foreach ([$base . '&language=ar', $base] as $try) {
@@ -779,8 +779,8 @@ function action_tile(): void
         if ($status !== 200 || strlen((string) $body) < 100) {
             abort(404);
         }
-        // سقف للكاش: لو اتملى، بنوصّل البلاطة للعميل من غير ما نحفظها،
-        // عشان حد ميقدرش يملا مساحة الاستضافة ويوقّع الموقع
+        // سقف للكاش: لو اتملى، بنوصل البلاطة للعميل من غير ما نحفظها،
+        // عشان حد ميقدرش يملا مساحة الاستضافة ويوقع الموقع
         if (tiles_cached() >= TILE_CACHE_MAX) {
             header('Content-Type: image/png');
             header('Cache-Control: public, max-age=86400');

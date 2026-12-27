@@ -1,7 +1,7 @@
 /* ============================================================
    الشكل الجديد. مرجعه علبة المحمصة نفسها:
    بني غامق وخط دهبي رفيع للحاجة المهمة بس، وباقي الصفحة هادية.
-   بيتحمّل بعد app.css ويعدّل فوقه.
+   بيتحمل بعد app.css ويعدل فوقه.
    ============================================================ */
 :root {
   --cream: #f6e3bd; --gold: #c59a4c; --peach: #f4dac2; --page-bg: #fffdf9;
@@ -104,7 +104,7 @@ html[dir="ltr"] .btn-price::before { transform-origin: left; }
 .tile-rate b { font-weight: 800; }
 .tile-rate span, .shelf-3 .tile-rate span { display: inline; font-size: 0.88rem; }
 
-/* الزرار: هادي، ولما المنتج ينزل السلة يتحوّل لعدّاد وزن */
+/* الزرار: هادي، ولما المنتج ينزل السلة يتحول لعداد وزن */
 .tile-buy, .shelf-3 .tile-buy {
   position: relative; display: block; height: 46px; flex: none; margin-top: auto; padding: 0; overflow: hidden; border-radius: 13px;
   box-shadow: inset 0 0 0 1.5px var(--line); transition: background 0.4s var(--out), color 0.4s var(--out), box-shadow 0.4s var(--out);
@@ -302,7 +302,6 @@ html[dir="ltr"] .btn-price::before { transform-origin: left; }
 .line-amount { font-weight: 800; font-variant-numeric: tabular-nums; }
 .line-del { min-height: 44px; border: 0; border-radius: 12px; padding: 6px 10px; }
 .pill-select select { min-height: 44px; border-radius: 12px; font-weight: 700; }
-.sum-total dd { color: var(--ink); }
 .coupon-row { border-radius: 14px; background: #fff; border: 1.5px solid rgba(46, 26, 16, 0.16); }
 .coupon-row:focus-within { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(197, 154, 76, 0.28); }
 .coupon-row .btn { border-radius: 10px; }
@@ -341,3 +340,4 @@ html[dir="ltr"] .btn-price::before { transform-origin: left; }
 @media (max-width: 720px) { .panel-narrow { width: auto; margin-inline: 20px; } .auth .panel-narrow, .orders-wrap .panel-narrow { margin-inline: 0; } }
 .coupon { margin-bottom: 18px; }
 form .btn-block + .hint { margin-top: 14px; }
+.summary .btn-block { margin-top: 14px; }

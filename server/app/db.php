@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** اتصال قاعدة البيانات عبر PDO (استعلامات مُجهّزة دائمًا). */
+/** اتصال قاعدة البيانات عبر PDO (استعلامات مجهزة دائمًا). */
 function db(): PDO
 {
     static $pdo = null;
@@ -75,7 +75,7 @@ function db_install(): void
     $txt   = $mysql ? 'VARCHAR(191)' : 'TEXT';
     $long  = 'TEXT';
     $tail  = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    // MySQL لا يدعم CREATE INDEX IF NOT EXISTS، فالمفاتيح الفريدة تتعرّف جوه الجدول
+    // MySQL لا يدعم CREATE INDEX IF NOT EXISTS، فالمفاتيح الفريدة تتعرف جوه الجدول
     $u = static fn(string $cols): string => $mysql ? ", UNIQUE KEY ($cols)" : '';
     $k = static fn(string $cols): string => $mysql ? ", KEY ($cols)" : '';
 
@@ -315,7 +315,7 @@ function db_remember_table(): void
     }
 }
 
-/** جداول تطبيق الموبايل: توكنات الدخول، والخطوات المعلّقة (تأكيد الطلب، استرجاع الحساب…). */
+/** جداول تطبيق الموبايل: توكنات الدخول، والخطوات المعلقة (تأكيد الطلب، استرجاع الحساب…). */
 function db_api_tables(): void
 {
     $mysql = db_driver() === 'mysql';
@@ -414,7 +414,7 @@ function db_migrate(): void
     db_growth_tables();
     if (!db_has_column('products', 'grind')) {
         q('ALTER TABLE products ADD COLUMN grind INTEGER NOT NULL DEFAULT 0');
-        // البن بيتطحن على الطلب، فبنفعّلها لكل منتجات قسم البن
+        // البن بيتطحن على الطلب، فبنفعلها لكل منتجات قسم البن
         q("UPDATE products SET grind = 1 WHERE category_id IN (SELECT id FROM categories WHERE slug = 'coffee' OR name LIKE '%بن%')");
     }
     if (!db_has_column('orders', 'stamped')) {
@@ -424,7 +424,7 @@ function db_migrate(): void
         q('ALTER TABLE order_items ADD COLUMN grind TEXT');
     }
     // ترقية لقاعدة بيانات قديمة: الإعدادات الأولية مبتتكتبش غير على قاعدة فاضية،
-    // فبنحط اختيارات الطحن ونفعّلها على البن مرة واحدة بس. لو مسحتها من اللوحة بعد كده بتفضل مسوحة.
+    // فبنحط اختيارات الطحن ونفعلها على البن مرة واحدة بس. لو مسحتها من اللوحة بعد كده بتفضل مسوحة.
     if (setting('grind_ready', '') === '') {
         if (trim((string) setting('grind_options', '')) === '') {
             setting_set('grind_options', 'beans:حبوب زي ما هي|turkish:تركي — ناعم جدًا|espresso:إسبريسو|v60:فلتر / V60|french:فرنش برس — خشن');
@@ -454,7 +454,7 @@ function db_migrate(): void
             try {
                 q("ALTER TABLE $table ADD COLUMN $column $type");
             } catch (PDOException $e) {
-                // موجود بالفعل أو مش مسموح — بنكمّل
+                // موجود بالفعل أو مش مسموح — بنكمل
             }
         }
     }
@@ -475,7 +475,7 @@ function db_has_column(string $table, string $column): bool
             }
         }
     } catch (PDOException $e) {
-        return true;    // مش عارفين نتأكد، ما نحاولش نعدّل
+        return true;    // مش عارفين نتأكد، ما نحاولش نعدل
     }
     return false;
 }
@@ -518,7 +518,7 @@ function db_seed(): void
     setting_set('stamps_per_reward', '5');
     setting_set('loyalty_on', '1');
     setting_set('avg_speed_kmh', '22');
-    // أول ما ترفع الموقع، الزوار بيشوفوا صفحة العدّاد لحد ما تقفلها من اللوحة
+    // أول ما ترفع الموقع، الزوار بيشوفوا صفحة العداد لحد ما تقفلها من اللوحة
     setting_set('soon', '1');
     setting_set('soon_at', date('Y-m-d\\TH:i', time() + 7 * 86400));
     setting_set('soon_from', (string) time());

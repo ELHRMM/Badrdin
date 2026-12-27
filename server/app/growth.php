@@ -83,7 +83,7 @@ function cairo_hour(): int
     return (int) date('G');
 }
 
-/** الإشعارات التلقائية بتتبعت في ساعات النهار بس (الاختبار المحلي يقدر يتخطّى ده). */
+/** الإشعارات التلقائية بتتبعت في ساعات النهار بس (الاختبار المحلي يقدر يتخطى ده). */
 function cron_hour_ok(int $from, int $to): bool
 {
     if (app_config('env') !== 'production' && env('CRON_ANY_HOUR') === '1') {
@@ -215,7 +215,7 @@ function ref_eligible(string $phone, int $referrerId): bool
 
 const REF_NOT_ELIGIBLE = 'كود صاحبك بيشتغل على أول طلب بس من رقم جديد، فشيلناه من السلة.';
 
-/** مكافأة صاحب الكود لما طلب صاحبه يتسلّم: ختم زيادة + إشعار. مرة واحدة بس. */
+/** مكافأة صاحب الكود لما طلب صاحبه يتسلم: ختم زيادة + إشعار. مرة واحدة بس. */
 function ref_reward_on_done(array $order, string $actor): void
 {
     if (empty($order['referrer_id']) || (int) ($order['ref_rewarded'] ?? 0) === 1) {
@@ -233,8 +233,8 @@ function ref_reward_on_done(array $order, string $actor): void
     $first = trim(explode(' ', trim((string) $order['customer']))[0] ?? '');
     push_customer(
         $rid,
-        'صاحبك جرّب بدر الدين 🎉',
-        ($first !== '' ? $first . ' استلم طلبه بكودك' : 'صاحبك استلم طلبه بكودك') . (loyalty_on() ? '، وخدت ختم زيادة في كارت الولاء.' : '. شكرًا إنك رشّحتنا.'),
+        'صاحبك جرب بدر الدين 🎉',
+        ($first !== '' ? $first . ' استلم طلبه بكودك' : 'صاحبك استلم طلبه بكودك') . (loyalty_on() ? '، وخدت ختم زيادة في كارت الولاء.' : '. شكرًا إنك رشحتنا.'),
         'account',
         'offers'
     );
@@ -267,13 +267,13 @@ function gift_read(array $src, string $fulfilment): array
     $message = clean_multiline((string) ($src['gift_message'] ?? ''), 200);
     $errors  = [];
     if ($fulfilment !== 'delivery') {
-        $errors['fulfilment'] = 'الهدية بتتوصّل للعنوان، اختار «توصيل».';
+        $errors['fulfilment'] = 'الهدية بتتوصل للعنوان، اختار «توصيل».';
     }
     if (mb_strlen($name) < 2) {
         $errors['gift_name'] = 'اكتب اسم اللي هتوصله الهدية.';
     }
     if ($phone === null) {
-        $errors['gift_phone'] = 'رقم موبايل المستلم، علشان المندوب يكلّمه.';
+        $errors['gift_phone'] = 'رقم موبايل المستلم، علشان المندوب يكلمه.';
     }
     return [['name' => $name, 'phone' => (string) $phone, 'message' => $message], $errors];
 }
@@ -330,7 +330,7 @@ function sub_create(array $customer, int $productId, int $grams, ?string $grind,
         $addressIn = trim($addressIn);
         $address = mb_strlen($addressIn) >= 10 ? $addressIn : trim((string) ($customer['address'] ?? ''));
         if (mb_strlen($address) < 10) {
-            return [false, 'اكتب عنوانك بالتفصيل علشان الاشتراك يتوصّل عليه.', 0];
+            return [false, 'اكتب عنوانك بالتفصيل علشان الاشتراك يتوصل عليه.', 0];
         }
         if (mb_strlen($addressIn) >= 10 && trim((string) ($customer['address'] ?? '')) === '') {
             q('UPDATE customers SET address = ? WHERE id = ?', [$addressIn, (int) $customer['id']]);
@@ -406,18 +406,18 @@ function sub_action(int $customerId, int $subId, string $action, int $every = 0)
     switch ($action) {
         case 'pause':
             q("UPDATE subscriptions SET status = 'paused', updated_at = ? WHERE id = ?", [$now, $subId]);
-            return [true, 'وقّفنا الاشتراك. رجّعه وقت ما تحب.'];
+            return [true, 'وقفنا الاشتراك. رجعه وقت ما تحب.'];
         case 'resume':
             $next = (int) $s['next_at'];
             if ($next < $now + 12 * 3600) {
                 $next = day_at_nine(1);
             }
             q("UPDATE subscriptions SET status = 'active', next_at = ?, reminded_at = NULL, retries = 0, updated_at = ? WHERE id = ?", [$next, $now, $subId]);
-            return [true, 'رجّعنا الاشتراك. الطلب الجاي ' . ar_day($next) . '.'];
+            return [true, 'رجعنا الاشتراك. الطلب الجاي ' . ar_day($next) . '.'];
         case 'skip':
             $next = (int) $s['next_at'] + (int) $s['every_days'] * 86400;
             q('UPDATE subscriptions SET next_at = ?, reminded_at = NULL, retries = 0, updated_at = ? WHERE id = ?', [$next, $now, $subId]);
-            return [true, 'أجّلنا الطلب ده. الجاي ' . ar_day($next) . '.'];
+            return [true, 'أجلنا الطلب ده. الجاي ' . ar_day($next) . '.'];
         case 'cancel':
             q("UPDATE subscriptions SET status = 'cancelled', updated_at = ? WHERE id = ?", [$now, $subId]);
             audit('customer', 'sub_cancel', '#' . $subId);
@@ -448,7 +448,7 @@ function sub_remind_run(): int
     foreach ($rows as $s) {
         $claim = q('UPDATE subscriptions SET reminded_at = next_at WHERE id = ? AND (reminded_at IS NULL OR reminded_at <> next_at)', [(int) $s['id']]);
         if ($claim->rowCount() === 1) {
-            push_customer((int) $s['customer_id'], 'طلب اشتراكك ' . ar_day((int) $s['next_at']) . ' ☕', sub_label($s) . '. لو عايز تأجّله أو تعدّله ادخل «اشتراكاتي».', 'subs');
+            push_customer((int) $s['customer_id'], 'طلب اشتراكك ' . ar_day((int) $s['next_at']) . ' ☕', sub_label($s) . '. لو عايز تأجله أو تعدله ادخل «اشتراكاتي».', 'subs');
         }
     }
     return count($rows);
@@ -482,16 +482,16 @@ function sub_place(array $s): bool
     $retry = static function (string $why) use ($s, $sid): void {
         $tries = (int) $s['retries'] + 1;
         if ($tries < 3) {
-            // نجرّب بكرة
+            // نجرب بكرة
             q('UPDATE subscriptions SET next_at = ?, retries = ?, updated_at = ? WHERE id = ? AND next_at = ?', [day_at_nine(1), $tries, now(), $sid, (int) $s['next_at']]);
-            push_customer((int) $s['customer_id'], 'طلب اشتراكك اتأجّل ليوم', $why . ' هنجرّب تاني بكرة.', 'subs');
+            push_customer((int) $s['customer_id'], 'طلب اشتراكك اتأجل ليوم', $why . ' هنجرب تاني بكرة.', 'subs');
         } else {
             $next = (int) $s['next_at'] + (int) $s['every_days'] * 86400;
             while ($next < now()) {
                 $next += (int) $s['every_days'] * 86400;
             }
             q('UPDATE subscriptions SET next_at = ?, retries = 0, reminded_at = NULL, updated_at = ? WHERE id = ? AND next_at = ?', [$next, now(), $sid, (int) $s['next_at']]);
-            push_customer((int) $s['customer_id'], 'طلب اشتراكك اتأجّل', $why . ' هيوصلك في معاده الجاي ' . ar_day($next) . '.', 'subs');
+            push_customer((int) $s['customer_id'], 'طلب اشتراكك اتأجل', $why . ' هيوصلك في معاده الجاي ' . ar_day($next) . '.', 'subs');
         }
     };
 
@@ -504,7 +504,7 @@ function sub_place(array $s): bool
         return false;
     }
 
-    // نحجز الدورة دي الأول (لو الكرون اشتغل مرتين في نفس الوقت، واحد بس يكمّل)
+    // نحجز الدورة دي الأول (لو الكرون اشتغل مرتين في نفس الوقت، واحد بس يكمل)
     $next = (int) $s['next_at'] + (int) $s['every_days'] * 86400;
     while ($next < now() + 86400) {
         $next += (int) $s['every_days'] * 86400;
@@ -542,7 +542,7 @@ function sub_place(array $s): bool
             'sub_id'      => $sid,
         ], $lines, $branch);
     } catch (OutOfStock $e) {
-        // رجّع المعاد زي ما كان ونجرّب بكرة
+        // رجع المعاد زي ما كان ونجرب بكرة
         q('UPDATE subscriptions SET next_at = ? WHERE id = ?', [(int) $s['next_at'], $sid]);
         $retry('«' . $e->itemName . '» خلص من الفرع النهارده.');
         return false;
@@ -560,7 +560,7 @@ function sub_place(array $s): bool
         money((int) $order['total']),
         url(r_raw('track', ['t' => $order['token']]))
     ), 'order');
-    push_customer((int) $customer['id'], 'اتعمل طلب اشتراكك ☕', sub_label(['product_name' => $p['name'], 'product_unit' => $p['unit'] ?? 'kg', 'grams' => $grams, 'grind' => $grind]) . ' — بنجهّزه.', 'track/' . $order['token']);
+    push_customer((int) $customer['id'], 'اتعمل طلب اشتراكك ☕', sub_label(['product_name' => $p['name'], 'product_unit' => $p['unit'] ?? 'kg', 'grams' => $grams, 'grind' => $grind]) . ' — بنجهزه.', 'track/' . $order['token']);
     return true;
 }
 
@@ -578,7 +578,7 @@ function low_days_per_kg(): int
 }
 
 /**
- * طلبات بن اتسلّمت والمفروض البن خلص أو قرب يخلص:
+ * طلبات بن اتسلمت والمفروض البن خلص أو قرب يخلص:
  * بنبعت تذكير واحد بس للطلب، ومن ١١ الصبح لـ ٨ بالليل.
  */
 function low_run(): int

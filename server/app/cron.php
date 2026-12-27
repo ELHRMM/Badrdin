@@ -26,7 +26,7 @@ if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
 
 try {
     db_migrate();
-    // الموقع مقفول (عدّاد الافتتاح أو صيانة): مفيش طلبات ولا إشعارات
+    // الموقع مقفول (عداد الافتتاح أو صيانة): مفيش طلبات ولا إشعارات
     $closed = soon_on() || setting_int('maintenance', 0) === 1;
     $r = $closed ? [0, 0, 0] : [sub_remind_run(), sub_run(), low_run()];
     setting_set('cron_last', (string) now());

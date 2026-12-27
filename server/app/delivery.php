@@ -67,8 +67,8 @@ function delivery_eta(int $branch, ?float $lat, ?float $lng): array
 }
 
 /**
- * Routes API — ده اللي جوجل شغّال بيه دلوقتي.
- * المشاريع الجديدة على Google Cloud مابتقدرش تفعّل Distance Matrix القديم أصلًا.
+ * Routes API — ده اللي جوجل شغال بيه دلوقتي.
+ * المشاريع الجديدة على Google Cloud مابتقدرش تفعل Distance Matrix القديم أصلًا.
  */
 function maps_eta_routes(array $b, float $lat, float $lng, string $key): ?int
 {
@@ -105,7 +105,7 @@ function maps_eta_tomtom(array $b, float $lat, float $lng, string $key): ?int
 {
     $route = sprintf('%s,%s:%s,%s', $b['lat'], $b['lng'], $lat, $lng);
 
-    // الحسابات الجديدة على خرايط Orbis، والقديمة على الكلاسيك — بنجرّب الاتنين
+    // الحسابات الجديدة على خرايط Orbis، والقديمة على الكلاسيك — بنجرب الاتنين
     $tries = [
         'https://api.tomtom.com/routing/1/calculateRoute/' . $route . '/json?' . http_build_query([
             'key'        => $key,
@@ -136,7 +136,7 @@ function maps_eta_tomtom(array $b, float $lat, float $lng, string $key): ?int
     return null;
 }
 
-/** Distance Matrix القديم — للمشاريع اللي مفعّلاه من زمان. */
+/** Distance Matrix القديم — للمشاريع اللي مفعلاه من زمان. */
 function maps_eta_legacy(array $b, float $lat, float $lng, string $key): ?int
 {
     $url = 'https://maps.googleapis.com/maps/api/distancematrix/json?' . http_build_query([

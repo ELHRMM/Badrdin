@@ -4,7 +4,7 @@
     <span class="brand-mark" aria-hidden="true">بد</span>
     <h1>لوحة محمصة بدر الدين</h1>
     <?php if (!$has_user): ?>
-      <p class="login-setup">مفيش حساب إدارة لسه. ضيف <code>ADMIN_USER</code> و<code>ADMIN_PASSWORD</code> في ملف <code>.env</code> (الباسورد ١٢ حرف على الأقل) وحدّث الصفحة.</p>
+      <p class="login-setup">مفيش حساب إدارة لسه. ضيف <code>ADMIN_USER</code> و<code>ADMIN_PASSWORD</code> في ملف <code>.env</code> (الباسورد ١٢ حرف على الأقل) وحدث الصفحة.</p>
     <?php else: ?>
       <form method="post" action="<?= e(r('admin.login')) ?>">
         <?= csrf_field() ?>

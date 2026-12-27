@@ -1,6 +1,6 @@
 <?php /** @var array $rows */ ?>
 <p class="muted">
-  الـOWNER بيشوف كل حاجة ويعدّل في الموقع. مستخدم الفرع بيشوف طلبات فرعه وإحصائياته بس،
+  الـOWNER بيشوف كل حاجة ويعدل في الموقع. مستخدم الفرع بيشوف طلبات فرعه وإحصائياته بس،
   ومش بيقدر يفتح الإعدادات ولا سجل الرسائل ولا بيانات الفرع التاني.
 </p>
 
@@ -29,7 +29,7 @@
 </table>
 
 <section class="setting-group">
-  <h2>زوّد مستخدم فرع</h2>
+  <h2>زود مستخدم فرع</h2>
   <form method="post" action="<?= e(r('admin.user.save')) ?>" class="grid-form">
     <?= csrf_field() ?>
     <div class="field">
@@ -53,7 +53,7 @@
       <input id="u-pass" name="password" type="text" dir="ltr" required minlength="10" autocomplete="new-password">
     </div>
     <div class="switches">
-      <label><input type="checkbox" name="active" value="1" checked> الحساب شغّال</label>
+      <label><input type="checkbox" name="active" value="1" checked> الحساب شغال</label>
     </div>
     <div class="form-actions">
       <button class="btn btn-main">احفظ المستخدم</button>

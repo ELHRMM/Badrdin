@@ -15,8 +15,8 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
 <?php if ($lines === []): ?>
   <div class="empty">
     <h2><?= e(t('السلة لسه فاضية')) ?></h2>
-    <p><?= e(t('ابدأ باللب، أو اتفرّج على كل الأصناف.')) ?></p>
-    <a class="btn btn-main" href="<?= e(r('shop')) ?>"><?= e(t('يلا نتسوّق')) ?></a>
+    <p><?= e(t('ابدأ باللب، أو اتفرج على كل الأصناف.')) ?></p>
+    <a class="btn btn-main" href="<?= e(r('shop')) ?>"><?= e(t('يلا نتسوق')) ?></a>
   </div>
 <?php else: ?>
 <div class="cart">
@@ -80,8 +80,8 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
       </article>
     <?php endforeach; ?>
     <div class="cart-actions">
-      <button class="btn btn-ghost" data-qty-submit><?= e(t('ظبّط الكميات')) ?></button>
-      <a class="btn btn-quiet" href="<?= e(r('shop')) ?>"><?= e(t('زوّد كمان')) ?></a>
+      <button class="btn btn-ghost" data-qty-submit><?= e(t('ظبط الكميات')) ?></button>
+      <a class="btn btn-quiet" href="<?= e(r('shop')) ?>"><?= e(t('نسيت حاجة؟ دوس هنا')) ?></a>
     </div>
   </form>
 
@@ -90,7 +90,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
     <form id="grind-f-<?= (int) $p['id'] ?>" class="line-grind-form" method="post" action="<?= e(r('cart.grind')) ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
-      <noscript><button class="btn btn-small"><?= e(t('غيّر الطحن')) ?></button></noscript>
+      <noscript><button class="btn btn-small"><?= e(t('غير الطحن')) ?></button></noscript>
     </form>
   <?php endforeach; ?>
 
@@ -117,7 +117,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
               <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
               <input type="hidden" name="qty" value="<?= (int) $qty ?>">
               <input type="hidden" name="back" value="<?= e(r_raw('cart')) ?>">
-              <button class="wi-add" aria-label="<?= e(t('زوّده')) ?>">+</button>
+              <button class="wi-add" aria-label="<?= e(t('زوده')) ?>">+</button>
             </form>
           </li>
         <?php endforeach; ?>
@@ -151,7 +151,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
       </div>
       <div class="sum-total"><dt><?= e(t('الإجمالي قبل التوصيل')) ?></dt><dd data-sum-total><?= e(money_l($afterCut)) ?></dd></div>
     </dl>
-    <p class="summary-note"><?= e(t('سعر التوصيل بيتحدد على حسب مكانك، وبيظهرلك بعد ما تأكّد الطلب.')) ?></p>
+    <p class="summary-note"><?= e(t('سعر التوصيل بيتحدد على حسب مكانك، وبيظهرلك بعد ما تأكد الطلب.')) ?></p>
 
     <form class="coupon" method="post" action="<?= e(r('cart.coupon')) ?>">
       <?= csrf_field() ?>
@@ -164,7 +164,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
         <label for="coupon"><?= e(t('عندك كود خصم؟')) ?></label>
         <div class="coupon-row">
           <input id="coupon" name="code" maxlength="24" placeholder="BADR10" autocomplete="off">
-          <button class="btn btn-small"><?= e(t('طبّقه')) ?></button>
+          <button class="btn btn-small"><?= e(t('طبقه')) ?></button>
         </div>
       <?php endif; ?>
     </form>
@@ -175,10 +175,10 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
       <p class="summary-warn"><?= e(t('الفرع قافل دلوقتي، بناخد الطلبات')) ?> <?= e(hours_text_l()) ?>.</p>
     <?php endif; ?>
     <?php if ($short): ?>
-      <p class="summary-warn"><?= e(t('أقل طلب')) ?> <?= e(money_short_l($min)) ?><?= e(t('. ناقصك')) ?> <?= e(money_short_l($min - $subtotal)) ?> <?= e(t('وتقدر تكمّل.')) ?></p>
+      <p class="summary-warn"><?= e(t('أقل طلب')) ?> <?= e(money_short_l($min)) ?><?= e(t('. ناقصك')) ?> <?= e(money_short_l($min - $subtotal)) ?> <?= e(t('وتقدر تكمل.')) ?></p>
     <?php endif; ?>
     <?php $blocked = $short || orders_paused(); ?>
-    <a class="btn btn-main btn-block<?= $blocked ? ' is-disabled' : '' ?>" href="<?= e(r('checkout')) ?>"<?= $blocked ? ' aria-disabled="true"' : '' ?>><?= e(t('يلا نكمّل')) ?></a>
+    <a class="btn btn-main btn-block<?= $blocked ? ' is-disabled' : '' ?>" href="<?= e(r('checkout')) ?>"<?= $blocked ? ' aria-disabled="true"' : '' ?>><?= e(t('يلا نكمل')) ?></a>
     <p class="summary-note"><?= e(order_code_on() ? t('هنبعتلك كود على الموبايل تأكيد للطلب، والدفع كاش وانت بتستلم.') : t('الدفع كاش وانت بتستلم.')) ?></p>
   </aside>
 </div>

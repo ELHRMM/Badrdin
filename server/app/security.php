@@ -10,7 +10,7 @@ function is_https(): bool
     if (($_SERVER['SERVER_PORT'] ?? '') === '443') {
         return true;
     }
-    // يُقرأ فقط عندما يُسمح به صراحة، حتى لا يتلاعب به العميل
+    // يقرأ فقط عندما يسمح به صراحة، حتى لا يتلاعب به العميل
     if (env('TRUST_PROXY', '0') === '1' && strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https') {
         return true;
     }
@@ -18,7 +18,7 @@ function is_https(): bool
 }
 
 /** ترويسات الحماية. سياسة محتوى صارمة بدون سكربت داخل الصفحة. */
-/** رقم عشوائي لكل طلب — بيسمح للبيانات المنظّمة تعدّي الـCSP من غير ما نفتح inline للكل. */
+/** رقم عشوائي لكل طلب — بيسمح للبيانات المنظمة تعدي الـCSP من غير ما نفتح inline للكل. */
 function csp_nonce(): string
 {
     static $nonce = null;
@@ -30,8 +30,8 @@ function csp_nonce(): string
 
 function send_security_headers(): void
 {
-    // بيكسل فيسبوك محتاج نفتحله ٣ عناوين — وبس لما يكون متفعّل فعلًا
-    // في أول تشغيل خالص الجداول لسه ماتعملتش — مايصحّش الموقع يقع بسبب دي
+    // بيكسل فيسبوك محتاج نفتحله ٣ عناوين — وبس لما يكون متفعل فعلًا
+    // في أول تشغيل خالص الجداول لسه ماتعملتش — مايصحش الموقع يقع بسبب دي
     try {
         $pixel = function_exists('setting') && trim((string) setting('fb_pixel', '')) !== '';
     } catch (Throwable $e) {
@@ -69,14 +69,14 @@ function send_security_headers(): void
     }
 }
 
-/** جلسة محصّنة. */
+/** جلسة محصنة. */
 function start_session(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
     // الجلسة بتعيش ٣٠ يوم، وملفاتها في مجلد الموقع نفسه علشان ماحدش تاني
-    // على نفس السيرفر يمسحها بالـGC بتاعه (ده اللي كان بيطلّع العميل فجأة)
+    // على نفس السيرفر يمسحها بالـGC بتاعه (ده اللي كان بيطلع العميل فجأة)
     $life = 60 * 60 * 24 * 30;
     $dir  = app_config('storage') . '/sessions';
     if (!is_dir($dir)) {
@@ -117,7 +117,7 @@ function start_session(): void
     }
 
     // تثبيت الجلسة على المتصفح لتقليل خطر سرقة الكوكي.
-    // بنشيل أرقام الإصدارات من الـUser-Agent علشان تحديث المتصفح ما يطلّعش العميل.
+    // بنشيل أرقام الإصدارات من الـUser-Agent علشان تحديث المتصفح ما يطلعش العميل.
     $ua = preg_replace('#[0-9]+(\.[0-9]+)*#', '', (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) ?? '';
     $fp = hash('sha256', $ua . '|' . app_key());
     if (!isset($_SESSION['_fp'])) {
@@ -148,7 +148,7 @@ function csrf_check(): void
 {
     $sent = (string) ($_POST['_csrf'] ?? '');
     if ($sent === '' || !hash_equals(csrf_token(), $sent)) {
-        abort(419, t('انتهت صلاحية الصفحة. حدّث الصفحة وحاول تاني.'));
+        abort(419, t('انتهت صلاحية الصفحة. حدث الصفحة وحاول تاني.'));
     }
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
     if ($origin !== '') {
@@ -174,8 +174,8 @@ function client_ip(): string
 }
 
 /**
- * حدّ المعدل: يسجّل محاولة ويرجع false لو تخطّى الحد.
- * المفاتيح تُجزّأ (hash) حتى لا تُخزَّن أرقام الهواتف كما هي.
+ * حد المعدل: يسجل محاولة ويرجع false لو تخطى الحد.
+ * المفاتيح تجزأ (hash) حتى لا تخزن أرقام الهواتف كما هي.
  */
 function rate_limit(string $key, int $max, int $seconds, bool $record = true): bool
 {
@@ -198,7 +198,7 @@ function rate_reset(string $key): void
     q('DELETE FROM rate_hits WHERE bucket = ?', [$bucket]);
 }
 
-/** تشفير القيم الحساسة المخزّنة في قاعدة البيانات (مفاتيح واتساب والرسائل). */
+/** تشفير القيم الحساسة المخزنة في قاعدة البيانات (مفاتيح واتساب والرسائل). */
 function encrypt_value(string $plain): string
 {
     $key = hash('sha256', 'settings|' . app_key(), true);

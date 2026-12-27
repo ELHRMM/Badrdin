@@ -14,7 +14,7 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
     <?php if ($codeOn): ?>
     <p><?= e(t('خطوتين وخلاص: بياناتك، وكود بيوصلك على')) ?> <?= e($channelWord) ?>.</p>
     <?php else: ?>
-    <p><?= e(t('اكتب بياناتك وطلبك يتسجّل على طول.')) ?></p>
+    <p><?= e(t('اكتب بياناتك وطلبك يتسجل على طول.')) ?></p>
     <?php endif; ?>
   </div>
 </section>
@@ -33,14 +33,14 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
         <b dir="ltr"><?= e($channel === 'email' ? (string) ($pending['email'] ?? '') : (string) ($pending['phone'] ?? '')) ?></b>
       </p>
       <?php if ($channel === 'log'): ?>
-        <p class="hint"><?= e(t('وضع التجربة شغّال دلوقتي: الكود بيتسجّل في «سجل الرسائل» في لوحة الإدارة بدل ما يتبعت.')) ?></p>
+        <p class="hint"><?= e(t('وضع التجربة شغال دلوقتي: الكود بيتسجل في «سجل الرسائل» في لوحة الإدارة بدل ما يتبعت.')) ?></p>
       <?php endif; ?>
       <form method="post" action="<?= e(r('checkout.verify')) ?>" class="otp-form" data-otp>
         <?= csrf_field() ?>
         <label for="code" class="otp-label"><?= e(t('الكود')) ?></label>
         <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
                pattern="[0-9]{6}" maxlength="6" required class="otp-input" data-otp-real>
-        <button class="btn btn-main btn-block"><?= e(t('أكّد الطلب')) ?></button>
+        <button class="btn btn-main btn-block"><?= e(t('أكد الطلب')) ?></button>
       </form>
       <form method="post" action="<?= e(r('checkout.resend')) ?>" class="resend" data-resend>
         <?= csrf_field() ?>
@@ -81,7 +81,7 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
         <label class="choice-item">
           <input type="radio" name="fulfilment" value="delivery" checked>
           <span>
-            <b><?= e(t('نوصّلك لحد عندك')) ?></b>
+            <b><?= e(t('نوصلك لحد عندك')) ?></b>
             <small><?= $freeNow ? 'توصيل مجاني' : 'التوصيل ' . e(delivery_range_text_l()) . ' على حسب مكانك' ?></small>
           </span>
         </label>
@@ -113,7 +113,7 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
             <?php if (!empty($pending['lat'])): ?>
               لوكيشنك معانا — هنوصلك تحت بيتك من غير ما نتصل ونزعجك
             <?php elseif ($saved): ?>
-              شغّالين على المكان المحفوظ في حسابك. اضغط الزرار لو انت في مكان تاني.
+              شغالين على المكان المحفوظ في حسابك. اضغط الزرار لو انت في مكان تاني.
             <?php else: ?>
               اضغط الزرار وهنعرف مكانك بالظبط ونحسب وقت التوصيل
             <?php endif; ?>
@@ -133,7 +133,7 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
           <button type="button" data-zoom-out aria-label="<?= e(t('تصغير')) ?>">−</button>
         </div>
         <div class="pm-bar">
-          <span><?= e(t('حرّك الخريطة لحد ما الدبوس يبقى على بيتك')) ?></span>
+          <span><?= e(t('حرك الخريطة لحد ما الدبوس يبقى على بيتك')) ?></span>
           <button type="button" class="btn btn-small" data-map-use><?= e(t('المكان ده')) ?></button>
         </div>
       </div>
@@ -161,7 +161,7 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
             <input type="checkbox" name="gift" value="1"<?= $giftOld ? ' checked' : '' ?>>
             <span><?= e(t('أيوة، الطلب ده هدية', 'Yes, this order is a gift')) ?><?= $wrapFee > 0 ? ' — ' . e(t('تغليف هدية', 'gift wrap')) . ' ' . e(money_short_l($wrapFee)) : '' ?></span>
           </label>
-          <p class="hint"><?= e(t('هنوصّلها على العنوان اللي فوق من غير أي أسعار جوه العلبة، وهنكلمك تحوّل المبلغ (InstaPay أو محفظة) قبل ما نبعتها علشان المستلم مايدفعش حاجة.', 'We deliver to the address above with no prices inside, and call you to pay first so the recipient pays nothing.')) ?></p>
+          <p class="hint"><?= e(t('هنوصلها على العنوان اللي فوق من غير أي أسعار جوه العلبة، وهنكلمك تحول المبلغ (InstaPay أو محفظة) قبل ما نبعتها علشان المستلم مايدفعش حاجة.', 'We deliver to the address above with no prices inside, and call you to pay first so the recipient pays nothing.')) ?></p>
           <div class="field">
             <label for="gift_name"><?= e(t('اسم اللي هتوصله الهدية', 'Recipient name')) ?></label>
             <input id="gift_name" name="gift_name" maxlength="60" autocomplete="off" value="<?= e(old('gift_name')) ?>">
@@ -185,7 +185,7 @@ $channelWord = $channel === 'email' ? 'الإيميل' : ($channel === 'whatsapp
         <textarea id="note" name="note" rows="2" maxlength="300" placeholder="<?= e(t('اطحنوا البن ناعم، أو ميعاد يناسبك للتوصيل')) ?>"><?= e(old('note')) ?></textarea>
       </div>
 
-      <button class="btn btn-main btn-block"><?= e($codeOn ? t('ابعتلي الكود') : t('أكّد الطلب')) ?></button>
+      <button class="btn btn-main btn-block"><?= e($codeOn ? t('ابعتلي الكود') : t('أكد الطلب')) ?></button>
       <p class="hint"><?= e(t('الدفع كاش وانت بتستلم. مابناخدش أي بيانات فيزا ولا محافظ.')) ?></p>
     </form>
   <?php endif; ?>

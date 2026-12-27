@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** إنشاء طلب من السلة بعد التحقق من الرقم. */
-/** الصنف خلص من الفرع في نفس اللحظة اللي العميل بيأكّد فيها. */
+/** الصنف خلص من الفرع في نفس اللحظة اللي العميل بيأكد فيها. */
 class OutOfStock extends RuntimeException
 {
     public function __construct(public readonly string $itemName)
@@ -34,7 +34,7 @@ function order_create(array $customer, array $lines, int $branch): array
     db()->beginTransaction();
     try {
         // حجز الكوبون أول حاجة وبشرط في نفس الجملة: لو خلص نصيبه،
-        // الطلب يعدّي من غير خصم بدل ما نفس الكود يتصرف أكتر من مرة
+        // الطلب يعدي من غير خصم بدل ما نفس الكود يتصرف أكتر من مرة
         if ($coupon !== null && (int) ($coupon['id'] ?? 0) > 0) {
             $claimed = q(
                 'UPDATE coupons SET used_count = used_count + 1 WHERE id = ? AND (max_uses = 0 OR used_count < max_uses)',
@@ -101,7 +101,7 @@ function order_create(array $customer, array $lines, int $branch): array
     $created = order_by_token($token) ?? [];
     if ($created !== []) {
         customer_remember($created);
-        // الختم مابيتحطش هنا — بيتحط لما الطلب يتسلّم فعلاً (شوف order_set_status)
+        // الختم مابيتحطش هنا — بيتحط لما الطلب يتسلم فعلاً (شوف order_set_status)
     }
     return $created;
 }
@@ -120,7 +120,7 @@ function order_ref(): string
 function order_by_token(string $token): ?array
 {
     $token = trim($token);
-    // الأكواد الجديدة ٨ حروف كبيرة وأرقام، والقديمة ٣٢ hex — الاتنين شغّالين
+    // الأكواد الجديدة ٨ حروف كبيرة وأرقام، والقديمة ٣٢ hex — الاتنين شغالين
     $short = preg_match('/^[A-Z0-9]{6,12}$/', mb_strtoupper($token)) === 1;
     $long  = preg_match('/^[a-f0-9]{32}$/', $token) === 1;
     if (!$short && !$long) {
@@ -172,11 +172,11 @@ function order_set_status(int $orderId, string $status, string $actor, string $n
     }
     q('INSERT INTO order_events(order_id, status, note, created_at) VALUES(?,?,?,?)', [$orderId, $status, $note !== '' ? $note : null, now()]);
 
-    // ختم الولاء بيتحط لما الطلب يتسلّم فعلاً، ومرة واحدة بس مهما اتغيّرت الحالة بعد كده
+    // ختم الولاء بيتحط لما الطلب يتسلم فعلاً، ومرة واحدة بس مهما اتغيرت الحالة بعد كده
     if ($status === 'done' && (int) ($order['stamped'] ?? 0) === 0) {
         $me = customer_by_phone((string) $order['phone']);
         if ($me !== null) {
-            // بنحجز الختم بخطوة واحدة: لو اتنين دوسوا «اتسلّم» في نفس اللحظة،
+            // بنحجز الختم بخطوة واحدة: لو اتنين دوسوا «اتسلم» في نفس اللحظة،
             // واحد بس هو اللي هياخد الحجز والتاني ميعملش حاجة
             $claim = q('UPDATE orders SET stamped = 1 WHERE id = ? AND stamped = 0', [$orderId]);
             if ($claim->rowCount() === 1) {
@@ -207,7 +207,7 @@ function order_set_status(int $orderId, string $status, string $actor, string $n
     return true;
 }
 
-/** رسالة تحديث الحالة للعميل عبر القناة المفعّلة. */
+/** رسالة تحديث الحالة للعميل عبر القناة المفعلة. */
 function notify_customer_status(array $order, string $status): void
 {
     $extra = '';
@@ -314,10 +314,10 @@ function branch_today(int $only = 0): array
     return $out;
 }
 
-/** الأكثر طلبًا فعليًا خلال آخر شهرين، ولو مفيش بيانات بيرجع المميّز. */
+/** الأكثر طلبًا فعليًا خلال آخر شهرين، ولو مفيش بيانات بيرجع المميز. */
 /**
- * أكتر منتجات بتتطلب جوه قسم معيّن — آخر ٦٠ يوم.
- * لو القسم لسه مفيهوش طلبات كفاية، بنكمّل بالمميّز وبترتيب القسم.
+ * أكتر منتجات بتتطلب جوه قسم معين — آخر ٦٠ يوم.
+ * لو القسم لسه مفيهوش طلبات كفاية، بنكمل بالمميز وبترتيب القسم.
  */
 function top_in_category(int $branch, string $slug, int $limit = 3): array
 {
@@ -399,7 +399,7 @@ function best_category(): array
     return ['id' => 0, 'slug' => 'best', 'name' => 'الأكثر طلبًا', 'name_en' => 'Best sellers'];
 }
 
-/** صفحة «الأكثر طلبًا»: اللي اتباع فعلاً الأول، ولو قليلين نكمّل بالمميّز. */
+/** صفحة «الأكثر طلبًا»: اللي اتباع فعلاً الأول، ولو قليلين نكمل بالمميز. */
 function best_page(int $branch, int $limit = 24): array
 {
     $out = [];
@@ -415,7 +415,7 @@ function best_page(int $branch, int $limit = 24): array
 }
 
 /**
- * تحويل طلب من فرع للتاني: بنرجّع الكميات للفرع القديم ونخصمها من الجديد،
+ * تحويل طلب من فرع للتاني: بنرجع الكميات للفرع القديم ونخصمها من الجديد،
  * والأسعار المتفق عليها مع العميل بتفضل زي ما هي.
  */
 function order_move_branch(int $orderId, int $branch, string $actor, string $note = ''): array
@@ -432,7 +432,7 @@ function order_move_branch(int $orderId, int $branch, string $actor, string $not
         return [false, 'الطلب أصلاً على الفرع ده.'];
     }
     if (in_array($order['status'], ['done', 'cancelled'], true)) {
-        return [false, 'مينفعش تحوّل طلب خلص أو اتلغى.'];
+        return [false, 'مينفعش تحول طلب خلص أو اتلغى.'];
     }
 
     $items = order_items($orderId);
@@ -446,7 +446,7 @@ function order_move_branch(int $orderId, int $branch, string $actor, string $not
                 continue;
             }
             $qty = (int) $item['grams'];
-            // رجّع للفرع القديم
+            // رجع للفرع القديم
             q('UPDATE stock SET grams = grams + ? WHERE product_id = ? AND branch = ?', [$qty, $pid, $from]);
             // اخصم من الجديد
             $available = (int) (scalar('SELECT grams FROM stock WHERE product_id = ? AND branch = ?', [$pid, $branch]) ?? 0);
@@ -472,7 +472,7 @@ function order_move_branch(int $orderId, int $branch, string $actor, string $not
             [$branch, $fee, $km !== null ? (string) $km : null, $total, now(), $orderId]
         );
 
-        $line = 'اتحوّل من فرع ' . branch_name($from) . ' لفرع ' . branch_name($branch);
+        $line = 'اتحول من فرع ' . branch_name($from) . ' لفرع ' . branch_name($branch);
         if ($note !== '') {
             $line .= ' — ' . $note;
         }
@@ -486,7 +486,7 @@ function order_move_branch(int $orderId, int $branch, string $actor, string $not
     audit($actor, 'order_branch', $order['ref'] . ': ' . branch_name($from) . ' ← ' . branch_name($branch));
 
     $text = sprintf(
-        "محمصة بدر الدين\nطلبك %s هيتجهّز من فرع %s بدل %s.\nتابع الطلب: %s",
+        "محمصة بدر الدين\nطلبك %s هيتجهز من فرع %s بدل %s.\nتابع الطلب: %s",
         $order['ref'],
         branch_name($branch),
         branch_name($from),
@@ -498,7 +498,7 @@ function order_move_branch(int $orderId, int $branch, string $actor, string $not
         error_log('[badr-notify] ' . $e->getMessage());
     }
 
-    $message = 'حوّلنا الطلب لفرع ' . branch_name($branch) . ' وبعتنا رسالة للعميل.';
+    $message = 'حولنا الطلب لفرع ' . branch_name($branch) . ' وبعتنا رسالة للعميل.';
     if ($short !== []) {
         $message .= ' خد بالك: ' . implode('، ', $short) . ' مش متوفر بالكمية دي في الفرع الجديد.';
     }
@@ -508,7 +508,7 @@ function order_move_branch(int $orderId, int $branch, string $actor, string $not
 /**
  * «دايمًا بيتطلب مع» — منتجات اتطلبت فعليًا مع اللي في السلة.
  * بنحسبها من الطلبات القديمة في نفس الفرع، ولو لسه مفيش بيانات
- * بنرجّع الأكثر مبيعًا بدالها.
+ * بنرجع الأكثر مبيعًا بدالها.
  */
 function bought_with(array $productIds, int $branch, int $limit = 6): array
 {
@@ -539,7 +539,7 @@ function bought_with(array $productIds, int $branch, int $limit = 6): array
         return $rows;
     }
 
-    // مكمّل من الأكثر مبيعًا، من غير اللي في السلة أصلاً
+    // مكمل من الأكثر مبيعًا، من غير اللي في السلة أصلاً
     $have = array_map(static fn($r) => (int) $r['id'], $rows);
     foreach (best_sellers($branch, $limit + count($ids) + 4) as $row) {
         if (count($rows) >= $limit) {
@@ -557,7 +557,7 @@ function bought_with(array $productIds, int $branch, int $limit = 6): array
 }
 
 /**
- * مسح طلب نهائيًا (المالك بس). بيرجّع الكميات للمخزن لو الطلب لسه مش ملغي،
+ * مسح طلب نهائيًا (المالك بس). بيرجع الكميات للمخزن لو الطلب لسه مش ملغي،
  * وبيشيل كل حاجة مرتبطة بيه.
  */
 /**

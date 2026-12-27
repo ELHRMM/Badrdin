@@ -3,7 +3,7 @@
 $img  = product_image($p);
 $out  = (int) $p['grams'] <= 0;
 $inCart = (int) (cart_raw()[(int) $p['id']] ?? 0);
-// صور المحمصة (العلب) بتملى المربع، وصور المنتجات المغلّفة والأكياس بتبان كاملة
+// صور المحمصة (العلب) بتملى المربع، وصور المنتجات المغلفة والأكياس بتبان كاملة
 $fit  = str_starts_with((string) $p['image'], 'u:') ? (($p['unit'] ?? 'kg') === 'piece' ? 'is-pack' : 'is-box') : 'is-pouch';
 $href = r('product', ['slug' => $p['slug']]);
 
@@ -36,7 +36,7 @@ $back = r_raw($backRoute, $backArgs);
       <p class="tile-note"><?= e(t('خلص من')) ?> <?= e(tr_branch(current_branch())) ?></p>
     <?php else: ?>
       <?php
-      // الأوزان المتاحة للعدّاد: الكمية، شكلها، وسعرها
+      // الأوزان المتاحة للعداد: الكمية، شكلها، وسعرها
       $opts = [];
       foreach (weight_options_l($p) as $g => $label) {
           if ($g <= (int) $p['grams']) {
@@ -53,9 +53,9 @@ $back = r_raw($backRoute, $backArgs);
         <input type="hidden" name="qty" value="<?= default_qty($p) ?>">
         <button class="btn-add" aria-label="<?= e(t('إضافة') . ' ' . tr_name($p)) ?>"><i class="i-plus" aria-hidden="true"></i><?= e(t('إضافة')) ?></button>
         <div class="stepper">
-          <button type="button" data-d="1" aria-label="<?= e(t('زوّد')) ?>"><i class="i-plus" aria-hidden="true"></i></button>
+          <button type="button" data-d="1" aria-label="<?= e(t('زود')) ?>"><i class="i-plus" aria-hidden="true"></i></button>
           <output><?= $inCart > 0 ? e(qty_label_l($p, $inCart)) : '' ?></output>
-          <button type="button" data-d="-1" aria-label="<?= e(t('قلّل')) ?>"><i class="i-minus" aria-hidden="true"></i></button>
+          <button type="button" data-d="-1" aria-label="<?= e(t('قلل')) ?>"><i class="i-minus" aria-hidden="true"></i></button>
         </div>
       </form>
     <?php endif; ?>

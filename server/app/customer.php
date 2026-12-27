@@ -8,7 +8,7 @@ declare(strict_types=1);
 function customer(): ?array
 {
     if (empty($_SESSION['cid'])) {
-        return remember_login();          // الجلسة راحت؟ نرجّعه من كوكي «فضّلني داخل»
+        return remember_login();          // الجلسة راحت؟ نرجعه من كوكي «فضلني داخل»
     }
     $row = one('SELECT * FROM customers WHERE id = ?', [(int) $_SESSION['cid']]);
     if ($row === null) {
@@ -96,7 +96,7 @@ function customer_register(string $name, string $phoneRaw, string $emailRaw, str
     if ($existing !== null) {
         return [false, ['claim' => (int) $existing['id'], 'phone' => $phone, 'name' => $name, 'email' => $email, 'password' => $password]];
     }
-    // تأكيد الرقم برسالة مفعّل: الحساب مابيتعملش غير بعد الكود (claim = 0 يعني حساب جديد)
+    // تأكيد الرقم برسالة مفعل: الحساب مابيتعملش غير بعد الكود (claim = 0 يعني حساب جديد)
     if ($verify) {
         return [false, ['claim' => 0, 'phone' => $phone, 'name' => $name, 'email' => $email, 'password' => $password]];
     }
@@ -107,7 +107,7 @@ function customer_register(string $name, string $phoneRaw, string $emailRaw, str
     );
     $row = customer_by_phone((string) $phone);
     if (!$signIn) {
-        return [true, $row ?? []];                 // التطبيق بيدّيله توكن بدل الجلسة
+        return [true, $row ?? []];                 // التطبيق بيديله توكن بدل الجلسة
     }
     return [true, customer_sign_in($row ?? [])];
 }
@@ -117,7 +117,7 @@ function customer_check_password(string $identifier, string $password): array
 {
     $key = 'cust-login:' . mb_strtolower(trim($identifier)) . '|' . client_ip();
     if (!rate_limit($key, 6, 900, false) || !rate_limit('cust-login-ip:' . client_ip(), 20, 900, false)) {
-        return [false, 'حاولت مرات كتير. استنى ربع ساعة وجرّب تاني.'];
+        return [false, 'حاولت مرات كتير. استنى ربع ساعة وجرب تاني.'];
     }
     $row  = customer_by_identifier($identifier);
     $hash = $row['password_hash'] ?? decoy_hash();
@@ -162,7 +162,7 @@ function customer_set_password(int $id, string $password, string $confirm): arra
  * مسح حساب العميل نهائيًا (شرط من جوجل بلاي ومن حق العميل).
  * بيانات التواصل والعنوان والمكان بتتمسح من الحساب ومن كل طلباته،
  * وبيفضل من الطلبات القديمة المبالغ والأصناف بس — من غير أي بيانات شخصية — للحسابات.
- * مابنمسحش لو فيه طلب لسه شغّال، علشان مانضيّعش عنوان طلب في الطريق.
+ * مابنمسحش لو فيه طلب لسه شغال، علشان مانضيعش عنوان طلب في الطريق.
  * يرجع [ok, message].
  */
 function customer_delete(int $id): array
@@ -179,7 +179,7 @@ function customer_delete(int $id): array
         [$id, $phone]
     );
     if ($active > 0) {
-        return [false, 'عندك طلب لسه شغّال. استنى لما يوصلك وبعدين امسح الحساب.'];
+        return [false, 'عندك طلب لسه شغال. استنى لما يوصلك وبعدين امسح الحساب.'];
     }
 
     db()->beginTransaction();
@@ -247,7 +247,7 @@ function customer_orders(int $customerId, string $phone, int $limit = 20): array
     );
 }
 
-/** الطلبات اللي لسه شغّالة لرقم موبايل (للتتبع السريع). */
+/** الطلبات اللي لسه شغالة لرقم موبايل (للتتبع السريع). */
 function active_orders_for_phone(string $phone): array
 {
     return all(
@@ -256,12 +256,12 @@ function active_orders_for_phone(string $phone): array
     );
 }
 
-/* ================= فضّلني داخل (كوكي طويلة المدى) ================= */
+/* ================= فضلني داخل (كوكي طويلة المدى) ================= */
 
 const REMEMBER_COOKIE = 'badr_rm';
 const REMEMBER_DAYS   = 180;
 
-/** إنشاء توكن تذكُّر وحفظه في كوكي. */
+/** إنشاء توكن تذكر وحفظه في كوكي. */
 function remember_issue(int $customerId): void
 {
     $selector  = bin2hex(random_bytes(9));
@@ -309,7 +309,7 @@ function remember_forget(): void
 
 /**
  * محاولة الدخول من الكوكي. بترجع صف العميل أو null.
- * التوكن بيتغيّر مع كل استخدام، فلو حد سرق الكوكي القديمة مابتنفعش.
+ * التوكن بيتغير مع كل استخدام، فلو حد سرق الكوكي القديمة مابتنفعش.
  */
 function remember_login(): ?array
 {
@@ -448,7 +448,7 @@ function customers_stats(int $branch = 0): array
     ];
 }
 
-/** تسليم هدية للعميل: بننقص واحدة ونسجّلها. */
+/** تسليم هدية للعميل: بننقص واحدة ونسجلها. */
 function reward_give(int $customerId, string $actor): bool
 {
     $row = one('SELECT id, phone, name, rewards, rewards_given FROM customers WHERE id = ?', [$customerId]);

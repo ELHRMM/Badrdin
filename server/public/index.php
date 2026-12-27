@@ -32,7 +32,7 @@ if ($raw && pretty_urls() && $method === 'GET' && str_starts_with($route, 'admin
     abort(404);
 }
 
-// دعم الروابط النظيفة لو كان إعادة الكتابة مفعّلة (/shop/nuts)
+// دعم الروابط النظيفة لو كان إعادة الكتابة مفعلة (/shop/nuts)
 if ($route === '') {
     $path = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
     $path = preg_replace('#^index\.php/?#', '', $path) ?? '';
@@ -168,7 +168,7 @@ if (setting_int('maintenance', 0) === 1) {
     }
 }
 
-// وضع الافتتاح: الزوار يشوفوا العدّاد لحد ما المعاد يجي أو تقفلها من اللوحة
+// وضع الافتتاح: الزوار يشوفوا العداد لحد ما المعاد يجي أو تقفلها من اللوحة
 if (soon_on()) {
     $openRoutes = ['admin', 'admin.login', 'admin.logout', 'media', 'tile', 'maps.resolve', 'sitemap'];
     if (!str_starts_with($route, 'admin') && auth_user() === null && !in_array($route, $openRoutes, true)) {

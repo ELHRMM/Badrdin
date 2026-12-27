@@ -11,7 +11,7 @@
     <div class="empty">
       <h2><?= e(t('لسه مطلبتش حاجة')) ?></h2>
       <p><?= e(t('أول طلب ليك هيظهر هنا، وتقدر تتابعه لحظة بلحظة.')) ?></p>
-      <a class="btn btn-main" href="<?= e(r('shop')) ?>"><?= e(t('يلا نتسوّق')) ?></a>
+      <a class="btn btn-main" href="<?= e(r('shop')) ?>"><?= e(t('يلا نتسوق')) ?></a>
     </div>
   <?php else: ?>
     <div class="order-list">
@@ -66,7 +66,7 @@
       <div><dt><?= e(t('الموبايل')) ?></dt><dd><?= e($me['phone']) ?></dd></div>
       <div><dt><?= e(t('عدد الطلبات')) ?></dt><dd><?= (int) $me['orders_count'] ?></dd></div>
     </dl>
-    <a class="btn btn-ghost btn-small" href="<?= e(r('profile')) ?>"><?= e(t('عدّل بياناتك')) ?></a>
+    <a class="btn btn-ghost btn-small" href="<?= e(r('profile')) ?>"><?= e(t('عدل بياناتك')) ?></a>
     <form method="post" action="<?= e(r('logout')) ?>" class="logout-form">
       <?= csrf_field() ?>
       <button class="btn btn-quiet"><?= e(t('اخرج من الحساب')) ?></button>

@@ -1,7 +1,7 @@
 <p class="muted">الترتيب هنا هو نفس الترتيب اللي العميل بيشوفه في المتجر وفي قايمة الأقسام.</p>
 
 <section class="panel">
-  <h2>زوّد قسم جديد</h2>
+  <h2>زود قسم جديد</h2>
   <form method="post" action="<?= e(r('admin.category.save')) ?>">
     <?= csrf_field() ?>
     <div class="grid-2">
@@ -14,8 +14,8 @@
         <input id="new-name-en" name="name_en" maxlength="60" autocomplete="off" placeholder="Honey">
       </div>
     </div>
-    <button class="btn btn-main">زوّد القسم</button>
-    <small class="hint">لو سبت الإنجليزي فاضي، هيتولّد كود للقسم لوحده.</small>
+    <button class="btn btn-main">زود القسم</button>
+    <small class="hint">لو سبت الإنجليزي فاضي، هيتولد كود للقسم لوحده.</small>
   </form>
 </section>
 
@@ -42,9 +42,9 @@
                 <?= csrf_field() ?>
                 <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                 <button class="btn btn-small btn-quiet" name="dir" value="up"
-                        aria-label="طلّع <?= e($row['name']) ?>"<?= $i === 0 ? ' disabled' : '' ?>>▲</button>
+                        aria-label="طلع <?= e($row['name']) ?>"<?= $i === 0 ? ' disabled' : '' ?>>▲</button>
                 <button class="btn btn-small btn-quiet" name="dir" value="down"
-                        aria-label="نزّل <?= e($row['name']) ?>"<?= $i === count($rows) - 1 ? ' disabled' : '' ?>>▼</button>
+                        aria-label="نزل <?= e($row['name']) ?>"<?= $i === count($rows) - 1 ? ' disabled' : '' ?>>▼</button>
               </form>
             </td>
 
@@ -95,7 +95,7 @@
   </table>
 
   <p class="hint">
-    القسم اللي فيه منتجات مابيتمسحش. افتح منتجاته، غيّر قسمهم من صفحة المنتج، وبعدين امسحه.
-    وكود القسم مابيتغيّرش بعد ما يتعمل، عشان أي لينك قديم للقسم يفضل شغال.
+    القسم اللي فيه منتجات مابيتمسحش. افتح منتجاته، غير قسمهم من صفحة المنتج، وبعدين امسحه.
+    وكود القسم مابيتغيرش بعد ما يتعمل، عشان أي لينك قديم للقسم يفضل شغال.
   </p>
 </section>

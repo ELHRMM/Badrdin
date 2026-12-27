@@ -46,7 +46,7 @@
     <label for="image">صورة المنتج <span class="opt">JPG أو PNG أو WEBP، أقل من ٣ ميجا</span></label>
     <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
     <?php if (!empty($product['image'])): ?>
-      <p class="muted">فيه صورة محفوظة. ارفع صورة جديدة لو عايز تبدّلها.</p>
+      <p class="muted">فيه صورة محفوظة. ارفع صورة جديدة لو عايز تبدلها.</p>
     <?php endif; ?>
   </div>
 

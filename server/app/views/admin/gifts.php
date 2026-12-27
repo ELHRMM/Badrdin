@@ -5,7 +5,7 @@
 <div class="cust-stats">
   <div class="stat"><b><?= (int) $stats['waiting'] ?></b><span>عملاء مستنيين هديتهم</span></div>
   <div class="stat"><b><?= (int) $stats['gifts'] ?></b><span>إجمالي الهدايا المستحقة</span></div>
-  <div class="stat"><b><?= (int) $stats['given'] ?></b><span>هدايا اتسلّمت</span></div>
+  <div class="stat"><b><?= (int) $stats['given'] ?></b><span>هدايا اتسلمت</span></div>
   <div class="stat"><b><?= (int) $stats['close'] ?></b><span>فاضلهم طلب واحد</span></div>
 </div>
 
@@ -26,14 +26,14 @@
   <button class="btn btn-small">عرض</button>
 </form>
 
-<p class="muted">كل <b><?= (int) $need ?></b> طلبات بتدّي العميل هدية. لما تديله الهدية في الفرع دوس «تم التسليم» وهتتشال من رصيده.</p>
+<p class="muted">كل <b><?= (int) $need ?></b> طلبات بتدي العميل هدية. لما تديله الهدية في الفرع دوس «تم التسليم» وهتتشال من رصيده.</p>
 
 <?php if ($rows === []): ?>
   <p class="muted">مفيش حد مستحق هدية دلوقتي.</p>
 <?php else: ?>
 <table class="table">
   <thead>
-    <tr><th>العميل</th><th>الموبايل</th><th>هدايا مستحقة</th><th>تقدّمه للهدية الجاية</th><th>طلبات</th><th>اتسلّم قبل كده</th><th></th></tr>
+    <tr><th>العميل</th><th>الموبايل</th><th>هدايا مستحقة</th><th>تقدمه للهدية الجاية</th><th>طلبات</th><th>اتسلم قبل كده</th><th></th></tr>
   </thead>
   <tbody>
     <?php foreach ($rows as $c): ?>

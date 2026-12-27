@@ -32,17 +32,17 @@ $out = (int) $product['grams'] <= 0;
       <p class="buy-out">
         <?= e(is_en()
             ? 'Sold out in ' . tr_branch(current_branch()) . ' right now. Switch shops from the bar above, or leave us your number and we will tell you the moment it is back.'
-            : 'خلص من فرع ' . tr_branch(current_branch()) . ' دلوقتي. بدّل الفرع من فوق، أو سيبلنا رقمك وأول ما يرجع هنبعتلك.') ?>
+            : 'خلص من فرع ' . tr_branch(current_branch()) . ' دلوقتي. بدل الفرع من فوق، أو سيبلنا رقمك وأول ما يرجع هنبعتلك.') ?>
       </p>
       <form class="alert-form" method="post" action="<?= e(r_raw('stock.alert')) ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-        <label for="alert-phone"><?= e(is_en() ? 'Tell me when it is back' : 'قولّي أول ما يرجع') ?></label>
+        <label for="alert-phone"><?= e(is_en() ? 'Tell me when it is back' : 'قولي أول ما يرجع') ?></label>
         <div class="alert-row">
           <input id="alert-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel"
                  placeholder="01xxxxxxxxx" maxlength="20" required
                  value="<?= e(customer()['phone'] ?? '') ?>">
-          <button class="btn btn-ghost" type="submit"><?= e(is_en() ? 'Notify me' : 'نبّهني') ?></button>
+          <button class="btn btn-ghost" type="submit"><?= e(is_en() ? 'Notify me' : 'نبهني') ?></button>
         </div>
         <p class="alert-note"><?= e(is_en() ? 'One message only, about this product. No ads.' : 'رسالة واحدة بس عن المنتج ده. مفيش إعلانات.') ?></p>
       </form>
@@ -73,7 +73,7 @@ $out = (int) $product['grams'] <= 0;
                 </label>
               <?php endforeach; ?>
             </div>
-            <p class="grind-note"><?= e(t('بنطحنه وقت ما نجهّز طلبك — مش قبلها، عشان يفضل بريحته.')) ?></p>
+            <p class="grind-note"><?= e(t('بنطحنه وقت ما نجهز طلبك — مش قبلها، عشان يفضل بريحته.')) ?></p>
           </fieldset>
         <?php endif; ?>
 
@@ -81,9 +81,9 @@ $out = (int) $product['grams'] <= 0;
       </form>
       <?php if (sub_on()): $meSub = customer(); $sd = sub_discount(); ?>
         <details class="sub-box">
-          <summary>🔁 <?= e(t('اشترك ويوصلك لوحده', 'Subscribe & get it on repeat')) ?><?= $sd > 0 ? ' — ' . e(t('وفّر', 'save')) . ' ' . $sd . '%' : '' ?></summary>
+          <summary>🔁 <?= e(t('اشترك ويوصلك لوحده', 'Subscribe & get it on repeat')) ?><?= $sd > 0 ? ' — ' . e(t('وفر', 'save')) . ' ' . $sd . '%' : '' ?></summary>
           <?php if ($meSub === null): ?>
-            <p class="hint"><?= e(t('اختار كل قد إيه يوصلك والطلب بيتعمل لوحده، وتقدر توقفه أو تأجّله في أي وقت.', 'Pick how often and the order is placed for you. Pause or skip anytime.')) ?></p>
+            <p class="hint"><?= e(t('اختار كل قد إيه يوصلك والطلب بيتعمل لوحده، وتقدر توقفه أو تأجله في أي وقت.', 'Pick how often and the order is placed for you. Pause or skip anytime.')) ?></p>
             <a class="btn btn-block" href="<?= e(r('login')) ?>"><?= e(t('ادخل حسابك علشان تشترك', 'Sign in to subscribe')) ?></a>
           <?php else: ?>
             <form method="post" action="<?= e(r('sub.create')) ?>">
@@ -133,13 +133,13 @@ $out = (int) $product['grams'] <= 0;
                 <textarea id="sub-address" name="address" rows="2" maxlength="300" placeholder="<?= e(t('المنطقة والشارع ورقم العمارة والدور')) ?>"><?= e((string) ($meSub['address'] ?? '')) ?></textarea>
               </div>
               <button class="btn btn-block"><?= e(t('اشترك', 'Subscribe')) ?></button>
-              <p class="hint"><?= e(t('هيوصلك إشعار قبل كل طلب بيوم. الدفع كاش وانت بتستلم، وتقدر توقف أو تأجّل من «حسابي».', 'You get a reminder a day before each order. Cash on delivery; pause or skip from your account.')) ?></p>
+              <p class="hint"><?= e(t('هيوصلك إشعار قبل كل طلب بيوم. الدفع كاش وانت بتستلم، وتقدر توقف أو تأجل من «حسابي».', 'You get a reminder a day before each order. Cash on delivery; pause or skip from your account.')) ?></p>
             </form>
           <?php endif; ?>
         </details>
       <?php endif; ?>
       <?php if (!needs_grind($product)): ?>
-        <p class="pdp-hint"><?= e(t('بنجهّز طلبك في نفس اليوم، ولو عايز حاجة مخصوص اكتبهالنا في ملاحظات الطلب.')) ?></p>
+        <p class="pdp-hint"><?= e(t('بنجهز طلبك في نفس اليوم، ولو عايز حاجة مخصوص اكتبهالنا في ملاحظات الطلب.')) ?></p>
       <?php endif; ?>
     <?php endif; ?>
   </div>

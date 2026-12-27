@@ -90,7 +90,7 @@ $fulfil = $order['fulfilment'] === 'pickup' ? 'استلام من الفرع' : '
     <section class="inv-note">
       <h2>🎁 هدية — الفاتورة دي للمحل بس، متتحطش في العلبة</h2>
       <p><b>المستلم:</b> <?= e((string) ($order['gift_name'] ?? '')) ?> — <span dir="ltr"><?= e((string) ($order['gift_phone'] ?? '')) ?></span></p>
-      <p>المبلغ بيتحصّل من المرسل، مش من المستلم.</p>
+      <p>المبلغ بيتحصل من المرسل، مش من المستلم.</p>
     </section>
     <section class="inv-gift-card">
       <p class="cut">✂ قص الكارت ده وحطه مع الهدية</p>
@@ -115,7 +115,7 @@ $fulfil = $order['fulfilment'] === 'pickup' ? 'استلام من الفرع' : '
   <footer class="inv-foot">
     <p><b><?= e($branch['name']) ?></b> — <?= e((string) ($branch['area'] ?? $branch['short'] ?? '')) ?></p>
     <p><?= e(mail_site_url()) ?></p>
-    <p class="thanks">شكرًا إنك طلبت من بدر الدين 🧡 بنحمّص كل يوم على دفعات صغيرة.</p>
+    <p class="thanks">شكرًا إنك طلبت من بدر الدين 🧡 بنحمص كل يوم على دفعات صغيرة.</p>
   </footer>
 
 </div>

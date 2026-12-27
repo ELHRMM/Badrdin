@@ -125,7 +125,7 @@ function weight_options(array $product): array
 }
 
 /**
- * حساب سعر كمية. السعر مخزّن لكل كيلو (أو لكل علبة).
+ * حساب سعر كمية. السعر مخزن لكل كيلو (أو لكل علبة).
  * التقريب لأقرب قرش بنفس طريقة النظام القديم.
  */
 function price_for(array $product, int $qty): int

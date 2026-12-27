@@ -1,5 +1,5 @@
-/* عدّاد صفحة «قربنا نفتح». الثواني الفاضلة جاية من السيرفر،
-   فالعدّاد مظبوط حتى لو ساعة جهاز الزائر غلط. */
+/* عداد صفحة «قربنا نفتح». الثواني الفاضلة جاية من السيرفر،
+   فالعداد مظبوط حتى لو ساعة جهاز الزائر غلط. */
 (function () {
   'use strict';
 
@@ -38,7 +38,7 @@
       document.body.classList.add('opened');
       el.head.setAttribute('dir', 'rtl');
       el.head.textContent = 'فتحنا';
-      el.lede.textContent = 'الموقع بقى شغّال.';
+      el.lede.textContent = 'الموقع بقى شغال.';
       return;
     }
 
@@ -57,7 +57,7 @@
   frame();
   setInterval(frame, 1000);
 
-  /* حبّات اللب في الخلفية */
+  /* حبات اللب في الخلفية */
   var canvas = document.getElementById('seeds');
   if (!canvas) { return; }
   var ctx = canvas.getContext('2d');

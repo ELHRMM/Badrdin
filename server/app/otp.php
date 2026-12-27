@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /* ===========================================================
    قنوات الإرسال: واتساب، SMS، إيميل، أو وضع التجربة (سجل داخلي)
-   كل محاولة تتسجّل في جدول messages علشان تتابعها من اللوحة.
+   كل محاولة تتسجل في جدول messages علشان تتابعها من اللوحة.
    =========================================================== */
 
 function otp_channel(): string
@@ -13,7 +13,7 @@ function otp_channel(): string
 }
 
 /**
- * لما الكود مقفول مفيش حاجة بتثبت إن الرقم حقيقي، فبنحدّ عدد الطلبات
+ * لما الكود مقفول مفيش حاجة بتثبت إن الرقم حقيقي، فبنحد عدد الطلبات
  * من نفس الجهاز/الشبكة علشان محدش يغرق الفروع بطلبات وهمية.
  */
 function order_nocode_ok(string $who): bool
@@ -40,7 +40,7 @@ function sms_ready(): bool
         : setting('sms_url') !== '';
 }
 
-/** تأكيد الطلب بكود شغّال؟ لو مقفول الطلب بيتسجّل على طول (من الإعدادات). */
+/** تأكيد الطلب بكود شغال؟ لو مقفول الطلب بيتسجل على طول (من الإعدادات). */
 function order_code_on(): bool
 {
     return setting('order_code', '1') !== '0';
@@ -61,7 +61,7 @@ function otp_send(string $phone, ?string $email = null, ?string $via = null, str
 {
     $limits = app_config('limits');
     if (!rate_limit('otp:' . $phone, $limits['otp_per_hour'], 3600)) {
-        return [false, 'طلبت الكود مرات كتير. استنى شوية وجرّب تاني.'];
+        return [false, 'طلبت الكود مرات كتير. استنى شوية وجرب تاني.'];
     }
     if (!rate_limit('otp-ip:' . client_ip(), $limits['otp_per_hour'] * 4, 3600)) {
         return [false, 'طلبات كتير من نفس الجهاز. استنى شوية.'];
@@ -69,7 +69,7 @@ function otp_send(string $phone, ?string $email = null, ?string $via = null, str
 
     // رصيد الرسايل محدود: حد إضافي لأكواد إنشاء الحساب علشان محدش يصرفه بأرقام عشوائية
     if ($purpose === 'signup' && (!rate_limit('otp-signup-ip:' . client_ip(), 4, 3600) || !rate_limit('otp-signup-all', 30, 3600))) {
-        return [false, 'طلبات كتير دلوقتي. استنى شوية وجرّب تاني.'];
+        return [false, 'طلبات كتير دلوقتي. استنى شوية وجرب تاني.'];
     }
 
     $code    = (string) random_int(100000, 999999);
@@ -90,9 +90,9 @@ function otp_send(string $phone, ?string $email = null, ?string $via = null, str
         }
         [$ok] = mail_reset_code($email, $code, $minutes);
         if (!$ok) {
-            return [false, 'تعذّر إرسال الكود على الإيميل دلوقتي. جرّب تاني أو كلّمنا على الفرع.'];
+            return [false, 'تعذر إرسال الكود على الإيميل دلوقتي. جرب تاني أو كلمنا على الفرع.'];
         }
-        return [true, 'بعتنالك الكود على الإيميل. بُص في سبام كمان لو مالقتهوش.'];
+        return [true, 'بعتنالك الكود على الإيميل. بص في سبام كمان لو مالقتهوش.'];
     }
 
     $text = match ($purpose) {
@@ -108,9 +108,9 @@ function otp_send(string $phone, ?string $email = null, ?string $via = null, str
 
     [$ok, $err] = send_message($target, $text, 'otp', $channel, $code);
     if (!$ok) {
-        return [false, 'تعذّر إرسال الكود دلوقتي. جرّب تاني أو كلّمنا على الفرع.'];
+        return [false, 'تعذر إرسال الكود دلوقتي. جرب تاني أو كلمنا على الفرع.'];
     }
-    return [true, $channel === 'log' ? 'وضع التجربة شغّال: هتلاقي الكود في سجل الرسائل بلوحة الإدارة.' : 'بعتنالك الكود.'];
+    return [true, $channel === 'log' ? 'وضع التجربة شغال: هتلاقي الكود في سجل الرسائل بلوحة الإدارة.' : 'بعتنالك الكود.'];
 }
 
 /** التحقق من الكود. */
@@ -129,8 +129,8 @@ function otp_verify(string $phone, string $code): array
         q('UPDATE otp_codes SET used = 1 WHERE id = ?', [(int) $row['id']]);
         return [false, 'الكود انتهت صلاحيته. اطلب كود جديد.'];
     }
-    // العدّاد نفسه هو البوابة: الزيادة والتحقق من الحد في خطوة واحدة،
-    // علشان ولا محاولة تعدّي الحد حتى لو جم كلهم في نفس اللحظة
+    // العداد نفسه هو البوابة: الزيادة والتحقق من الحد في خطوة واحدة،
+    // علشان ولا محاولة تعدي الحد حتى لو جم كلهم في نفس اللحظة
     $claim = q(
         'UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ? AND used = 0 AND attempts < ?',
         [(int) $row['id'], (int) $limits['otp_attempts']]
@@ -147,7 +147,7 @@ function otp_verify(string $phone, string $code): array
     return [true, ''];
 }
 
-/** إرسال رسالة عبر القناة المفعّلة. يرجع [ok, error]. */
+/** إرسال رسالة عبر القناة المفعلة. يرجع [ok, error]. */
 function send_message(string $target, string $text, string $purpose = 'general', ?string $via = null, ?string $code = null): array
 {
     $channel = $via !== null && $via !== '' ? $via : otp_channel();
@@ -166,7 +166,7 @@ function send_message(string $target, string $text, string $purpose = 'general',
                 [$ok, $error] = send_email($target, 'محمصة بدر الدين', $text);
                 break;
             default:
-                $ok = true; // وضع التجربة: الرسالة تُحفظ في السجل فقط
+                $ok = true; // وضع التجربة: الرسالة تحفظ في السجل فقط
         }
     } catch (Throwable $e) {
         $ok    = false;
@@ -193,7 +193,7 @@ function send_whatsapp(string $phone, string $text): array
 
     $template = setting('wa_template');
     if ($template !== '') {
-        // قالب معتمد: يُستخدم للرسائل خارج نافذة الـ 24 ساعة
+        // قالب معتمد: يستخدم للرسائل خارج نافذة الـ 24 ساعة
         $code = '';
         if (preg_match('/\b(\d{6})\b/', $text, $m) === 1) {
             $code = $m[1];
@@ -246,7 +246,7 @@ function send_whatsapp(string $phone, string $text): array
 
 /**
  * SMS عبر بوابة HTTP عامة.
- * الرابط والجسم يتظبطوا من اللوحة، والمتغيرات {phone} و{text} بتتبدّل.
+ * الرابط والجسم يتظبطوا من اللوحة، والمتغيرات {phone} و{text} بتتبدل.
  */
 function send_sms(string $phone, string $text, ?string $code = null): array
 {
@@ -348,7 +348,7 @@ function zadx_send(string $phone, string $text, ?string $code = null): array
     return [false, 'HTTP ' . $status . ' — ' . mb_substr((string) $resp, 0, 200)];
 }
 
-/** رصيد رسايل ZADX للوحة الإدارة (بيتخزّن ١٠ دقايق). null لو مش متاح. */
+/** رصيد رسايل ZADX للوحة الإدارة (بيتخزن ١٠ دقايق). null لو مش متاح. */
 function zadx_balance(): ?array
 {
     if (setting('sms_provider') !== 'zadx' || setting('zadx_key') === '') {
@@ -417,7 +417,7 @@ function smtp_send(string $to, string $subject, string $text, string $from, ?str
     $ctx    = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'SNI_enabled' => true]]);
     $fp     = @stream_socket_client($target, $errno, $errstr, 12, STREAM_CLIENT_CONNECT, $ctx);
     if ($fp === false) {
-        return [false, "تعذّر الاتصال بخادم البريد: $errstr"];
+        return [false, "تعذر الاتصال بخادم البريد: $errstr"];
     }
     stream_set_timeout($fp, 12);
 
@@ -562,7 +562,7 @@ function safe_url(string $url): ?array
     return [$url, $ips[0], $host, $port];
 }
 
-/** هل العنوان عام فعلاً؟ يرفض الشبكات الداخلية وأي IPv4 متنكّر في IPv6. */
+/** هل العنوان عام فعلاً؟ يرفض الشبكات الداخلية وأي IPv4 متنكر في IPv6. */
 function public_ip(string $ip): bool
 {
     $ip = trim($ip, '[]');
@@ -591,7 +591,7 @@ function http_request(string $url, string $method, ?string $body, array $headers
     }
     [$target, $ip, $host, $port] = $safe;
     if (!function_exists('curl_init')) {
-        return [0, '', 'إضافة cURL غير مفعّلة على السيرفر'];
+        return [0, '', 'إضافة cURL غير مفعلة على السيرفر'];
     }
     $ch = curl_init($target);
     curl_setopt_array($ch, [
@@ -604,7 +604,7 @@ function http_request(string $url, string $method, ?string $body, array $headers
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_HTTPHEADER     => $headers,
         CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-        // تثبيت العنوان اللي اتفحص، علشان مايتغيّرش بين الفحص والاتصال
+        // تثبيت العنوان اللي اتفحص، علشان مايتغيرش بين الفحص والاتصال
         CURLOPT_RESOLVE        => [$host . ':' . $port . ':' . $ip],
     ]);
     if ($body !== null) {

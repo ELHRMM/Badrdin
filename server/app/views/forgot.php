@@ -2,7 +2,7 @@
 <section class="page-head">
   <div class="page-head-in">
     <p class="auth-kicker"><?= e(t('نسيت كلمة المرور')) ?></p>
-    <h1><?= e(t('هنرجّعلك حسابك')) ?></h1>
+    <h1><?= e(t('هنرجعلك حسابك')) ?></h1>
     <p><?= e(t('هنبعتلك كود على الإيميل، وبعدها تعمل كلمة مرور جديدة.')) ?></p>
   </div>
 </section>
@@ -17,7 +17,7 @@
           <p class="hint"><?= e(t('بعتنا الكود على')) ?> <b dir="ltr"><?= e((string) $pending['where']) ?></b></p>
         <?php endif; ?>
         <?php if ($channel === 'log' && ($pending['where'] ?? '') === ''): ?>
-          <p class="hint"><?= e(t('وضع التجربة شغّال: الكود بيتسجّل في «سجل الرسائل» بلوحة الإدارة.')) ?></p>
+          <p class="hint"><?= e(t('وضع التجربة شغال: الكود بيتسجل في «سجل الرسائل» بلوحة الإدارة.')) ?></p>
         <?php endif; ?>
         <label class="sr-only" for="code"><?= e(t('الكود')) ?></label>
         <input id="code" name="code" class="otp-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>

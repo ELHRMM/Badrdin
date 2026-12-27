@@ -7,7 +7,7 @@ $labels = ['today' => 'النهاردة', 'week' => 'آخر ٧ أيام', 'month
       <a href="<?= e(r('admin.report', ['range' => $key])) ?>"<?= $range === $key ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
     <?php endforeach; ?>
   </nav>
-  <a class="btn btn-small" href="<?= e(r('admin.report.csv', ['since' => $since])) ?>">نزّل Excel</a>
+  <a class="btn btn-small" href="<?= e(r('admin.report.csv', ['since' => $since])) ?>">نزل Excel</a>
 </div>
 
 <div class="cards">

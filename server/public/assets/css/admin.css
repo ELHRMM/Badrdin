@@ -175,7 +175,7 @@ body.admin-plain { background: var(--ink) url("../img/pattern.svg") center / 260
   background: #efe6d8; color: #6b4a2e; font-size: 0.7rem; font-weight: 600; vertical-align: middle;
 }
 
-/* بانرات: صورة مصغّرة وأسهم الترتيب */
+/* بانرات: صورة مصغرة وأسهم الترتيب */
 .bn-thumb { width: 84px; }
 .bn-thumb img {
   display: block; width: 72px; height: 40px; object-fit: cover;

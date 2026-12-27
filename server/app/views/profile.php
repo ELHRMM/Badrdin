@@ -40,7 +40,7 @@
 
 <?php if (ref_on()): $refCode = ref_code_for((int) $me['id']); if ($refCode !== ''):
   $refLink = url('/?ref=' . $refCode);
-  $refText = 'جرّب بن محمصة بدر الدين 🧡 استخدم كودي ' . $refCode . ' وخد ' . ref_reward_label() . ' على أول طلب: ' . $refLink;
+  $refText = 'جرب بن محمصة بدر الدين 🧡 استخدم كودي ' . $refCode . ' وخد ' . ref_reward_label() . ' على أول طلب: ' . $refLink;
 ?>
 <section class="panel panel-narrow refer">
   <h2>🤝 <?= e(t('ادعي صاحبك', 'Invite a friend')) ?></h2>
@@ -71,17 +71,17 @@
             <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
             <?php if ($active): ?>
-              <button class="btn btn-small" name="action" value="skip"><?= e(t('أجّل الجاي', 'Skip next')) ?></button>
-              <button class="btn btn-small btn-ghost" name="action" value="pause"><?= e(t('وقّف', 'Pause')) ?></button>
+              <button class="btn btn-small" name="action" value="skip"><?= e(t('أجل الجاي', 'Skip next')) ?></button>
+              <button class="btn btn-small btn-ghost" name="action" value="pause"><?= e(t('وقف', 'Pause')) ?></button>
             <?php else: ?>
-              <button class="btn btn-small" name="action" value="resume"><?= e(t('رجّعه', 'Resume')) ?></button>
+              <button class="btn btn-small" name="action" value="resume"><?= e(t('رجعه', 'Resume')) ?></button>
             <?php endif; ?>
             <select name="every_days" aria-label="<?= e(t('كل قد إيه', 'How often')) ?>">
               <?php foreach (sub_intervals() as $d => $label): ?>
                 <option value="<?= (int) $d ?>"<?= (int) $s['every_days'] === $d ? ' selected' : '' ?>><?= e($label) ?></option>
               <?php endforeach; ?>
             </select>
-            <button class="btn btn-small btn-ghost" name="action" value="every"><?= e(t('غيّر المدة', 'Change')) ?></button>
+            <button class="btn btn-small btn-ghost" name="action" value="every"><?= e(t('غير المدة', 'Change')) ?></button>
             <button class="btn btn-small btn-ghost danger" name="action" value="cancel" data-confirm="<?= e(t('تلغي الاشتراك ده؟', 'Cancel this subscription?')) ?>"><?= e(t('الغي', 'Cancel')) ?></button>
           </form>
         </li>
@@ -99,8 +99,8 @@
     <div class="locate" data-locate>
       <input type="hidden" name="lat" value="<?= e((string) ($me['lat'] ?? '')) ?>" data-lat>
       <input type="hidden" name="lng" value="<?= e((string) ($me['lng'] ?? '')) ?>" data-lng>
-      <button type="button" class="btn btn-ghost btn-small" data-locate-btn data-again="<?= e(t('حدّث مكاني')) ?>">
-        <?= e(!empty($me['lat']) ? t('حدّث مكاني') : t('خد مكاني الحالي')) ?>
+      <button type="button" class="btn btn-ghost btn-small" data-locate-btn data-again="<?= e(t('حدث مكاني')) ?>">
+        <?= e(!empty($me['lat']) ? t('حدث مكاني') : t('خد مكاني الحالي')) ?>
       </button>
       <span class="locate-state" data-locate-state role="status">
         <?= !empty($me['lat']) ? e(t('مكانك محفوظ عندنا.')) : e(t('اضغط الزرار وهنمسك مكانك من الموبايل.')) ?>
@@ -120,7 +120,7 @@
           <button type="button" data-zoom-out aria-label="<?= e(t('تصغير')) ?>">−</button>
         </div>
         <div class="pm-bar">
-          <span><?= e(t('حرّك الخريطة لحد ما الدبوس يبقى على بيتك')) ?></span>
+          <span><?= e(t('حرك الخريطة لحد ما الدبوس يبقى على بيتك')) ?></span>
           <button type="button" class="btn btn-small" data-map-use><?= e(t('المكان ده')) ?></button>
         </div>
       </div>
@@ -133,7 +133,7 @@
           <button type="button" class="btn btn-small" data-map-go><?= e(t('اقرا اللينك')) ?></button>
         </div>
         <span class="map-paste-state" data-map-state role="status">
-          <?= e(t('خرايط جوجل ← دوس مطوّل على مكانك لحد ما يطلع دبوس ← انسخ الأرقام اللي فوق أو اعمل مشاركة ← الصقها هنا.')) ?>
+          <?= e(t('خرايط جوجل ← دوس مطول على مكانك لحد ما يطلع دبوس ← انسخ الأرقام اللي فوق أو اعمل مشاركة ← الصقها هنا.')) ?>
         </span>
       </div>
     </div>
@@ -162,10 +162,10 @@
   </div>
   <div class="field">
     <label><?= e(t('رقم الموبايل')) ?></label>
-    <p class="hint"><?= e(t('الرقم')) ?> <?= e($me['phone']) ?> <?= e(t('هو مفتاح حسابك، مابيتغيّرش من هنا.')) ?></p>
+    <p class="hint"><?= e(t('الرقم')) ?> <?= e($me['phone']) ?> <?= e(t('هو مفتاح حسابك، مابيتغيرش من هنا.')) ?></p>
   </div>
 
-  <h2><?= e(t('غيّر كلمة المرور')) ?> <span class="opt"><?= e(t('سيبها فاضية لو مش عايز تغيّرها')) ?></span></h2>
+  <h2><?= e(t('غير كلمة المرور')) ?> <span class="opt"><?= e(t('سيبها فاضية لو مش عايز تغيرها')) ?></span></h2>
   <div class="field">
     <label for="current"><?= e(t('كلمة المرور الحالية')) ?></label>
     <input id="current" name="current" type="password" maxlength="100" autocomplete="current-password">

@@ -35,7 +35,7 @@ $n = count($products);
   <button class="btn btn-small">اعرض</button>
 </form>
 
-<p class="muted">▲▼ بتغيّر ترتيب المنتج جوه قسمه، وده نفس الترتيب اللي العميل بيشوفه. عدّل السعر (بالجنيه للكيلو أو للعلبة) والمتاح (بالجرام أو بعدد العلب) لفرع <?= e(branch_name($branch)) ?>. علامة «معروض» بتظهر المنتج للعملاء في الموقع والتطبيق، وشيلها تخفيه. وبعدين احفظ.</p>
+<p class="muted">▲▼ بتغير ترتيب المنتج جوه قسمه، وده نفس الترتيب اللي العميل بيشوفه. عدل السعر (بالجنيه للكيلو أو للعلبة) والمتاح (بالجرام أو بعدد العلب) لفرع <?= e(branch_name($branch)) ?>. علامة «معروض» بتظهر المنتج للعملاء في الموقع والتطبيق، وشيلها تخفيه. وبعدين احفظ.</p>
 
 <form method="post" action="<?= e(r('admin.stock')) ?>">
   <?= csrf_field() ?>
@@ -53,9 +53,9 @@ $n = count($products);
         <tr id="p-<?= $pid ?>">
           <td class="cat-ord">
             <button class="btn btn-small btn-quiet" form="prod-move" name="move" value="<?= $pid ?>:up"
-                    aria-label="طلّع <?= e($p['name']) ?>"<?= $first ? ' disabled' : '' ?>>▲</button>
+                    aria-label="طلع <?= e($p['name']) ?>"<?= $first ? ' disabled' : '' ?>>▲</button>
             <button class="btn btn-small btn-quiet" form="prod-move" name="move" value="<?= $pid ?>:down"
-                    aria-label="نزّل <?= e($p['name']) ?>"<?= $last ? ' disabled' : '' ?>>▼</button>
+                    aria-label="نزل <?= e($p['name']) ?>"<?= $last ? ' disabled' : '' ?>>▼</button>
           </td>
           <td><?= e($p['name']) ?></td>
           <td class="muted"><?= e($p['category_name']) ?></td>
@@ -83,7 +83,7 @@ $n = count($products);
   <div class="save-bar"><button class="btn btn-main">احفظ أسعار <?= e(branch_name($branch)) ?> والظهور</button></div>
 </form>
 
-<?php /* فورمات الترتيب والمسح برّه فورم الأسعار (مينفعش فورم جوه فورم) */ ?>
+<?php /* فورمات الترتيب والمسح بره فورم الأسعار (مينفعش فورم جوه فورم) */ ?>
 <form method="post" action="<?= e(r('admin.product.move')) ?>" id="prod-move" hidden>
   <?= csrf_field() ?>
   <input type="hidden" name="branch" value="<?= (int) $branch ?>">

@@ -14,7 +14,7 @@
 <style>
 /* ===========================================================
    محمصة بدر الدين — صفحة «قربنا نفتح»
-   ملف واحد مستقل. غيّر معاد الافتتاح من سطر LAUNCH تحت.
+   ملف واحد مستقل. غير معاد الافتتاح من سطر LAUNCH تحت.
    =========================================================== */
 
 :root{
@@ -117,7 +117,7 @@ h1{
       <span>درجة التحميص</span>
       <span id="stage">لسه فاتح</span>
     </div>
-    <div class="bar" id="bar" role="img" aria-label="تقدّم التجهيز"><i></i></div>
+    <div class="bar" id="bar" role="img" aria-label="تقدم التجهيز"><i></i></div>
   </section>
 
   <a class="enter" href="./">ادخل الموقع</a>
@@ -128,12 +128,12 @@ h1{
   'use strict';
 
   /* ======================================================
-     معاد الافتتاح — غيّر السطر ده بس.
+     معاد الافتتاح — غير السطر ده بس.
      الصيغة: سنة-شهر-يوم ساعة:دقيقة بتوقيت القاهرة (+02:00)
      ====================================================== */
   var LAUNCH = new Date('2026-12-19T12:00:00+02:00');
 
-  /* مدة العدّ كلها = ٧ أيام (بتظبط شريط التحميص) */
+  /* مدة العد كلها = ٧ أيام (بتظبط شريط التحميص) */
   var SPAN = 7 * 24 * 60 * 60 * 1000;
 
   var el = {
@@ -162,7 +162,7 @@ h1{
       document.body.classList.add('opened');
       el.head.setAttribute('dir', 'rtl');
       el.head.textContent = 'فتحنا';
-      el.lede.textContent = 'الموقع بقى شغّال.';
+      el.lede.textContent = 'الموقع بقى شغال.';
       return;
     }
 
@@ -182,7 +182,7 @@ h1{
   frame();
   setInterval(frame, 1000);
 
-  /* ====== حبّات اللب اللي بتتقلّب في الخلفية ====== */
+  /* ====== حبات اللب اللي بتتقلب في الخلفية ====== */
   var canvas = document.getElementById('seeds');
   var ctx = canvas.getContext('2d');
   var slow = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

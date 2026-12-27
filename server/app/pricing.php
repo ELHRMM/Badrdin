@@ -5,7 +5,7 @@ declare(strict_types=1);
    التوصيل بالمسافة، أكواد الخصم، مواعيد العمل، ونقاط الولاء
    =========================================================== */
 
-/** شرايح التوصيل: "كيلومتر:سعر|..." مرتّبة من الأقرب للأبعد. */
+/** شرايح التوصيل: "كيلومتر:سعر|..." مرتبة من الأقرب للأبعد. */
 function delivery_bands(): array
 {
     $raw   = setting('delivery_bands', '3:2000|6:3500|10:5500|99:8000');
@@ -44,7 +44,7 @@ function delivery_range_text(): string
     return 'من ' . money_short($min) . ' لـ ' . money_short($max);
 }
 
-/** سعر التوصيل الفعلي حسب بُعد العميل عن الفرع. */
+/** سعر التوصيل الفعلي حسب بعد العميل عن الفرع. */
 function delivery_fee_for(int $branch, ?float $lat, ?float $lng, string $fulfilment): array
 {
     if ($fulfilment === 'pickup') {
@@ -160,7 +160,7 @@ function coupon_find(string $code): ?array
     return $ref !== null ? ref_coupon($ref) : null;
 }
 
-/** التحقق من الكود على سلة معيّنة. يرجع [ok, couponOrNull, message]. */
+/** التحقق من الكود على سلة معينة. يرجع [ok, couponOrNull, message]. */
 function coupon_check(string $code, int $subtotal, int $branch): array
 {
     $row = coupon_find($code);
@@ -183,7 +183,7 @@ function coupon_check(string $code, int $subtotal, int $branch): array
     if ((int) $row['min_order'] > 0 && $subtotal < (int) $row['min_order']) {
         return [false, null, 'الكود ده للطلبات من ' . money_short((int) $row['min_order']) . ' وفوق.'];
     }
-    return [true, $row, 'الخصم اتطبّق.'];
+    return [true, $row, 'الخصم اتطبق.'];
 }
 
 /** قيمة الخصم بالقرش. */
@@ -251,7 +251,7 @@ function loyalty_add_stamp(int $customerId): void
     );
 }
 
-/* ================= وضع الافتتاح (صفحة العدّاد) ================= */
+/* ================= وضع الافتتاح (صفحة العداد) ================= */
 
 /** معاد الافتتاح كـtimestamp، أو 0 لو مش متحدد. */
 function soon_target(): int
@@ -264,13 +264,13 @@ function soon_target(): int
     return $ts === false ? 0 : $ts;
 }
 
-/** صفحة العدّاد شغّالة للزوار دلوقتي ولا لأ. */
+/** صفحة العداد شغالة للزوار دلوقتي ولا لأ. */
 function soon_on(): bool
 {
     if (setting_int('soon', 0) !== 1) {
         return false;
     }
-    // لو المعاد عدّى والفتح التلقائي مفعّل، الموقع يفتح لوحده
+    // لو المعاد عدى والفتح التلقائي مفعل، الموقع يفتح لوحده
     $target = soon_target();
     if (setting_int('soon_auto', 1) === 1 && $target > 0 && $target <= time()) {
         return false;
@@ -278,7 +278,7 @@ function soon_on(): bool
     return true;
 }
 
-/** [الثواني الفاضلة، مدة العدّ كلها] — بتتحسب في السيرفر. */
+/** [الثواني الفاضلة، مدة العد كلها] — بتتحسب في السيرفر. */
 function soon_countdown(): array
 {
     $target = soon_target();
@@ -303,7 +303,7 @@ function grind_options(): array
     $raw = (string) setting('grind_options', '');
 
     // بيقبل أي شكل: سطر لكل اختيار، أو مفصولين بـ | أو ، أو فاصلة عادية.
-    // والاسم لوحده كفاية — الكود بيتولّد لوحده لو مكتبتوش.
+    // والاسم لوحده كفاية — الكود بيتولد لوحده لو مكتبتوش.
     $parts = preg_split('~[\r\n|،,]+~u', $raw) ?: [];
     $out   = [];
 
@@ -329,7 +329,7 @@ function grind_options(): array
         }
 
         if ($slug === '') {
-            // اسم عربي أو أي كلام تاني: بنولّد كود ثابت منه
+            // اسم عربي أو أي كلام تاني: بنولد كود ثابت منه
             $ascii = preg_replace('/[^a-z0-9]+/', '-', strtolower($label)) ?? '';
             $ascii = trim((string) $ascii, '-');
             $slug  = $ascii !== '' ? $ascii : 'g' . substr(md5($label), 0, 8);
@@ -355,7 +355,7 @@ function grind_label(?string $slug): ?string
         return null;
     }
     $options = grind_options();
-    // لو الأدمن غيّر الاختيارات والطلب كان بيتعمل في نفس اللحظة، منضيّعش المعلومة
+    // لو الأدمن غير الاختيارات والطلب كان بيتعمل في نفس اللحظة، منضيعش المعلومة
     return $options[$slug] ?? $slug;
 }
 

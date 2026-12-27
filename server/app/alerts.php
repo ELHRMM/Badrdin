@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /* ===========================================================
    تنبيه «رجع المتاح»: العميل بيسيب رقمه على منتج خلص،
-   وأول ما الأدمن يزوّد الكمية في نفس الفرع بنبعتله رسالة.
+   وأول ما الأدمن يزود الكمية في نفس الفرع بنبعتله رسالة.
    =========================================================== */
 
 /** تسجيل طلب تنبيه. بيرجع رسالة للعميل. */
@@ -21,14 +21,14 @@ function alert_add(int $productId, int $branch, string $phone): array
         return [false, t('المنتج ده مش موجود.')];
     }
     if (!rate_limit('alert:' . $phone, 5, 3600)) {
-        return [false, t('سجّلنالك كتير على طول. استنى شوية.')];
+        return [false, t('سجلنالك كتير على طول. استنى شوية.')];
     }
     $already = one(
         'SELECT id FROM stock_alerts WHERE product_id = ? AND branch = ? AND phone = ? AND notified_at IS NULL',
         [$productId, $branch, $phone]
     );
     if ($already !== null) {
-        return [true, t('رقمك مسجّل عندنا بالفعل، وأول ما يرجع هنبعتلك.')];
+        return [true, t('رقمك مسجل عندنا بالفعل، وأول ما يرجع هنبعتلك.')];
     }
     q(
         'INSERT INTO stock_alerts(product_id, branch, phone, created_at) VALUES(?,?,?,?)',
@@ -46,7 +46,7 @@ function alerts_pending(int $productId, int $branch): int
     );
 }
 
-/** كل اللي مستنيين في فرع، مجمّعين على المنتج. */
+/** كل اللي مستنيين في فرع، مجمعين على المنتج. */
 function alerts_board(int $branch): array
 {
     return all(
@@ -69,7 +69,7 @@ function alerts_total(int $branch): int
 
 /**
  * بنتنادى بعد أي تعديل على المتاح. لو الكمية بقت أكبر من صفر
- * وفيه ناس مستنية، بنبعتلهم ونعلّم إننا بعتنا.
+ * وفيه ناس مستنية، بنبعتلهم ونعلم إننا بعتنا.
  */
 function alerts_flush(int $productId, int $branch, int $grams): int
 {
