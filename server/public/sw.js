@@ -1,12 +1,12 @@
 /* محمصة بدر الدين — خدمة الكاش. نسخة الكاش بتتغير مع كل تحديث للملفات. */
-const VERSION = 'badr-v41';
+const VERSION = 'badr-v42';
 const SHELL   = VERSION + '-shell';
 const PAGES   = VERSION + '-pages';
 
 const PRECACHE = [
   'offline.html',
-  'assets/img/favicon.svg',
-  'assets/img/icon-192.png',
+  'assets/img/favicon-48.png',
+  'assets/img/app-192.png',
   'manifest.webmanifest'
 ];
 
