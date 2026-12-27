@@ -41,7 +41,9 @@ button, .btn { touch-action: manipulation; }
 .burger, .lang-btn { border-color: var(--line); background: #fff; }
 .cart-count { border-radius: 7px; }
 @media (max-width: 720px) {
-  .branchbar-label, .branchbar-note { display: none; }
+  .branchbar { flex-direction: column; gap: 5px; }
+  .branchbar-label { font-size: 0.86rem; line-height: 1.4; }
+  .branchbar-note { display: none; }
   .branchbar-pick { width: 100%; max-width: 420px; }
   .branchbar-btn { flex: 1; padding-inline: 8px; }
 }
