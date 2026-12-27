@@ -21,9 +21,6 @@ button, .btn { touch-action: manipulation; }
 .btn-small, .btn-quiet { min-height: 44px; border-radius: 12px; padding: 8px 16px; }
 .btn-main, .btn-main.btn-small { background: var(--ink); color: var(--cream); border-color: var(--ink); }
 .btn-main:hover, .btn-main.btn-small:hover { background: #452a1b; border-color: #452a1b; color: #fff3d9; }
-.btn-main::after, .btn-price::after {
-  content: ""; position: absolute; inset: 4px; border: 1px solid var(--gold); border-radius: 9px; pointer-events: none;
-}
 .btn-small { background: #fff; border-color: var(--line-strong); }
 .i-plus, .i-minus { position: relative; display: inline-block; width: 14px; height: 14px; flex: none; }
 .i-plus::before, .i-minus::before, .i-plus::after { content: ""; position: absolute; background: currentColor; border-radius: 2px; }
@@ -35,7 +32,7 @@ button, .btn { touch-action: manipulation; }
 .branchbar-pick { background: rgba(255, 255, 255, 0.09); padding: 4px; border-radius: 14px; gap: 4px; }
 .branchbar-btn { border: 0; border-radius: 10px; padding: 7px 18px; min-height: 44px; justify-content: center; transition: background 0.35s var(--out), color 0.35s var(--out); }
 .branchbar-btn b { font-weight: 700; }
-.branchbar-btn.is-on { background: var(--cream); color: var(--ink); }
+.branchbar-btn.is-on { background: var(--flame); color: #fff; }
 .top { background: color-mix(in srgb, var(--page-bg) 94%, transparent); }
 .burger, .lang-btn, .cart-link { border-radius: 12px; }
 .burger, .lang-btn { border-color: var(--line); background: #fff; }
@@ -56,7 +53,6 @@ button, .btn { touch-action: manipulation; }
 .show { border-radius: 28px; }
 .show-form { border-radius: 22px; border: 0; background: rgba(10, 6, 2, 0.36); padding: 18px; }
 .show .show-actions .btn-main { background: transparent; border-color: color-mix(in srgb, #fff8ea 45%, transparent); color: #fff8ea; }
-.show .show-actions .btn-main::after { display: none; }
 .show .show-actions .btn-main:hover { background: #fff8ea; color: var(--ink); }
 :is(.show-form, .pdp-buy) .qty { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; background: rgba(255, 248, 234, 0.1); border-radius: 14px; padding: 4px; margin-bottom: 12px; }
 :is(.show-form, .pdp-buy) .qty::before {
@@ -119,7 +115,6 @@ html[dir="ltr"] .btn-price::before { transform-origin: left; }
 .stepper output { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stepper button:active { background: rgba(255, 255, 255, 0.14); }
 .tile-buy.is-on { background: var(--ink); color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.tile-buy.is-on::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--gold); border-radius: 9px; pointer-events: none; opacity: 0.8; }
 .tile-buy.is-on .btn-add { transform: translateY(-100%); opacity: 0; visibility: hidden; }
 .tile-buy.is-on .stepper { transform: none; visibility: visible; }
 .stepper .bump { animation: pr-bump 0.35s var(--out); }
@@ -160,10 +155,8 @@ html[dir="ltr"] .btn-price::before { transform-origin: left; }
 .map-card.is-on .map-pin i, .map-pin i { background: var(--gold); box-shadow: 0 0 0 5px rgba(197, 154, 76, 0.22); }
 .map-eyebrow, .map-current { color: #dcb469; }
 .map-actions .btn-main, .map-actions .btn-main:hover { background: var(--cream); border-color: var(--cream); color: var(--ink); }
-.map-actions .btn-main::after { border-color: rgba(46, 26, 16, 0.35); }
 .cta-in { border-radius: 28px; }
 .cta-apps .btn-main { min-height: 60px; border-radius: 16px; flex: 1; }
-.cta-apps .btn-main::after { inset: 5px; border-radius: 12px; }
 .app-btn { border-radius: 16px; border-style: solid; border-color: rgba(255, 255, 255, 0.42); flex: 1; justify-content: center; }
 .foot .map-link { border-radius: 12px; min-height: 44px; border-color: color-mix(in srgb, var(--gold) 60%, transparent); color: var(--cream); }
 .foot .map-link:hover { background: var(--cream); color: var(--ink); }
@@ -252,7 +245,7 @@ html[dir="ltr"] .btn-price::before { transform-origin: left; }
 }
 .otp-box.is-on { border-color: var(--ink); }
 .choice-item > span { border: 1.5px solid rgba(46, 26, 16, 0.16); border-radius: 16px; background: #fff; transition: border-color 0.3s, background 0.3s, box-shadow 0.3s; }
-.choice-item input:checked + span { border-color: var(--ink); background: #fbf3e2; box-shadow: inset 0 0 0 4px #fbf3e2, inset 0 0 0 5px var(--gold); }
+.choice-item input:checked + span { border-color: var(--ink); background: #fbf3e2; }
 .agree input, .check input { accent-color: var(--ink); }
 .gift-box, .sub-box { border: 1px solid rgba(46, 26, 16, 0.12); border-radius: 18px; background: #fff; padding: 14px 18px; }
 .gift-box summary, .sub-box summary { min-height: 32px; display: flex; align-items: center; }
