@@ -118,7 +118,7 @@ $first = $showcase[0] ?? null;
 <section class="section best">
   <div class="section-head">
     <h2><?= e(t('الأكثر طلبًا')) ?></h2>
-    <a class="more-link" href="<?= e(r('shop')) ?>"><?= e(t('شوف الكل')) ?></a>
+    <a class="more-link" href="<?= e(r('shop', ['c' => 'best'])) ?>"><?= e(t('شوف الكل')) ?></a>
   </div>
   <div class="rail">
     <?php foreach ($featured as $p): ?>

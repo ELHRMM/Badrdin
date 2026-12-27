@@ -12,7 +12,7 @@
   <aside class="filters">
     <form class="search" method="get" action="<?= e(url('index.php')) ?>" role="search">
       <input type="hidden" name="r" value="shop">
-      <?php if ($active !== null): ?>
+      <?php if ($active !== null && $active['slug'] !== 'best'): ?>
         <input type="hidden" name="c" value="<?= e($active['slug']) ?>">
       <?php endif; ?>
       <label class="sr-only" for="q"><?= e(t('ابحث عن صنف')) ?></label>
@@ -22,6 +22,7 @@
 
     <nav class="cat-list" aria-label="<?= e(t('الأقسام')) ?>">
       <a href="<?= e(r('shop')) ?>"<?= $active === null ? ' aria-current="page"' : '' ?>><?= e(t('كل الأصناف')) ?></a>
+      <a href="<?= e(r('shop', ['c' => 'best'])) ?>"<?= ($active['slug'] ?? '') === 'best' ? ' aria-current="page"' : '' ?>><?= e(t('الأكثر طلبًا')) ?></a>
       <?php foreach ($categories as $c): ?>
         <a href="<?= e(r('shop', ['c' => $c['slug']])) ?>"<?= ($active['slug'] ?? '') === $c['slug'] ? ' aria-current="page"' : '' ?>><?= e(tr_name($c)) ?></a>
       <?php endforeach; ?>
@@ -38,8 +39,9 @@
     <?php else: ?>
       <?php foreach ($groups as $groupName => $items): ?>
         <section class="group">
-          <h2 class="group-title"><?= e($groupName) ?></h2>
-          <div class="shelf">
+          <?php /* في صفحة قسم واحد العنوان فوق كفاية */ ?>
+          <h2 class="group-title<?= $active !== null ? ' sr-only' : '' ?>"><?= e($active !== null ? tr_name($active) : $groupName) ?></h2>
+          <div class="cat-grid">
             <?php foreach ($items as $p): ?>
               <?php require __DIR__ . '/partials/product_tile.php'; ?>
             <?php endforeach; ?>

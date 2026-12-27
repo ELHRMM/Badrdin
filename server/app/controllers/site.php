@@ -49,16 +49,24 @@ function page_shop(): void
     $branch   = current_branch();
     $category = clean_text($_GET['c'] ?? '', 40);
     $search   = clean_text($_GET['q'] ?? '', 40);
-    $cat      = $category !== '' ? category_by_slug($category) : null;
+    // «الأكثر طلبًا» قسم افتراضي: مالوش صف في قاعدة البيانات، وبيتحسب من الطلبات الفعلية
+    $best     = $category === 'best' && category_by_slug('best') === null;
+    $cat      = $best ? best_category() : ($category !== '' ? category_by_slug($category) : null);
     if ($category !== '' && $cat === null) {
         abort(404, t('القسم ده مش موجود.'));
     }
 
-    $items = products($branch, ['category' => $cat['slug'] ?? '', 'q' => $search]);
+    if ($best && $search === '') {
+        $items = best_page($branch, 24);
+    } else {
+        // البحث من جوه «الأكثر طلبًا» بيدوّر في الموقع كله
+        $cat   = $best ? null : $cat;
+        $items = products($branch, ['category' => $cat['slug'] ?? '', 'q' => $search]);
+    }
     $groups = [];
     foreach ($items as $item) {
         $key = is_en() && !empty($item['category_name_en']) ? (string) $item['category_name_en'] : (string) $item['category_name'];
-        $groups[$key][] = $item;
+        $groups[$best && $search === '' ? 'best' : $key][] = $item;
     }
 
     render('shop', [

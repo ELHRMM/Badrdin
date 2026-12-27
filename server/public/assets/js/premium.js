@@ -134,12 +134,12 @@
       btn.classList.remove('ok'); void btn.offsetWidth; btn.classList.add('ok');
       clearTimeout(btn._t);
       btn._t = setTimeout(function () { s.textContent = text; btn.classList.remove('ok'); }, 1200);
-      fly(document.querySelector('.show [data-main]'));
+      fly(f.closest('.pdp') ? document.querySelector('.pdp-art img') : document.querySelector('.show [data-main]'));
     }
   });
 
   /* ---------- وزن اللب: المؤشر بيتزحلق والسعر بيعدّ ---------- */
-  all('.show-form').forEach(function (form) {
+  all('.show-form, .pdp-buy').forEach(function (form) {
     var box = form.querySelector('.qty'), total = form.querySelector('[data-total]');
     if (!box) { return; }
     var radios = all('input[name=qty]', box), shown = total ? total.textContent : '';
@@ -183,6 +183,46 @@
       });
     });
   }
+
+  // شريط الأقسام في صفحة الأصناف: القسم المفتوح يبان في النص من أول ما الصفحة تفتح
+  var strip2 = document.querySelector('.cat-list'), here = strip2 && strip2.querySelector('[aria-current]');
+  if (here) {
+    var h = here.getBoundingClientRect(), z = strip2.getBoundingClientRect();
+    strip2.scrollBy({ left: h.left + h.width / 2 - z.left - z.width / 2, behavior: 'instant' });
+  }
+
+  /* ---------- السلة: نفس العدّاد بدل القايمة المنسدلة ---------- */
+  function stepLines() {
+    all('select[data-line]').forEach(function (sel) {
+      if (sel._step || sel.options.length < 2) { return; }
+      sel._step = true;
+      var box = document.createElement('div');
+      box.className = 'tile-buy is-on line-step';
+      box.innerHTML = '<div class="stepper"><button type="button"><i class="i-plus" aria-hidden="true"></i></button><output></output><button type="button"><i class="i-minus" aria-hidden="true"></i></button></div>';
+      var b = all('button', box), out = box.querySelector('output'), t = null;
+      var en = document.documentElement.lang === 'en';
+      b[0].setAttribute('aria-label', en ? 'Increase' : 'زوّد'); b[1].setAttribute('aria-label', en ? 'Decrease' : 'قلّل');
+      var draw = function () {
+        out.textContent = sel.options[sel.selectedIndex].text;
+        b[0].disabled = sel.selectedIndex >= sel.options.length - 1; b[1].disabled = sel.selectedIndex <= 0;
+      };
+      var move = function (d) {
+        var i = sel.selectedIndex + d;
+        if (i < 0 || i >= sel.options.length) { return; }
+        sel.selectedIndex = i; draw();
+        out.classList.remove('bump'); void out.offsetWidth; out.classList.add('bump');
+        clearTimeout(t);
+        t = setTimeout(function () { sel.dispatchEvent(new Event('change', { bubbles: true })); }, 280);
+      };
+      b[0].addEventListener('click', function () { move(1); });
+      b[1].addEventListener('click', function () { move(-1); });
+      sel.parentNode.hidden = true;
+      sel.parentNode.parentNode.insertBefore(box, sel.parentNode);
+      draw();
+    });
+  }
+  var cartBox = document.querySelector('.cart');
+  if (cartBox) { stepLines(); new MutationObserver(stepLines).observe(cartBox, { childList: true, subtree: true }); }
 
   var top = document.querySelector('header.top');
   var size = function () { if (top) { document.documentElement.style.setProperty('--top-h', top.offsetHeight - 1 + 'px'); } };

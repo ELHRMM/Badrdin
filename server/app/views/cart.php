@@ -179,7 +179,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
     <?php endif; ?>
     <?php $blocked = $short || orders_paused(); ?>
     <a class="btn btn-main btn-block<?= $blocked ? ' is-disabled' : '' ?>" href="<?= e(r('checkout')) ?>"<?= $blocked ? ' aria-disabled="true"' : '' ?>><?= e(t('يلا نكمّل')) ?></a>
-    <p class="summary-note"><?= e(t('هنبعتلك كود على الموبايل تأكيد للطلب، والدفع كاش وانت بتستلم.')) ?></p>
+    <p class="summary-note"><?= e(order_code_on() ? t('هنبعتلك كود على الموبايل تأكيد للطلب، والدفع كاش وانت بتستلم.') : t('الدفع كاش وانت بتستلم.')) ?></p>
   </aside>
 </div>
 <?php endif; ?>

@@ -69,6 +69,7 @@ return [
     'عايز قد إيه؟' => 'How much?',
     'إضافة' => 'Add',
     'زوّد' => 'Increase',
+    'الدفع كاش وانت بتستلم.' => 'Cash on delivery.',
     'قلّل' => 'Decrease',
     'كل الأقسام' => 'All categories',
     'شوف كل' => 'See all',

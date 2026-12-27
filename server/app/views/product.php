@@ -10,7 +10,8 @@ $out = (int) $product['grams'] <= 0;
 </nav>
 
 <article class="pdp">
-  <div class="pdp-art<?= $img === null ? ' pdp-art-mark' : '' ?>">
+  <?php $fit = str_starts_with((string) $product['image'], 'u:') ? (($product['unit'] ?? 'kg') === 'piece' ? 'is-pack' : 'is-box') : 'is-pouch'; ?>
+  <div class="pdp-art <?= $fit ?><?= $img === null ? ' pdp-art-mark' : '' ?>">
     <?php if ($img !== null): ?>
       <img src="<?= e($img) ?>" alt="<?= e(tr_name($product)) ?>" width="560" height="887">
     <?php else: ?>
@@ -25,7 +26,7 @@ $out = (int) $product['grams'] <= 0;
       <p class="pdp-blurb"><?= e(tr_blurb($product)) ?></p>
     <?php endif; ?>
     <?php if (!empty($product['sale_percent'])): ?><p class="sale-badge"><?= e(is_en() ? (int) $product['sale_percent'] . '% off' : 'خصم ' . (int) $product['sale_percent'] . '٪') ?></p><?php endif; ?>
-    <p class="pdp-rate<?= !empty($product['price_before']) ? ' on-sale' : '' ?>"><?= e(money_l((int) $product['price'])) ?> <span><?= e(unit_suffix_l($product)) ?></span> <?php if (!empty($product['price_before'])): ?><s class="was"><?= e(money_short_l((int) $product['price_before'])) ?></s><?php endif; ?></p>
+    <p class="pdp-rate<?= !empty($product['price_before']) ? ' on-sale' : '' ?>"><?= e(money_short_l((int) $product['price'])) ?> <span><?= e(unit_suffix_l($product)) ?></span> <?php if (!empty($product['price_before'])): ?><s class="was"><?= e(money_short_l((int) $product['price_before'])) ?></s><?php endif; ?></p>
 
     <?php if ($out): ?>
       <p class="buy-out">
@@ -76,11 +77,7 @@ $out = (int) $product['grams'] <= 0;
           </fieldset>
         <?php endif; ?>
 
-        <div class="buy-total">
-          <span><?= e(t('الإجمالي')) ?></span>
-          <b data-total><?= e(money_l(price_for($product, default_qty($product)))) ?></b>
-        </div>
-        <button class="btn btn-main btn-block"><?= e(t('إضافة للسلة')) ?></button>
+        <button class="btn btn-main btn-block btn-price"><span data-label data-added="<?= e(t('اتضاف')) ?>"><?= e(t('إضافة للسلة')) ?></span><b data-total><?= e(money_short_l(price_for($product, default_qty($product)))) ?></b></button>
       </form>
       <?php if (sub_on()): $meSub = customer(); $sd = sub_discount(); ?>
         <details class="sub-box">
@@ -151,7 +148,7 @@ $out = (int) $product['grams'] <= 0;
 <?php if ($related !== []): ?>
 <section class="section">
   <div class="section-head"><h2><?= e(t('كمان من نفس القسم')) ?></h2></div>
-  <div class="shelf">
+  <div class="rail">
     <?php foreach ($related as $p): ?>
       <?php require __DIR__ . '/partials/product_tile.php'; ?>
     <?php endforeach; ?>

@@ -393,6 +393,27 @@ function best_sellers(int $branch, int $limit = 8): array
     return array_slice($out, 0, $limit);
 }
 
+/** بيانات قسم «الأكثر طلبًا» الافتراضي. */
+function best_category(): array
+{
+    return ['id' => 0, 'slug' => 'best', 'name' => 'الأكثر طلبًا', 'name_en' => 'Best sellers'];
+}
+
+/** صفحة «الأكثر طلبًا»: اللي اتباع فعلاً الأول، ولو قليلين نكمّل بالمميّز. */
+function best_page(int $branch, int $limit = 24): array
+{
+    $out = [];
+    foreach ([best_sellers($branch, $limit), products($branch, ['featured' => true, 'limit' => $limit])] as $list) {
+        foreach ($list as $row) {
+            $out[(int) $row['id']] ??= $row;
+        }
+        if (count($out) >= 12) {
+            break;
+        }
+    }
+    return array_slice(array_values($out), 0, $limit);
+}
+
 /**
  * تحويل طلب من فرع للتاني: بنرجّع الكميات للفرع القديم ونخصمها من الجديد،
  * والأسعار المتفق عليها مع العميل بتفضل زي ما هي.
