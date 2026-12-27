@@ -24,7 +24,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
     <?= csrf_field() ?>
     <?php foreach ($lines as $line): $p = $line['product']; $img = product_image($p); ?>
       <article class="line">
-        <a class="line-art" href="<?= e(r('product', ['slug' => $p['slug']])) ?>" tabindex="-1" aria-hidden="true">
+        <a class="line-art <?= image_fit($p) ?>" href="<?= e(r('product', ['slug' => $p['slug']])) ?>" tabindex="-1" aria-hidden="true">
           <?php if ($img !== null): ?>
             <img src="<?= e($img) ?>" alt="" width="560" height="887" loading="lazy">
           <?php else: ?>
@@ -98,12 +98,12 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
     <section class="with-it" aria-labelledby="with-it-h">
       <h2 id="with-it-h"><?= e(t('ناس كتير بتاخد معاه', 'People also add')) ?></h2>
       <ul class="wi-list">
-        <?php foreach (array_slice($withIt, 0, 4) as $p): ?>
+        <?php foreach (array_slice($withIt, 0, 6) as $p): ?>
           <?php $qty = default_qty($p); $img = product_image($p); ?>
           <li class="wi-row">
-            <a class="wi-thumb" href="<?= e(r('product', ['slug' => $p['slug']])) ?>" tabindex="-1" aria-hidden="true">
+            <a class="wi-thumb <?= image_fit($p) ?>" href="<?= e(r('product', ['slug' => $p['slug']])) ?>" tabindex="-1" aria-hidden="true">
               <?php if ($img !== null): ?>
-                <img src="<?= e($img) ?>" alt="" loading="lazy" width="48" height="48">
+                <img src="<?= e($img) ?>" alt="" loading="lazy" width="132" height="132">
               <?php else: ?>
                 <span><?= e(product_mark(tr_name($p))) ?></span>
               <?php endif; ?>
@@ -151,7 +151,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
       </div>
       <div class="sum-total"><dt><?= e(t('الإجمالي قبل التوصيل')) ?></dt><dd data-sum-total><?= e(money_l($afterCut)) ?></dd></div>
     </dl>
-    <p class="summary-note"><?= e(t('سعر التوصيل بيتحدد على حسب مكانك، وبيظهرلك بعد ما تأكد الطلب.')) ?></p>
+    <?php if (!$freeNow): ?><p class="summary-note"><?= e(t('سعر التوصيل بيتحدد على حسب مكانك، وبيظهرلك بعد ما تأكد الطلب.')) ?></p><?php endif; ?>
 
     <form class="coupon" method="post" action="<?= e(r('cart.coupon')) ?>">
       <?= csrf_field() ?>
@@ -161,16 +161,16 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
           <button class="btn btn-quiet btn-small" name="remove" value="1"><?= e(t('شيله')) ?></button>
         </div>
       <?php else: ?>
-        <label for="coupon"><?= e(t('عندك كود خصم؟')) ?></label>
+        <details class="coupon-more">
+        <summary><?= e(t('عندك كود خصم؟')) ?></summary>
+        <label class="sr-only" for="coupon"><?= e(t('عندك كود خصم؟')) ?></label>
         <div class="coupon-row">
           <input id="coupon" name="code" maxlength="24" placeholder="BADR10" autocomplete="off">
           <button class="btn btn-small"><?= e(t('طبقه')) ?></button>
         </div>
+        </details>
       <?php endif; ?>
     </form>
-    <?php if ($freeOver > 0 && !$freeNow): ?>
-      <p class="summary-note"><?= e(t('التوصيل ببلاش لو الطلب فوق')) ?> <?= e(money_short_l($freeOver)) ?>.</p>
-    <?php endif; ?>
     <?php if (orders_paused()): ?>
       <p class="summary-warn"><?= e(t('الفرع قافل دلوقتي، بناخد الطلبات')) ?> <?= e(hours_text_l()) ?>.</p>
     <?php endif; ?>

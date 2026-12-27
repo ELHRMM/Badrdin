@@ -4,7 +4,7 @@ $img  = product_image($p);
 $out  = (int) $p['grams'] <= 0;
 $inCart = (int) (cart_raw()[(int) $p['id']] ?? 0);
 // صور المحمصة (العلب) بتملى المربع، وصور المنتجات المغلفة والأكياس بتبان كاملة
-$fit  = str_starts_with((string) $p['image'], 'u:') ? (($p['unit'] ?? 'kg') === 'piece' ? 'is-pack' : 'is-box') : 'is-pouch';
+$fit  = image_fit($p);
 $href = r('product', ['slug' => $p['slug']]);
 
 // رابط العودة بعد الإضافة: نبنيه من الراوت الحالي بدل ما نعكس مدخلات المستخدم

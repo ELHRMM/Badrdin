@@ -10,7 +10,7 @@ $out = (int) $product['grams'] <= 0;
 </nav>
 
 <article class="pdp">
-  <?php $fit = str_starts_with((string) $product['image'], 'u:') ? (($product['unit'] ?? 'kg') === 'piece' ? 'is-pack' : 'is-box') : 'is-pouch'; ?>
+  <?php $fit = image_fit($product); ?>
   <div class="pdp-art <?= $fit ?><?= $img === null ? ' pdp-art-mark' : '' ?>">
     <?php if ($img !== null): ?>
       <img src="<?= e($img) ?>" alt="<?= e(tr_name($product)) ?>" width="560" height="887">

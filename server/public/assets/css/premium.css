@@ -336,3 +336,35 @@ html[dir="ltr"] .btn-price::before { transform-origin: left; }
 .coupon { margin-bottom: 18px; }
 form .btn-block + .hint { margin-top: 14px; }
 .summary .btn-block { margin-top: 14px; }
+
+/* «ناس كتير بتاخد معاه»: صف بيتسحب بالعرض */
+.with-it { min-width: 0; margin-top: 4px; padding-top: 18px; }
+.wi-list { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 20px; margin-inline: -20px; padding: 0 20px 4px; }
+.wi-list::-webkit-scrollbar { display: none; }
+.wi-row { position: relative; flex: 0 0 132px; flex-direction: column; align-items: stretch; gap: 0; padding: 0; border: 0; background: none; box-shadow: none; scroll-snap-align: start; }
+.wi-thumb { width: 100%; height: auto; aspect-ratio: 1; border-radius: 16px; }
+.wi-name { padding-top: 8px; }
+.wi-name a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wi-name small { font-size: 0.82rem; }
+.wi-add { position: absolute; inset-inline-end: 6px; top: 82px; background: #fff; box-shadow: 0 3px 10px rgba(46, 26, 16, 0.22); }
+.coupon-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none; font-weight: 700; }
+.coupon-more summary::-webkit-details-marker { display: none; }
+.coupon-more summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; line-height: 1; }
+.coupon-more[open] summary::after { content: "−"; }
+.summary .coupon { padding-top: 6px; margin-bottom: 6px; }
+@media (max-width: 720px) {
+  .cart { padding-top: 10px; gap: 16px; }
+  .cart-actions { padding-top: 0; }
+  .summary { padding: 18px 20px 20px; }
+  .summary .free-bar { margin-bottom: 14px; }
+}
+
+/* الأكياس والعبوات تظهر كاملة في السلة من غير قص */
+.line-art { align-self: center; aspect-ratio: 1; min-height: 0; }
+.line-art.is-pouch, .wi-thumb.is-pouch { background: #26300f; }
+.line-art.is-pack, .wi-thumb.is-pack { background: #f6efe6; }
+:is(.line-art, .wi-thumb):is(.is-pouch, .is-pack) img { object-fit: contain; }
+:is(.line-art, .wi-thumb).is-pouch img { transform: scale(0.88); }
+.line-art, .wi-thumb { position: relative; }
+.line-art img, .wi-thumb img { position: absolute; inset: 0; }
+@media (max-width: 720px) { .flash { margin-inline: 20px; } }

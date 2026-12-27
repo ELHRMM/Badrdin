@@ -425,6 +425,15 @@ function fulfilment_label(string $key): string
 }
 
 /** صورة المنتج أو البديل المرسوم. */
+/** شكل صورة المنتج: علبة تملا المربع، أو كيس/عبوة تظهر كاملة من غير قص. */
+function image_fit(array $product): string
+{
+    if (!str_starts_with((string) ($product['image'] ?? ''), 'u:')) {
+        return 'is-pouch';
+    }
+    return ($product['unit'] ?? 'kg') === 'piece' ? 'is-pack' : 'is-box';
+}
+
 function product_image(array $product): ?string
 {
     $img = $product['image'] ?? '';
