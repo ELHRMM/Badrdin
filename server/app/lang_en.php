@@ -75,7 +75,6 @@ return [
     'سادة ولا محوج' => 'Plain or spiced',
     'سادة' => 'Plain',
     'محوج' => 'Spiced',
-    'اطحنه قدامي' => 'Grind it now',
     'حمص تاني' => 'Roast again',
     'الدفع كاش وانت بتستلم.' => 'Cash on delivery.',
     'قلل' => 'Decrease',

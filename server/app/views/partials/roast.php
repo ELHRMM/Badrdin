@@ -18,12 +18,12 @@ foreach (['light', 'medium', 'dark'] as $rk) {
 if (count($roastKinds) < 3) { require __DIR__ . '/latte.php'; return; }
 $rT = is_en() ? [
     'k' => ['Light', 'Medium', 'Dark'], 'notes' => ['Bright and floral.', 'Balanced, the crowd favourite.', 'Bold, pleasantly bitter.'],
-    'st' => ['Green beans', 'Turning yellow', 'Browning', 'Cracking!', 'Burnt!'],
+    'st' => ['Green beans', 'Turning yellow, smells good', 'Browning', 'Cracking!', 'Burnt!'],
     'hold' => 'Hold to light the fire', 'hint' => 'Let go at the roast you like', 'on' => 'Let go when it looks right', 'onS' => 'Careful, it burns fast', 'raw' => 'Still raw, keep going',
     'burn' => 'You burnt it! Fresh beans', 'burnS' => 'Let go a little earlier next time', 'burnL' => 'That is why we roast it for you.', 'lead' => 'Light the fire, let go when you love the colour.', 'nice' => 'Nicely done.', 'ground' => 'Freshly ground, right now.', 'out' => 'Sold out in this shop', 'snd' => ['Sound on', 'Sound off'],
 ] : [
     'k' => ['فاتح', 'وسط', 'غامق'], 'notes' => ['حموضة واضحة وريحة ورد.', 'متوازن، اللي أغلب الناس بتحبه.', 'تقيل ومرارته حلوة.'],
-    'st' => ['بن أخضر', 'بيصفر وريحته عيش', 'بيحمر', 'بيطقطق!', 'اتحرق!'],
+    'st' => ['بن أخضر', 'بيصفر وريحته بتطلع', 'بيحمر', 'بيطقطق!', 'اتحرق!'],
     'hold' => 'دوس مطول وولع النار', 'hint' => 'سيب إيدك عند الدرجة اللي بتحبها', 'on' => 'سيب لما يعجبك', 'onS' => 'أوعى تسرح، البن بيتحرق بسرعة', 'raw' => 'لسه ني، كمل',
     'burn' => 'اتحرق منك! هات بن جديد', 'burnS' => 'سيبه أبدري شوية المرة الجاية', 'burnL' => 'عشان كده بنحمصهولك إحنا.', 'lead' => 'ولع النار، وسيب لما اللون يعجبك.', 'nice' => 'تسلم إيدك.', 'ground' => 'مطحون طازة، دلوقتي حالا.', 'out' => 'خلص من الفرع ده', 'snd' => ['شغل الصوت', 'اقفل الصوت'],
 ];
@@ -50,7 +50,7 @@ $rFirst = $roastKinds[1][0];
       <div class="roast-seg" data-r="sp" role="group" aria-label="<?= e(t('سادة ولا محوج')) ?>"><button type="button"><?= e(t('سادة')) ?></button><button type="button"><?= e(t('محوج')) ?></button></div>
       <div class="roast-seg" data-r="w" role="group" aria-label="<?= e(t('اختار الوزن')) ?>"><?php foreach (weight_options_l(['unit' => 'kg']) as $label): ?><button type="button"><?= e($label) ?></button><?php endforeach; ?></div>
       <button class="btn btn-main btn-block btn-price" data-r="add"><span data-label data-added="<?= e(t('اتضاف')) ?>" data-r="addT"><?= e(t('إضافة للسلة')) ?></span><b data-r="total"><?= e($rFirst['w'][1]['t']) ?></b></button>
-      <div class="roast-two"><button type="button" data-r="grind"><?= e(t('اطحنه قدامي')) ?></button><button type="button" data-r="again"><?= e(t('حمص تاني')) ?></button></div>
+      <div class="roast-two"><button type="button" data-r="again"><?= e(t('حمص تاني')) ?></button></div>
     </form>
   </div>
   <button type="button" class="roast-snd" data-r="snd" aria-pressed="false"><?= e($rT['snd'][0]) ?></button>

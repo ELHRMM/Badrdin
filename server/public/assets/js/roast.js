@@ -145,7 +145,7 @@ spice = (i) => { if (i && !spiceN) { spiceN = 46; pod.forEach((p) => { p.y = 9 +
 // الاختيار من غير تحميص: البن بياخد لون الدرجة على طول
 level = (i) => { if (gT >= 0) { gT = -1; dust.visible = false; beans.visible = true; } temp = [206, 218, 231][i]; txt('say', L.k[i]); txt('lead', L.notes[i]); wake(); };
 $('skip').onclick = () => { stop(); if (phase === 'burnt') fresh(); choose(); level(kind); };
-$('grind').onclick = grind; $('again').onclick = fresh;
+$('again').onclick = fresh;
 document.addEventListener('badr:added', (e) => { if (e.detail.form === $('got') && e.detail.d.ok && gT < 0) grind(); });
 const ray = new T.Raycaster(), pl = new T.Plane(new T.Vector3(0, 1, 0), -0.5), hit = new T.Vector3(), nd = new T.Vector2(); let drag = false;
 const aim = (e) => { const b = canvas.getBoundingClientRect(); nd.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(nd, cam); if (ray.ray.intersectPlane(pl, hit)) P.stir(1, hit.x, hit.z); wake(); };
@@ -154,6 +154,31 @@ canvas.addEventListener('pointerdown', (e) => { drag = true; aim(e); }); canvas.
 /* ---------- الحركة ---------- */
 const o3 = new T.Object3D();
 function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; R.setSize(w, h, false); const S = $('stage').clientHeight; cam.aspect = w / S; const t = Math.tan((cam.fov * Math.PI) / 360), d = Math.max(13.2 / (2 * t * cam.aspect), 13.6 / (2 * t)); cam.position.set(0, 0.9 + d * 0.62, d * 0.785); cam.lookAt(0, 0.9, 0); cam.setViewOffset(w, S, 0, S - h, w, h); PX.value = (S / (2 * t * d)) * R.getPixelRatio(); if (P.count()) draw(); wake(); }
+// اللوجو بيتفكك ويطير ذرة ذرة لحد السلة، والصينية تتملي تاني
+function toCart() {
+  const box = canvas.getBoundingClientRect(), v = new T.Vector3(), cs = Math.cos(-0.62), sn = Math.sin(-0.62), n = calm ? 0 : 1500, a = [];
+  gT = -1; dust.visible = false; beans.visible = true; P.reset(2); P.nozzle(0, 8, 0); if (spiced) { spiceN = 0; spice(1); }
+  const small = matchMedia('(max-width: 860px)').matches, goal = document.querySelector(small ? '.cart-bar:not([hidden]) .cart-bar-count' : '.cart-link .cart-count') || document.querySelector('.cart-link .cart-count');
+  if (!n || !goal || box.bottom < 0 || box.top > innerHeight) return;
+  scene.updateMatrixWorld(); cam.updateMatrixWorld();
+  for (let i = 0; i < n; i++) {
+    const k = i * 18, x = (logo[k] / 255 - 0.5) * 9.57, y = (0.5 - logo[k + 1] / 255) * 4.19; v.set(x, y * cs + 3.1, y * sn + 0.6).project(cam);
+    a.push({ x: box.left + (v.x * 0.5 + 0.5) * box.width, y: box.top + (0.5 - v.y * 0.5) * box.height, c: logo[k + 2] ? '#fadfb0' : '#ed8a3c', d: (logo[k] / 255) * 0.35 + Math.random() * 0.25, r: 1.1 + Math.random() * 1.5, bx: (Math.random() - 0.5) * 190, by: -60 - Math.random() * 130 });
+  }
+  const o = document.createElement('canvas'), q = Math.min(2, devicePixelRatio || 1), g = o.getContext('2d'); o.className = 'roast-fly'; o.setAttribute('aria-hidden', 'true'); o.width = innerWidth * q; o.height = innerHeight * q; g.scale(q, q); document.body.append(o);
+  const t0 = performance.now(), D = 0.85, count = document.querySelectorAll('[data-cart-count]'); let hit = 0;
+  const step = (now) => {
+    const t = (now - t0) / 1000, r = goal.getBoundingClientRect(), gx = r.left + r.width / 2, gy = r.top + r.height / 2; let live = 0, inn = 0; g.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of a) {
+      const l = (t - p.d) / D; if (l >= 1) { inn++; continue; } live++; const e = l <= 0 ? 0 : l * l * (3 - 2 * l) * (0.4 + 0.6 * l), i = 1 - e, mx = (p.x + gx) / 2 + p.bx, my = Math.min(p.y, gy) + p.by * (gy > p.y ? 1 : -0.4);
+      g.globalAlpha = e > 0.9 ? (1 - e) * 10 : 1; g.fillStyle = p.c; const s = p.r * (1.25 - e * 0.5); g.fillRect(i * i * p.x + 2 * i * e * mx + e * e * gx - s, i * i * p.y + 2 * i * e * my + e * e * gy - s, s * 2, s * 2);
+    }
+    // السلة بتنبض وهي بتستقبل البن
+    if (inn > hit) { hit = inn + 260; count.forEach((c) => c.animate([{ transform: 'scale(1.45)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.16,1,.3,1)' })); click(2600, 0.25, 1.3); }
+    if (live) requestAnimationFrame(step); else o.remove();
+  };
+  requestAnimationFrame(step);
+}
 function sim(dt) {
   time += dt; U.uTime.value = time; const n = P.count(); if (n < N) P.add(Math.min(4, N - n));
   heat += ((holding ? 1 : phase === 'burnt' ? 0.25 : 0) - heat) * Math.min(1, dt * (holding ? 3.2 : 2.2));
@@ -165,7 +190,7 @@ function sim(dt) {
   if (holding && Math.random() < 0.12) click(500, 0.12, 0.7); if (hiss) hiss.gain.value = on ? heat * 0.22 : 0;
   armV += ((holding || (gT < 0 && phase === 'play' && temp > 60) ? 1.15 : phase === 'got' && gT < 0 ? 0.4 : 0) - armV) * Math.min(1, dt * 2.5); if (calm) armV *= 0.5; arm += armV * dt; P.arms(arm, armV > 0.05 ? 1 : 0);
   P.step(dt); const hits = P.hits(); if (hits && Math.random() < 0.3) click(3200, Math.min(0.12, hits * 0.012));
-  if (gT >= 0) { gT += dt; dU.uG.value = gT; if (gT > 0.1) beans.visible = false; if (gT > 6.6) gT = 6.6; }
+  if (gT >= 0) { gT += dt * 1.25; dU.uG.value = gT; if (gT > 0.1) beans.visible = false; if (gT > 3.1) toCart(); }
   shake *= Math.pow(0.04, dt); const s = gT >= 0 ? 0 : spiceN; pods.count = s;
   for (let i = 0; i < s; i++) { const p = pod[i]; p.v -= 22 * dt; p.y += p.v * dt; const g = 1.05 + (i % 3) * 0.12; if (p.y < g) { p.y = g; p.v *= -0.25; } const a = armV * dt * 0.55; if (p.y < g + 0.05) { const c = Math.cos(a), q = Math.sin(a), x = p.x; p.x = x * c - p.z * q; p.z = x * q + p.z * c; } else p.q += dt * 5; o3.position.set(p.x, p.y, p.z); o3.rotation.set(p.q, p.r, 0.12); o3.updateMatrix(); pods.setMatrixAt(i, o3.matrix); } pods.instanceMatrix.needsUpdate = true;
 }
