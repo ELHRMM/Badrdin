@@ -191,7 +191,7 @@ return [
     'اختار الوزن' => 'Pick a weight',
     'أنواع اللب' => 'Seed types',
     'إمبارح خلص.' => 'Yesterday is over.',
-    'كل يوم حمصة جديدة على دفعات صغيرة.' => 'A new roast every day, in small batches.',
+    'تحميص طازة.. كل ساعتين!' => 'Fresh roast, every two hours!',
     'اقطع الورقة' => 'Tear the page',
     'اقطع ورقة إمبارح' => 'Tear off yesterday',
     'ليه بدر الدين' => 'Why Badr Alden',

@@ -113,7 +113,7 @@ $first = $showcase[0] ?? null;
   <div class="torn-in">
     <div class="torn-copy">
       <h2><?= e(t('إمبارح خلص.')) ?></h2>
-      <p><?= e(t('كل يوم حمصة جديدة على دفعات صغيرة.')) ?></p>
+      <p><?= e(t('تحميص طازة.. كل ساعتين!')) ?></p>
       <span class="torn-tip"><?= e(t('اقطع الورقة')) ?></span>
     </div>
     <button type="button" class="torn-cal" aria-label="<?= e(t('اقطع ورقة إمبارح')) ?>"><i></i><i></i><canvas></canvas></button>
