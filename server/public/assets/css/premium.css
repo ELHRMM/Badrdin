@@ -455,3 +455,19 @@ input:not([type="checkbox"]):not([type="radio"]):not(.otp-input):not(.otp-box), 
 }
 @media (max-width: 339px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rail > .tile { flex-basis: 43vw; } }
 @media (max-width: 380px) { .top-in { gap: 7px; padding-inline: 14px; } .top-side { gap: 7px; } .brand { gap: 5px; } .brand-logo { width: 38px; height: auto; } .brand-text strong { font-size: 12.5px; } .cart-link { padding-inline: 9px; gap: 6px; } }
+
+/* اللب والأكثر طلبًا أكبر سنة من باقي الصفحة */
+@media (max-width: 720px) {
+  .show { padding: 20px 15px 22px; }
+  .show-in { gap: 12px; }
+  .show-copy h1 { font-size: 1.98rem; }
+  .show-lead { font-size: 0.97rem; }
+  .show-stage .pouch { width: 168px; }
+  .show-thumb img { width: 47px; }
+  .promo ~ .section .rail > .tile, .show ~ .section .rail > .tile { flex-basis: 35vw; }
+  .show ~ .section .rail { gap: 11px; }
+  .show ~ .section .rail .tile-body h3 { font-size: 1rem; }
+  .show ~ .section .rail .tile-rate { font-size: 0.98rem; }
+  .show ~ .section .rail .tile-buy, .show ~ .section .rail .tile-buy button { height: 42px; }
+  .show ~ .section .rail .stepper { font-size: 0.88rem; }
+}
