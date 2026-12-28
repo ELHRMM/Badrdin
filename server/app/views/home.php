@@ -158,4 +158,4 @@ foreach ($shelves as $i => $shelf) {
 
 <?php require __DIR__ . '/partials/branches_map.php'; ?>
 <?php require __DIR__ . '/partials/delivery_cta.php'; ?>
-<?php require __DIR__ . '/partials/latte.php'; ?>
+<?php require __DIR__ . '/partials/roast.php'; ?>

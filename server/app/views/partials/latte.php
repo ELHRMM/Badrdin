@@ -18,3 +18,5 @@
     </div>
   </div>
 </section>
+
+<script src="<?= e(url('assets/js/latte.js')) ?>" defer></script>

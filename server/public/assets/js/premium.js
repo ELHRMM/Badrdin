@@ -134,6 +134,7 @@
       btn.classList.remove('ok'); void btn.offsetWidth; btn.classList.add('ok');
       clearTimeout(btn._t);
       btn._t = setTimeout(function () { s.textContent = text; btn.classList.remove('ok'); }, 1200);
+      if (f.closest('.roast')) { return; } // المحمصة ليها حركتها
       fly(f.closest('.pdp') ? document.querySelector('.pdp-art img') : document.querySelector('.show [data-main]'));
     }
   });
@@ -158,6 +159,16 @@
       countTo(total, shown);
     });
   });
+
+  /* ---------- «حمص بنك بإيدك»: بتتحمل لما العميل يقرب منها، ولو مش مدعومة تبقى اختيار عادي ---------- */
+  var roast = document.getElementById('roast');
+  if (roast) {
+    var loadRoast = function () { import(roast.getAttribute('data-src')).catch(function () { roast.classList.add('is-dead'); }); };
+    if ('IntersectionObserver' in window) {
+      var ro = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { ro.disconnect(); loadRoast(); } }, { rootMargin: '900px 0px' });
+      ro.observe(roast);
+    } else { loadRoast(); }
+  }
 
   /* ---------- الأقسام ---------- */
   var cats = document.querySelector('[data-cats]');

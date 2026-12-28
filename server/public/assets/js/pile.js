@@ -1,6 +1,6 @@
 // كوم اللب حوالين الكيس في «اللب اللي بتحبه»: بيزيد وينقص مع الوزن المختار.
 // لو المتصفح ضعيف أو مش بيدعم، القسم بيفضل بشكله العادي.
-import * as T from './three.min.js';
+import * as T from './three-2.min.js';
 import physics from './pile-physics.js';
 
 const root = document.getElementById('show'), pouch = root.querySelector('.pouch'), stage = root.querySelector('[data-stage]');

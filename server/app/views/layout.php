@@ -163,7 +163,6 @@ if (($_GET['r'] ?? '') === 'home' && $pre !== ''):
 <script src="<?= e(url('assets/js/premium.js')) ?>" defer></script>
 <?php if (!empty($showcase)): ?>
 <script src="<?= e(url('assets/js/showcase.js')) ?>" defer></script>
-<script src="<?= e(url('assets/js/latte.js')) ?>" defer></script>
 <?php endif; ?>
 <?php if (($_GET['r'] ?? '') === 'track'): ?>
 <script src="<?= e(url('assets/js/track.js')) ?>" defer></script>
