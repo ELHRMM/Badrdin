@@ -33,7 +33,7 @@
       sum.classList.add('shiver');
       if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* مش مهم */ } }
     }).observe(sum, { childList: true, characterData: true, subtree: true });
-    sum.addEventListener('animationend', function () { sum.classList.remove('shiver'); });
+    sum.addEventListener('animationend', function (ev) { if (ev.animationName === 'pr-red') { sum.classList.remove('shiver'); } });
   }
 
   var bar = document.querySelector('.cart-bar');

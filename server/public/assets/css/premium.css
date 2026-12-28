@@ -520,15 +520,10 @@ html[dir="ltr"] .roast-bar { background: linear-gradient(to right, #74804f 0, #b
 @media (min-width: 900px) { .roast { min-height: 800px; } .roast-stage { min-height: 400px; } }
 
 /* ---------- التوتال بيترعش لما يزيد ---------- */
-.cart-bar-total.shiver { animation: pr-shiver 0.75s linear; }
-@keyframes pr-shiver {
-  0% { color: #ff4a38; transform: scale(1.22); }
-  8%, 24%, 40%, 56% { transform: translateX(-4px) rotate(-2.5deg) scale(1.2); }
-  16%, 32%, 48%, 64% { transform: translateX(4px) rotate(2.5deg) scale(1.2); }
-  70% { color: #ff4a38; transform: scale(1.08); }
-  100% { transform: none; }
-}
-@media (prefers-reduced-motion: reduce) { .cart-bar-total.shiver { animation: pr-red 0.75s; } @keyframes pr-red { 0%, 70% { color: #ff4a38; } } }
+.cart-bar-total.shiver { animation: pr-shiver 0.42s ease-out, pr-red 1.1s ease-out; }
+@keyframes pr-shiver { 15% { transform: translateX(-2.5px); } 35% { transform: translateX(2px); } 55% { transform: translateX(-1.3px); } 75% { transform: translateX(0.7px); } }
+@keyframes pr-red { 0%, 35% { color: #ff5a45; } }
+@media (prefers-reduced-motion: reduce) { .cart-bar-total.shiver { animation: pr-red 1.1s ease-out; } }
 
 /* ---------- نتيجة الحيطة: اقطع ورقة إمبارح ---------- */
 .torn { position: relative; overflow: hidden; max-width: calc(var(--page) + 40px); margin: 18px auto 0; border-radius: 28px; background: var(--flame); color: #fff; }
