@@ -109,11 +109,17 @@ $first = $showcase[0] ?? null;
   </div>
 </section>
 
-<section class="band" aria-label="<?= e(t('ليه بدر الدين')) ?>">
-  <div class="band-in">
-    <p><b><?= e(t('بنحمص كل يوم')) ?></b> <?= e(t('على دفعات صغيرة، مش بنبيع محمص من إمبارح.')) ?></p>
+<section class="torn" id="torn" aria-label="<?= e(t('ليه بدر الدين')) ?>" data-t="<?= e((string) json_encode(is_en() ? ['Yesterday', 'Today', 'Roasted fresh', 'Over'] : ['إمبارح', 'النهارده', 'محمص طازة', 'خلص'], JSON_UNESCAPED_UNICODE)) ?>">
+  <div class="torn-in">
+    <div class="torn-copy">
+      <h2><?= e(t('إمبارح خلص.')) ?></h2>
+      <p><?= e(t('كل يوم حمصة جديدة على دفعات صغيرة.')) ?></p>
+      <span class="torn-tip"><?= e(t('اقطع الورقة')) ?></span>
+    </div>
+    <button type="button" class="torn-cal" aria-label="<?= e(t('اقطع ورقة إمبارح')) ?>"><i></i><i></i><canvas></canvas></button>
   </div>
 </section>
+<script src="<?= e(url('assets/js/torn.js')) ?>" defer></script>
 
 <section class="section best">
   <div class="section-head">

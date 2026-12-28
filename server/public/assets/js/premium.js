@@ -21,6 +21,21 @@
   }
 
   /* ---------- السلة ---------- */
+  /* ---------- «كمل طلبك»: التوتال بيترعش بالأحمر كل ما يزيد ---------- */
+  var sum = document.querySelector('.cart-bar-total');
+  if (sum && window.MutationObserver) {
+    var num = function () { return parseFloat(sum.textContent.replace(/,/g, '').replace(/[^\d.]/g, '')) || 0; }, was = num();
+    new MutationObserver(function () {
+      var now = num(), up = now > was;
+      was = now;
+      // السعر بيعد لفوق خطوة خطوة، فالرعشة بتبدأ مرة واحدة
+      if (!up || sum.classList.contains('shiver')) { return; }
+      sum.classList.add('shiver');
+      if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* مش مهم */ } }
+    }).observe(sum, { childList: true, characterData: true, subtree: true });
+    sum.addEventListener('animationend', function () { sum.classList.remove('shiver'); });
+  }
+
   var bar = document.querySelector('.cart-bar');
   function cart(count, total) {
     var was = bar ? bar.hidden : true;
