@@ -390,3 +390,68 @@ form .btn-block + .hint { margin-top: 14px; }
   .pdp-buy .grind-set { margin-top: 12px; }
   .pdp-buy .btn-price { margin-top: 12px; min-height: 54px; }
 }
+
+/* ===== مقاسات أصغر ===== */
+html { font-size: 15px; }
+body { font-size: 15px; }
+.btn { min-height: 44px; padding: 9px 20px; border-radius: 13px; }
+.btn-price, .pdp-buy .btn-price { min-height: 50px; font-size: 1.05rem; }
+.cat-all { min-height: 48px; margin-top: 20px; }
+.section { padding-top: clamp(30px, 5vw, 56px); }
+.section-head { margin-bottom: 12px; }
+.section h2 { font-size: clamp(1.45rem, 5.6vw, 2.1rem); }
+.page-head h1, .pdp-body h1, .done h1 { font-size: clamp(1.65rem, 6.4vw, 2.5rem); }
+.page-head-in { padding-block: clamp(18px, 3.4vw, 36px) clamp(8px, 1.4vw, 14px); }
+.field input:not([type="checkbox"]):not([type="radio"]), .field select, .alert-row input { min-height: 48px; padding: 10px 14px; }
+input:not([type="checkbox"]):not([type="radio"]):not(.otp-input):not(.otp-box), select, textarea { font-size: 16px !important; } /* أقل من كده الآيفون بيكبّر الشاشة لوحده */
+.field { margin-bottom: 14px; }
+.tile-buy, .shelf-3 .tile-buy, .tile-buy button { height: 42px; }
+.tile-body, .shelf-3 .tile-body { padding-top: 9px; }
+.tile-rate, .shelf-3 .tile-rate { margin-bottom: 8px; }
+.cat-list a, .cat-tabs a { height: 40px; padding: 0 13px; }
+.cat-list, .cat-tabs { padding-block: 7px; }
+.panel, .summary, .auth-card, .track-head, .track-card, .branch-card, .done-card { padding: 18px; }
+@media (max-width: 720px) {
+  :root { --top-h: 53px; }
+  .branchbar { padding: 5px 14px 6px; gap: 3px; }
+  .branchbar-btn { min-height: 40px; padding-block: 4px; gap: 0; }
+  .branchbar-btn small { font-size: 11px; }
+  .branchbar-label { font-size: 12.5px; }
+  .top-in { padding-block: 7px; }
+  .burger, .lang-btn { width: 38px; height: 38px; }
+  .cart-link { min-height: 38px; padding-block: 6px; }
+  .search input { min-height: 50px; } .search .btn { min-height: 40px; top: 5px; }
+  .cat-grid { gap: 20px 12px; }
+  .rail { gap: 12px; } .rail > .tile { flex-basis: 37vw; }
+  .show { border-radius: 24px; }
+  .band-in { padding-top: 16px; }
+  .cta-apps .btn-main { min-height: 50px; }
+  .tabbar { height: 58px; } .tabbar a { font-size: 12px; }
+  .cart-bar { bottom: 68px; min-height: 50px; }
+  body { padding-bottom: 132px; } body:has(.cart-bar[hidden]) { padding-bottom: 82px; }
+}
+@media (max-width: 720px) {
+  .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 9px; }
+  .rail { gap: 9px; } .rail > .tile { flex-basis: 29vw; }
+  .tile-art { border-radius: 14px; }
+  .tile-body h3 { font-size: 0.92rem; }
+  .tile-rate { font-size: 0.92rem; line-height: 1.35; }
+  .tile-rate span { font-size: 0.78rem; }
+  .tile .tile-buy, .tile .tile-buy button { height: 40px; } .tile .tile-buy { border-radius: 11px; }
+  .tile-buy .btn-add { font-size: 0.9rem; gap: 6px; }
+  .tile .stepper { grid-template-columns: 34px minmax(0, 1fr) 34px; font-size: 0.8rem; }
+  .tile .stepper output { white-space: normal; line-height: 1.15; }
+}
+@media (max-width: 720px) {
+  .show { padding: 16px 14px 18px; }
+  .show-in { gap: 10px; }
+  .show-copy h1 { font-size: 1.7rem; margin-bottom: 0.2em; }
+  .show-lead { font-size: 0.92rem; margin: 0; }
+  .show-actions { margin-top: 10px; }
+  .show-actions .btn { min-height: 40px; padding: 7px 16px; }
+  .show-stage .pouch { width: 148px; }
+  .show-form { padding: 13px; }
+  .show-thumb img { width: 42px; }
+}
+@media (max-width: 339px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rail > .tile { flex-basis: 43vw; } }
+@media (max-width: 380px) { .top-in { gap: 7px; padding-inline: 14px; } .top-side { gap: 7px; } .brand { gap: 5px; } .brand-logo { width: 38px; height: auto; } .brand-text strong { font-size: 12.5px; } .cart-link { padding-inline: 9px; gap: 6px; } }
