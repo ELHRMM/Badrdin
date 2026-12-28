@@ -368,3 +368,6 @@ form .btn-block + .hint { margin-top: 14px; }
 .line-art, .wi-thumb { position: relative; }
 .line-art img, .wi-thumb img { position: absolute; inset: 0; }
 @media (max-width: 720px) { .flash { margin-inline: 20px; } }
+.pdp-art { position: relative; }
+.pdp-art img { position: absolute; inset: 0; }
+@media (min-width: 1001px) { .pdp-art { position: sticky; } }
