@@ -40,7 +40,7 @@ $first = $showcase[0] ?? null;
 </section>
 <?php endif; ?>
 
-<section class="show" id="show" data-theme="<?= e($first['tone'] ?? 'syrian') ?>" aria-label="<?= e(t('أصناف اللب')) ?>">
+<section class="show" id="show" data-pile="<?= e(url('assets/js/pile.js')) ?>" data-theme="<?= e($first['tone'] ?? 'syrian') ?>" aria-label="<?= e(t('أصناف اللب')) ?>">
   <canvas class="show-seeds" aria-hidden="true"></canvas>
   <div class="show-word" aria-hidden="true"><span data-word><?= e($first !== null ? str_replace(['لب ', 'Seeds', ' seeds'], '', tr_name($first)) : (is_en() ? 'Syrian' : 'سوري')) ?></span></div>
 

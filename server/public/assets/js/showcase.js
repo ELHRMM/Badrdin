@@ -126,7 +126,8 @@
     raf = 0;
     var dt = Math.min(0.05, prev ? (now - prev) / 1000 : 0.016);
     prev = now;
-    if (!reduce) { step(dt); }
+    // كوم اللب الحقيقي شغال؟ يبقى مفيش لب بيمطر
+    if (!reduce && !root.classList.contains('has-pile')) { step(dt); }
     if (pouch) {
       ['rx', 'ry', 'sc', 'lift'].forEach(function (k) {
         tilt[k] += (target[k] - tilt[k]) * Math.min(1, dt * 9);
@@ -265,6 +266,9 @@
       if (visible) { prev = 0; kick(); }
     }, { threshold: 0.05 }).observe(root);
   }
+  // اللي بيختار وزن ميتغيرش عليه النوع لوحده
+  root.addEventListener('change', function () { auto = false; clearInterval(timer); });
+
   document.addEventListener('visibilitychange', function () { prev = 0; kick(); });
 
   var resizeTimer;
@@ -277,4 +281,11 @@
   fillSeeds();
   apply(0, false);
   kick();
+
+  // كوم اللب المجسم بيتحمل بعد ما الصفحة تخلص، ولو فشل القسم بيفضل زي ما هو
+  var pile = root.getAttribute('data-pile');
+  if (pile && !reduce && window.WebAssembly && !(navigator.connection && navigator.connection.saveData)) {
+    var load = function () { import(pile).catch(function () { root.classList.remove('has-pile'); }); };
+    if (document.readyState === 'complete') { setTimeout(load, 200); } else { window.addEventListener('load', function () { setTimeout(load, 200); }); }
+  }
 })();
