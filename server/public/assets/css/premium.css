@@ -371,3 +371,22 @@ form .btn-block + .hint { margin-top: 14px; }
 .pdp-art { position: relative; }
 .pdp-art img { position: absolute; inset: 0; }
 @media (min-width: 1001px) { .pdp-art { position: sticky; } }
+
+/* صفحة المنتج على الموبايل: الصورة جنب الكلام، والإضافة للسلة تبان من غير سكرول */
+@media (max-width: 720px) {
+  .crumbs { padding-top: 10px; font-size: 0.82rem; white-space: nowrap; }
+  .crumbs > :last-child { overflow: hidden; text-overflow: ellipsis; }
+  .pdp { display: block; padding-top: 10px; }
+  .pdp-art { float: inline-start; width: 156px; margin-inline-end: 14px; margin-bottom: 10px; border-radius: 20px; }
+  .pdp-art.is-pouch img { transform: scale(0.92); }
+  .pdp-body .pdp-cat { display: none; }
+  .pdp-body h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 4px; }
+  .pdp-body .pdp-blurb { font-size: 0.88rem; line-height: 1.55; margin: 0 0 6px; }
+  .pdp-body .pdp-rate { font-size: 1.25rem; margin: 0; }
+  .pdp-buy, .buy-out, .alert-form { clear: both; }
+  .pdp-buy legend { margin-bottom: 6px; font-size: 0.92rem; }
+  .pdp-buy .qty { margin-bottom: 0; }
+  .pdp-buy fieldset { margin: 0; }
+  .pdp-buy .grind-set { margin-top: 12px; }
+  .pdp-buy .btn-price { margin-top: 12px; min-height: 54px; }
+}
