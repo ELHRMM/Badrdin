@@ -162,6 +162,6 @@ foreach ($shelves as $i => $shelf) {
 </section>
 <?php endif; ?>
 
+<?php require __DIR__ . '/partials/roast.php'; ?>
 <?php require __DIR__ . '/partials/branches_map.php'; ?>
 <?php require __DIR__ . '/partials/delivery_cta.php'; ?>
-<?php require __DIR__ . '/partials/roast.php'; ?>
