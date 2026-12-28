@@ -191,6 +191,46 @@
     strip2.scrollBy({ left: h.left + h.width / 2 - z.left - z.width / 2, behavior: 'instant' });
   }
 
+  /* ---------- كل الأصناف: اسم القسم بيتحرك في الشريط وانت بتسكرول ---------- */
+  var groups = all('.group[data-cat]');
+  if (strip2 && groups.length > 1) {
+    var tabs = {}, first = strip2.querySelector('a'), nowTab = here || first, lock = 0, tick = false;
+    all('a[data-cat]', strip2).forEach(function (a) { tabs[a.getAttribute('data-cat')] = a; });
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mark = function (a) {
+      if (!a || a === nowTab) { return; }
+      nowTab.removeAttribute('aria-current');
+      a.setAttribute('aria-current', 'true');
+      nowTab = a;
+      var h = a.getBoundingClientRect(), z = strip2.getBoundingClientRect();
+      strip2.scrollBy({ left: h.left + h.width / 2 - z.left - z.width / 2, behavior: calm ? 'auto' : 'smooth' });
+    };
+    var spy = function () {
+      tick = false;
+      if (Date.now() < lock) { return; }
+      var line = strip2.getBoundingClientRect().bottom + 90, on = null;
+      for (var i = 0; i < groups.length && groups[i].getBoundingClientRect().top <= line; i++) { on = groups[i]; }
+      // في أول الصفحة لسه «كل الأصناف»
+      mark(on && groups[0].getBoundingClientRect().top < strip2.getBoundingClientRect().bottom - 4 ? tabs[on.getAttribute('data-cat')] : first);
+    };
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(spy); } }, { passive: true });
+    window.addEventListener('scrollend', function () { lock = 0; spy(); });
+    // الضغط على قسم بينزل له في نفس الصفحة بدل ما يفتح صفحة جديدة
+    strip2.addEventListener('click', function (ev) {
+      var a = ev.target.closest('a');
+      if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey) { return; }
+      var g = groups.filter(function (x) { return tabs[x.getAttribute('data-cat')] === a; })[0];
+      if (!g && a !== first) { return; }
+      ev.preventDefault();
+      mark(a);
+      lock = Date.now() + 1200;
+      var y = g ? g.getBoundingClientRect().top + window.scrollY - strip2.offsetHeight - (parseFloat(getComputedStyle(strip2).top) || 0) - 8 : 0;
+      window.scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' });
+      setTimeout(spy, 1250);
+    });
+    spy();
+  }
+
   /* ---------- السلة: نفس العداد بدل القايمة المنسدلة ---------- */
   function stepLines() {
     all('select[data-line]').forEach(function (sel) {

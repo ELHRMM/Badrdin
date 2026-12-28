@@ -24,7 +24,7 @@
       <a href="<?= e(r('shop')) ?>"<?= $active === null ? ' aria-current="page"' : '' ?>><?= e(t('كل الأصناف')) ?></a>
       <a href="<?= e(r('shop', ['c' => 'best'])) ?>"<?= ($active['slug'] ?? '') === 'best' ? ' aria-current="page"' : '' ?>><?= e(t('الأكثر طلبًا')) ?></a>
       <?php foreach ($categories as $c): ?>
-        <a href="<?= e(r('shop', ['c' => $c['slug']])) ?>"<?= ($active['slug'] ?? '') === $c['slug'] ? ' aria-current="page"' : '' ?>><?= e(tr_name($c)) ?></a>
+        <a href="<?= e(r('shop', ['c' => $c['slug']])) ?>" data-cat="<?= e($c['slug']) ?>"<?= ($active['slug'] ?? '') === $c['slug'] ? ' aria-current="page"' : '' ?>><?= e(tr_name($c)) ?></a>
       <?php endforeach; ?>
     </nav>
   </aside>
@@ -38,7 +38,7 @@
       </div>
     <?php else: ?>
       <?php foreach ($groups as $groupName => $items): ?>
-        <section class="group">
+        <section class="group"<?= $active === null && $search === '' ? ' data-cat="' . e((string) $items[0]['category_slug']) . '"' : '' ?>>
           <?php /* في صفحة قسم واحد العنوان فوق كفاية */ ?>
           <h2 class="group-title<?= $active !== null ? ' sr-only' : '' ?>"><?= e($active !== null ? tr_name($active) : $groupName) ?></h2>
           <div class="cat-grid">
