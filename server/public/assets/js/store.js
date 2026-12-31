@@ -77,10 +77,20 @@
           dots.forEach(function (d, i) { d.setAttribute('aria-selected', i === index ? 'true' : 'false'); });
         };
 
+        var per = function () { return Math.max(1, Math.min(slides.length, Math.round(track.clientWidth / slides[0].offsetWidth))); };
+        var spot = function (slide) {
+          var left = slide.offsetLeft - track.offsetLeft;
+          return document.documentElement.dir === 'rtl' ? left + slide.offsetWidth - track.clientWidth : left;
+        };
+        var trim = function () { var n = slides.length - per(); dots.forEach(function (d, i) { d.hidden = i > n || n === 0; }); };
+        trim();
+        window.addEventListener('resize', trim);
+
         var goTo = function (index, smooth) {
-          index = (index + slides.length) % slides.length;
-          var target = slides[index];
-          track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: smooth === false ? 'auto' : 'smooth' });
+          // على الكمبيوتر بيظهر بانرين مع بعض، فآخر وقفة قبل النهاية بواحد
+          var stops = slides.length - per() + 1;
+          index = (index + stops) % stops;
+          track.scrollTo({ left: spot(slides[index]), behavior: smooth === false ? 'auto' : 'smooth' });
           mark(index);
         };
 
@@ -95,11 +105,9 @@
         track.addEventListener('scroll', function () {
           clearTimeout(scrollTick);
           scrollTick = setTimeout(function () {
-            var mid = track.scrollLeft + track.clientWidth / 2;
             var best = 0, bestGap = Infinity;
             slides.forEach(function (slide, i) {
-              var centre = slide.offsetLeft - track.offsetLeft + slide.offsetWidth / 2;
-              var gap = Math.abs(centre - mid);
+              var gap = Math.abs(spot(slide) - track.scrollLeft);
               if (gap < bestGap) { bestGap = gap; best = i; }
             });
             mark(best);

@@ -13,7 +13,7 @@ $first = $showcase[0] ?? null;
             $small = banner_small_src((string) $banner['image']);
         ?>
           <img src="<?= e($src) ?>" alt=""
-               <?= $small !== null ? 'srcset="' . e($small) . ' 800w, ' . e($src) . ' 1600w" sizes="(max-width: 860px) 100vw, 1180px"' : '' ?>
+               <?= $small !== null ? 'srcset="' . e($small) . ' 800w, ' . e($src) . ' 1600w" sizes="(max-width: 899px) 100vw, 600px"' : '' ?>
                width="1600" height="700" decoding="async"
                loading="<?= $i === 0 ? 'eager' : 'lazy' ?>"
                fetchpriority="<?= $i === 0 ? 'high' : 'low' ?>">

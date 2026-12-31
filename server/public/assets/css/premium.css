@@ -541,3 +541,14 @@ html[dir="ltr"] .roast-bar { background: linear-gradient(to right, #74804f 0, #b
 @media (max-width: 720px) { .torn { margin-inline: 10px; border-radius: 24px; } }
 @media (min-width: 721px) { .torn-in { padding: 40px 30px 44px; } .torn-cal { width: 178px; height: 214px; } }
 .torn p span { white-space: nowrap; }
+
+/* البانرات على الكمبيوتر: الصورة كاملة بنسبتها (5:2)، واتنين جنب بعض. الموبايل زي ما هو */
+.promo-dot[hidden] { display: none; }
+@media (min-width: 721px) {
+  .promo-slide { min-height: 0; aspect-ratio: 5 / 2; }
+}
+@media (min-width: 900px) {
+  .promo-track { gap: 16px; }
+  .promo-slide { flex-basis: calc((100% - 16px) / 2); }
+  .promo-slide:only-child { flex-basis: min(100%, 860px); margin-inline: auto; }
+}

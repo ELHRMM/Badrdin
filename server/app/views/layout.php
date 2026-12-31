@@ -149,7 +149,7 @@ if (($_GET['r'] ?? '') === 'home' && $pre !== ''):
     $preSmall = banner_small_src((string) $pre);
 ?>
 <link rel="preload" as="image" href="<?= e($preBig) ?>"
-      <?= $preSmall !== null ? 'imagesrcset="' . e($preSmall) . ' 800w, ' . e($preBig) . ' 1600w" imagesizes="(max-width: 860px) 100vw, 1180px"' : '' ?>
+      <?= $preSmall !== null ? 'imagesrcset="' . e($preSmall) . ' 800w, ' . e($preBig) . ' 1600w" imagesizes="(max-width: 899px) 100vw, 600px"' : '' ?>
       fetchpriority="high">
 <?php endif; ?>
 <?php $pixelId = trim((string) setting('fb_pixel', '')); ?>
