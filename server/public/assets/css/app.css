@@ -1182,24 +1182,6 @@ html[dir="ltr"] .brand-text small { letter-spacing: 0.1em; }
 html[dir="ltr"] .otp-input { letter-spacing: 0.3em; }
 @media (max-width: 420px) { .lang-btn { min-width: 34px; height: 34px; font-size: 0.78rem; padding: 0 7px; } }
 
-/* شريط تثبيت التطبيق */
-.install-bar {
-  position: fixed; inset-inline: 12px; bottom: calc(var(--tabbar-h, 64px) + 12px); z-index: 60;
-  display: flex; align-items: center; gap: 10px; padding: 11px 12px;
-  background: var(--ink); color: var(--shell); border-radius: 18px;
-  box-shadow: 0 14px 34px rgba(46, 26, 16, 0.28); font-size: 0.88rem;
-  animation: install-up 0.35s ease both;
-}
-.install-bar span { flex: 1; line-height: 1.45; }
-.install-bar .btn { white-space: nowrap; }
-.install-x {
-  background: none; border: 0; color: inherit; opacity: 0.6;
-  font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 2px 4px;
-}
-.install-x:hover { opacity: 1; }
-@keyframes install-up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .install-bar { animation: none; } }
-
 /* فورم «قولي أول ما يرجع» */
 .alert-form {
   margin-top: 16px; padding: 16px; border: 1px dashed var(--line-strong);

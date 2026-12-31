@@ -381,53 +381,8 @@
     });
   }
 
-  var deferred = null;
-  var bar = null;
-
-  function hide() {
-    if (bar) { bar.remove(); bar = null; }
-  }
-
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferred = e;
-    if (sessionStorage.getItem('badr-install-off') === '1') { return; }
-    if (document.querySelector('.install-bar')) { return; }
-
-    bar = document.createElement('div');
-    bar.className = 'install-bar';
-    bar.innerHTML = '<span>حط بدر الدين على شاشتك، يفتح أسرع من المتصفح.</span>';
-
-    var yes = document.createElement('button');
-    yes.className = 'btn btn-main btn-small';
-    yes.type = 'button';
-    yes.textContent = 'ثبت التطبيق';
-    yes.addEventListener('click', function () {
-      hide();
-      if (!deferred) { return; }
-      deferred.prompt();
-      deferred.userChoice.then(function () { deferred = null; });
-    });
-
-    var no = document.createElement('button');
-    no.className = 'install-x';
-    no.type = 'button';
-    no.setAttribute('aria-label', 'اقفل');
-    no.textContent = '\u00d7';
-    no.addEventListener('click', function () {
-      try { sessionStorage.setItem('badr-install-off', '1'); } catch (err) { /* لا شيء */ }
-      hide();
-    });
-
-    bar.appendChild(yes);
-    bar.appendChild(no);
-    document.body.appendChild(bar);
-  });
-
-  window.addEventListener('appinstalled', function () {
-    deferred = null;
-    hide();
-  });
+  // مفيش شريط «ثبت التطبيق»، ومانعين شريط المتصفح التلقائي كمان
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); });
 }());
 
 /* ====== الإضافة للسلة من غير ريفريش ====== */
