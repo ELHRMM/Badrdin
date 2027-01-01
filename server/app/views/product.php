@@ -26,6 +26,11 @@ $out = (int) $product['grams'] <= 0;
       <p class="pdp-blurb"><?= e(tr_blurb($product)) ?></p>
     <?php endif; ?>
     <?php if (!empty($product['sale_percent'])): ?><p class="sale-badge"><?= e(is_en() ? (int) $product['sale_percent'] . '% off' : 'خصم ' . (int) $product['sale_percent'] . '٪') ?></p><?php endif; ?>
+    <?php if (!empty($pair)): ?>
+      <nav class="v-seg pdp-v" aria-label="<?= e(t('سادة ولا محوج')) ?>">
+        <?php foreach ($pair as $vi => $v): ?><a href="<?= e(r('product', ['slug' => $v['slug']])) ?>"<?= (int) $v['id'] === (int) $product['id'] ? ' aria-current="true"' : '' ?>><?= e($vi === 0 ? t('سادة') : t('محوج')) ?></a><?php endforeach; ?>
+      </nav>
+    <?php endif; ?>
     <p class="pdp-rate<?= !empty($product['price_before']) ? ' on-sale' : '' ?>"><?= e(money_short_l((int) $product['price'])) ?> <span><?= e(unit_suffix_l($product)) ?></span> <?php if (!empty($product['price_before'])): ?><s class="was"><?= e(money_short_l((int) $product['price_before'])) ?></s><?php endif; ?></p>
 
     <?php if ($out): ?>

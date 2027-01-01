@@ -7,6 +7,12 @@ $inCart = (int) (cart_raw()[(int) $p['id']] ?? 0);
 $fit  = image_fit($p);
 $href = r('product', ['slug' => $p['slug']]);
 
+// سادة ومحوج: بطاقة واحدة، وتحتها اختيار. كل اختيار ليه سعره وزراره
+$tileP    = $p;
+$variants = isset($p['spiced']) ? [$p, $p['spiced']] : [$p];
+$GLOBALS['tile_no'] = ($GLOBALS['tile_no'] ?? 0) + 1;
+$vName = 'v' . $GLOBALS['tile_no'];
+
 // رابط العودة بعد الإضافة: نبنيه من الراوت الحالي بدل ما نعكس مدخلات المستخدم
 $backRoute = preg_replace('/[^a-z.]/', '', (string) ($_GET['r'] ?? 'home')) ?: 'home';
 $backArgs  = [];
@@ -30,7 +36,13 @@ $back = r_raw($backRoute, $backArgs);
     <?php endif; ?>
   </a>
   <div class="tile-body">
-    <h3><a href="<?= e($href) ?>"><?= e(tr_name($p)) ?></a></h3>
+    <h3><a href="<?= e($href) ?>"><?= e(pair_name($p)) ?></a></h3>
+    <?php if (count($variants) > 1): ?>
+      <?php foreach ($variants as $vi => $v): ?><input class="v-in" type="radio" name="<?= $vName ?>" id="<?= $vName . '-' . $vi ?>"<?= $vi === (cart_raw()[(int) $variants[1]['id']] ?? 0 ? 1 : 0) ? ' checked' : '' ?>><?php endforeach; ?>
+      <div class="v-seg" role="group" aria-label="<?= e(t('سادة ولا محوج')) ?>"><label for="<?= $vName ?>-0"><?= e(t('سادة')) ?></label><label for="<?= $vName ?>-1"><?= e(t('محوج')) ?></label></div>
+    <?php endif; ?>
+    <?php foreach ($variants as $vi => $p): $out = (int) $p['grams'] <= 0; $inCart = (int) (cart_raw()[(int) $p['id']] ?? 0); ?>
+    <?php if (count($variants) > 1): ?><div class="v-pane"><?php endif; ?>
     <p class="tile-rate<?= !empty($p['price_before']) ? ' on-sale' : '' ?><?= $inCart > 0 ? ' is-qty' : '' ?>"><b data-amt="<?= e(money_short_l((int) $p['price'])) ?>"><?= e($inCart > 0 ? money_short_l(price_for($p, $inCart)) : money_short_l((int) $p['price'])) ?></b> <span data-per="<?= e(unit_suffix_l($p)) ?>"><?= e($inCart > 0 ? qty_label_l($p, $inCart) : unit_suffix_l($p)) ?></span><?php if (!empty($p['price_before'])): ?> <s class="was"><?= e(money_short_l((int) $p['price_before'])) ?></s><?php endif; ?></p>
     <?php if ($out): ?>
       <p class="tile-note"><?= e(t('خلص من')) ?> <?= e(tr_branch(current_branch())) ?></p>
@@ -59,5 +71,7 @@ $back = r_raw($backRoute, $backArgs);
         </div>
       </form>
     <?php endif; ?>
+    <?php if (count($variants) > 1): ?></div><?php endif; ?>
+    <?php endforeach; $p = $tileP; ?>
   </div>
 </article>

@@ -72,6 +72,7 @@ return [
     'حمص بنك بإيدك' => 'Roast your own coffee',
     'اختار من غير ما تحمص' => 'Skip the roasting and choose',
     'درجة التحميص' => 'Roast level',
+    'اختار البن' => 'Choose the beans',
     'سادة ولا محوج' => 'Plain or spiced',
     'سادة' => 'Plain',
     'محوج' => 'Spiced',

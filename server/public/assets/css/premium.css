@@ -552,3 +552,22 @@ html[dir="ltr"] .roast-bar { background: linear-gradient(to right, #74804f 0, #b
   .promo-slide { flex-basis: calc((100% - 16px) / 2); }
   .promo-slide:only-child { flex-basis: min(100%, 860px); margin-inline: auto; }
 }
+
+/* ---------- سادة ولا محوج ---------- */
+.v-in { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+.tile-body { position: relative; }
+.v-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; margin: 5px 0 4px; border-radius: 10px; background: rgba(46, 26, 16, 0.08); }
+.v-seg label, .v-seg a { display: grid; place-items: center; min-height: 30px; border-radius: 8px; font-size: 0.86rem; font-weight: 700; color: var(--ink-soft); cursor: pointer; transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
+.v-in:nth-of-type(1):checked ~ .v-seg label:nth-child(1), .v-in:nth-of-type(2):checked ~ .v-seg label:nth-child(2), .v-seg a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 5px rgba(46, 26, 16, 0.18); }
+.v-in:focus-visible ~ .v-seg { outline: 3px solid var(--flame); outline-offset: 2px; }
+.v-pane { display: none; }
+.v-in:nth-of-type(1):checked ~ .v-pane:nth-of-type(2), .v-in:nth-of-type(2):checked ~ .v-pane:nth-of-type(3) { display: block; }
+.pdp-v { max-width: 260px; margin: 4px 0 8px; padding: 4px; border-radius: 13px; } .pdp-v a { text-decoration: none; min-height: 38px; border-radius: 10px; font-size: 1rem; }
+/* اختيار البن في المحمصة */
+.roast-pick { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 14px; padding: 2px 16px; } .roast-pick::-webkit-scrollbar { display: none; }
+.roast .roast-pick button { flex: none; min-height: 42px; padding: 0 15px; border-radius: 12px; font-weight: 700; font-size: 14.5px; white-space: nowrap; background: rgba(255, 243, 223, 0.1); transition: background 0.3s, color 0.3s; }
+.roast .roast-pick [aria-pressed="true"] { background: var(--cream); color: #20150a; }
+.roast-bar u { position: absolute; top: -5px; bottom: -5px; inset-inline-start: calc(var(--a) * 100%); width: calc(var(--b) * 100%); border: 3px solid #fff; border-radius: 9px; box-shadow: 0 0 18px rgba(255, 225, 160, 0.75); }
+.roast-marks span[hidden] { display: none; }
+@media (max-width: 720px) { .tile .v-seg label { min-height: 32px; font-size: 0.8rem; } .pdp-v { max-width: none; } }
+@media (min-width: 721px) { .roast-pick { flex-wrap: wrap; justify-content: center; margin-inline: 0; padding-inline: 0; } }

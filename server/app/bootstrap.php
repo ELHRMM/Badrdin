@@ -15,6 +15,7 @@ require __DIR__ . '/security.php';
 require __DIR__ . '/catalog.php';
 require __DIR__ . '/cart.php';
 require __DIR__ . '/orders.php';
+require __DIR__ . '/coffee.php';
 require __DIR__ . '/delivery.php';
 require __DIR__ . '/customer.php';
 require __DIR__ . '/pricing.php';

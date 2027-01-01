@@ -417,6 +417,14 @@ function db_migrate(): void
         // البن بيتطحن على الطلب، فبنفعلها لكل منتجات قسم البن
         q("UPDATE products SET grind = 1 WHERE category_id IN (SELECT id FROM categories WHERE slug = 'coffee' OR name LIKE '%بن%')");
     }
+    if (!db_has_column('products', 'spiced_of')) {
+        // المحوج بيشاور على السادة بتاعه، فيظهروا بطاقة واحدة باختيارين
+        q('ALTER TABLE products ADD COLUMN spiced_of INTEGER');
+    }
+    if (setting('coffee_line', '') === '') {
+        coffee_line_setup();
+        setting_set('coffee_line', '1');
+    }
     if (!db_has_column('orders', 'stamped')) {
         q('ALTER TABLE orders ADD COLUMN stamped INTEGER NOT NULL DEFAULT 0');
     }

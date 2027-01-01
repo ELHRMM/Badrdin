@@ -4,13 +4,16 @@ import physics from './roast-physics.js';
 import logo from './roast-logo.js';
 
 const root = document.getElementById('roast'), $ = (id) => root.querySelector('[data-r="' + id + '"]'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const KIND = JSON.parse(root.dataset.kinds), L = JSON.parse(root.dataset.t);
+const BEAN = JSON.parse(root.dataset.kinds), L = JSON.parse(root.dataset.t);
 // درجات التحميص الحقيقية تقريبًا: الطقة الأولى حوالي 196، والحرق بعد 238
 const LIGHT = 200, MED = 212, DARK = 224, BURN = 238, CRACK = 194;
 const rand = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(91);
 
-let temp = 25, heat = 0, holding = false, phase = 'play', kind = 1, spiced = 0, wi = 1, arm = 0, armV = 0, last = 0, acc = 0, time = 0, run = false, seen = true, slow = 0, cracked = 0, shake = 0, gT = -1, spiceN = 0;
+let temp = 25, heat = 0, holding = false, phase = 'play', kind = 1, spiced = 0, wi = 1, arm = 0, armV = 0, last = 0, acc = 0, time = 0, run = false, seen = true, slow = 0, cracked = 0, shake = 0, gT = -1, spiceN = 0, bean = 0, KIND = BEAN[0].lv;
 const N = 330;
+// البن اللي ليه درجة واحدة: الشاطر يقف عليها
+const only = () => { const k = KIND.map((x, i) => (x ? i : -1)).filter((i) => i >= 0); return k.length === 1 ? k[0] : -1; };
+if (!KIND[kind]) kind = KIND.findIndex(Boolean);
 
 const txt = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; };
 // المنتج والسعر المختارين. الأسعار والمتاح جايين من السيرفر جاهزين
@@ -19,14 +22,22 @@ function price() {
   const out = !p.w[wi].ok, add = $('add'), form = $('got'); form.elements.product_id.value = p.id; form.elements.qty.value = p.w[wi].g;
   txt('name', p.name); txt('rate', p.rate); txt('was', p.was); $('was').hidden = !p.was; txt('total', out ? L.out : p.w[wi].t); add.disabled = out; add.classList.toggle('is-out', out);
   const seg = (id, i) => { $(id).style.setProperty('--n', $(id).children.length); $(id).style.setProperty('--i', i); [...$(id).children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); };
-  seg('ks', kind); seg('sp', spiced); seg('w', wi); $('sp').hidden = !KIND[kind][1]; [...$('w').children].forEach((b, k) => (b.disabled = !p.w[k].ok));
+  seg('ks', kind); [...$('ks').children].forEach((b, k) => (b.disabled = !KIND[k])); seg('sp', spiced); seg('w', wi); $('sp').hidden = !KIND[kind][1]; [...$('w').children].forEach((b, k) => (b.disabled = !p.w[k].ok));
 }
-function choose() { phase = 'got'; $('ks').hidden = false; $('play').hidden = true; $('got').hidden = false; price(); txt('lead', L.notes[kind]); }
+function pickBean(i) {
+  bean = i; KIND = BEAN[i].lv; const o = only(); kind = o >= 0 ? o : KIND[1] ? 1 : KIND.findIndex(Boolean); spiced = 0;
+  [...$('pick').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  const z = $('zone'); z.hidden = o < 0; if (o >= 0) { z.style.setProperty('--a', [0.58, 0.685, 0.795][o]); z.style.setProperty('--b', [0.1, 0.105, 0.115][o]); }
+  [...$('marks').children].forEach((m, k) => (m.hidden = !KIND[k]));
+  L.lead1 = o >= 0 ? L.pick + ' ' + L.k[o] + '. ' + L.notes[o] : L.lead; txt('lead', L.lead1); L.hint1 = o >= 0 ? L.aim : L.hint;
+}
+function choose() { phase = 'got'; $('ks').hidden = only() >= 0; $('play').hidden = true; $('got').hidden = false; price(); txt('lead', L.notes[kind]); }
 [...$('w').children].forEach((b, i) => (b.onclick = () => { wi = i; price(); }));
 [...$('sp').children].forEach((b, i) => (b.onclick = () => { spiced = i; price(); spice(i); }));
 [...$('ks').children].forEach((b, i) => (b.onclick = () => { kind = i; if (!KIND[i][1]) spiced = 0; price(); txt('lead', L.notes[i]); level(i); }));
 let spice = () => {}, level = () => {};
-price();
+pickBean(0); price();
+[...$('pick').children].forEach((b, i) => (b.onclick = () => { pickBean(i); fresh(); const p = $('pick'), q = b.getBoundingClientRect(), w = p.getBoundingClientRect(); p.scrollBy({ left: q.left + q.width / 2 - w.left - w.width / 2, behavior: calm ? 'auto' : 'smooth' }); }));
 
 const canvas = $('c');
 let R; try { R = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch (e) { root.classList.add('is-dead'); choose(); throw e; }
@@ -132,10 +143,10 @@ $('snd').onclick = () => { if (!ac) { ac = new (window.AudioContext || window.we
 const stageOf = (t) => (t < 90 ? L.st[0] : t < 155 ? L.st[1] : t < CRACK ? L.st[2] : t < LIGHT ? L.st[3] : t < MED ? L.k[0] : t < DARK ? L.k[1] : t < BURN ? L.k[2] : L.st[4]);
 const pos = (t) => Math.min(1, t < 150 ? ((t - 25) / 125) * 0.3 : t < 200 ? 0.3 + ((t - 150) / 50) * 0.28 : 0.58 + ((t - 200) / 41) * 0.36);
 function start() { if (phase === 'burnt') return fresh(); if (phase !== 'play') return; holding = true; $('fire').classList.add('on'); txt('fireT', L.on); txt('fireS', L.onS); wake(); }
-function stop() { if (!holding) return; holding = false; $('fire').classList.remove('on'); if (temp >= LIGHT && temp < BURN) done(); else if (phase === 'play') { txt('fireT', temp > 60 ? L.raw : L.hold); txt('fireS', L.hint); } }
+function stop() { if (!holding) return; holding = false; $('fire').classList.remove('on'); const k = temp < MED ? 0 : temp < DARK ? 1 : 2; if (temp >= LIGHT && temp < BURN && KIND[k]) done(); else if (temp >= LIGHT && phase === 'play' && KIND.findIndex(Boolean) < k) burn(L.past); else if (phase === 'play') { txt('fireT', temp >= LIGHT ? L.more : temp > 60 ? L.raw : L.hold); txt('fireS', L.hint1); } }
 function done() { phase = 'got'; kind = temp < MED ? 0 : temp < DARK ? 1 : 2; spiced = 0; price(); $('ks').hidden = true; $('play').hidden = true; $('got').hidden = false; txt('lead', L.nice + ' ' + L.notes[kind]); txt('say', L.k[kind]); }
-function burn() { phase = 'burnt'; holding = false; $('fire').classList.remove('on'); shake = 1; txt('fireT', L.burn); txt('fireS', L.burnS); txt('lead', L.burnL); }
-function fresh() { phase = 'play'; temp = 25; heat = 0; cracked = 0; gT = -1; dust.visible = false; beans.visible = true; spiced = 0; spiceN = 0; P.reset(2); P.nozzle(0, 8, 0); arm = 0; $('play').hidden = false; $('got').hidden = true; txt('fireT', L.hold); txt('fireS', L.hint); txt('lead', L.lead); wake(); }
+function burn(why) { phase = 'burnt'; holding = false; $('fire').classList.remove('on'); shake = 1; txt('fireT', typeof why === 'string' ? why : L.burn); txt('fireS', L.burnS); txt('lead', L.burnL); }
+function fresh() { phase = 'play'; temp = 25; heat = 0; cracked = 0; gT = -1; dust.visible = false; beans.visible = true; spiced = 0; spiceN = 0; P.reset(2); P.nozzle(0, 8, 0); arm = 0; $('play').hidden = false; $('got').hidden = true; txt('fireT', L.hold); txt('fireS', L.hint1); txt('lead', L.lead1); wake(); }
 function grind() {
   if (gT >= 0) return; const b = buf(), q = dustG.attributes.position, n = P.count(); for (let i = 0; i < DN; i++) { const k = (i % n) * 16, a = rand() * 6.28, r = rand() * 0.33; q.setXYZ(i, b[k + 12] + Math.cos(a) * r, b[k + 13] + (rand() - 0.5) * 0.3, b[k + 14] + Math.sin(a) * r); } q.needsUpdate = true;
   dU.uC.value.setRGB(...[[0.2, 0.08, 0.03], [0.11, 0.043, 0.02], [0.055, 0.024, 0.014]][kind]); gT = 0; dust.visible = true; txt('lead', L.ground); for (let i = 0; i < 16; i++) setTimeout(() => click(900, 0.5, 0.5), i * 45); wake();
@@ -184,7 +195,7 @@ function sim(dt) {
   heat += ((holding ? 1 : phase === 'burnt' ? 0.25 : 0) - heat) * Math.min(1, dt * (holding ? 3.2 : 2.2));
   if (holding) { temp += (temp < 120 ? 62 : temp < 185 ? 34 : temp < LIGHT ? 11 : 7.2) * heat * dt; if (temp >= BURN + 3) burn(); }
   else if (phase === 'play' && temp > 25) temp = Math.max(25, temp - 7 * dt);
-  if (phase === 'burnt') temp = Math.min(250, temp + 14 * dt);
+  if (phase === 'burnt' && temp >= BURN) temp = Math.min(250, temp + 14 * dt);
   // الطقة الأولى
   if (holding && temp > CRACK && temp < 209) { cracked += dt * 34; while (cracked > 1) { cracked--; P.pop(Math.floor(Math.random() * n), 5 + Math.random() * 5); click(1500, 0.55, 1.2); shake = Math.min(0.35, shake + 0.05); } }
   if (holding && Math.random() < 0.12) click(500, 0.12, 0.7); if (hiss) hiss.gain.value = on ? heat * 0.22 : 0;

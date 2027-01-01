@@ -17,7 +17,7 @@ function page_home(): void
     // كل قسم ومعاه أكتر ٦ منتجات بيتطلبوا فيه، في مكان واحد بيتبدل — الأقسام الفاضية بتتشال
     $shelves = [];
     foreach (categories() as $cat) {
-        $items = top_in_category($branch, (string) $cat['slug'], 6);
+        $items = pair_rows(top_in_category($branch, (string) $cat['slug'], 12), $branch, 6);
         if ($items === []) {
             continue;
         }
@@ -26,7 +26,7 @@ function page_home(): void
             'items' => $items,
             'total' => (int) scalar(
                 'SELECT COUNT(*) FROM products p JOIN stock s ON s.product_id = p.id AND s.branch = ?
-                 WHERE p.category_id = ? AND p.active = 1',
+                 WHERE p.category_id = ? AND p.active = 1 AND p.spiced_of IS NULL',
                 [$branch, (int) $cat['id']]
             ),
         ];
@@ -38,7 +38,7 @@ function page_home(): void
         'is_open'    => shop_open(),
         'categories' => categories_live(),
         'banners'    => active_banners(),
-        'featured'   => best_sellers($branch, 8),
+        'featured'   => pair_rows(best_sellers($branch, 8), $branch),
         'branch'     => $branch,
         'title'      => is_en() ? 'Badr Alden Roastery — seeds, nuts and coffee roasted daily' : 'محمصة بدر الدين — لب ومكسرات وبن محمص كل يوم',
     ]);
@@ -63,6 +63,7 @@ function page_shop(): void
         $cat   = $best ? null : $cat;
         $items = products($branch, ['category' => $cat['slug'] ?? '', 'q' => $search]);
     }
+    $items  = pair_rows($items, $branch);
     $groups = [];
     foreach ($items as $item) {
         $key = is_en() && !empty($item['category_name_en']) ? (string) $item['category_name_en'] : (string) $item['category_name'];
@@ -88,14 +89,16 @@ function page_product(): void
     if ($product === null) {
         abort(404, t('المنتج ده مش موجود في الفرع ده.'));
     }
+    $mine    = (int) ($product['spiced_of'] ?: $product['id']);
     $related = array_slice(array_filter(
-        products($branch, ['category' => $product['category_slug'], 'limit' => 5]),
-        static fn($p) => (int) $p['id'] !== (int) $product['id']
+        pair_rows(products($branch, ['category' => $product['category_slug'], 'limit' => 12]), $branch),
+        static fn($p) => (int) $p['id'] !== $mine && (int) $p['id'] !== (int) $product['id']
     ), 0, 4);
 
     render('product', [
         'product' => $product,
         'related' => $related,
+        'pair'    => pair_of($product, $branch),
         'branch'  => $branch,
         'title'   => tr_name($product) . ' — ' . t('محمصة بدر الدين'),
     ]);
