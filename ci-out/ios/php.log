@@ -1,0 +1,170 @@
+[Fri Jan  1 02:44:47 2027] PHP 8.3.38 Development Server (http://127.0.0.1:8081) started
+[Fri Jan  1 02:44:49 2027] 127.0.0.1:49205 Accepted
+[Fri Jan  1 02:44:49 2027] 127.0.0.1:49205 Closing
+[Fri Jan  1 02:54:06 2027] 127.0.0.1:53681 Accepted
+[Fri Jan  1 02:54:07 2027] 127.0.0.1:53681 Closing
+[Fri Jan  1 02:54:07 2027] 127.0.0.1:53719 Accepted
+[Fri Jan  1 02:54:08 2027] 127.0.0.1:53719 Closing
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53745 Accepted
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53746 Accepted
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53745 [200]: GET /assets/img/pouch-wood.webp?v=7d9a7a00
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53747 Accepted
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53746 [200]: GET /assets/img/pouch-super.webp?v=88e827ed
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53748 Accepted
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53747 [200]: GET /assets/img/pouch-syrian.webp?v=49d1be42
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53749 Accepted
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53745 Closing
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53748 [200]: GET /assets/img/pouch-wood.webp?v=7d9a7a00
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53750 Accepted
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53746 Closing
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53749 [200]: GET /assets/img/pouch-super.webp?v=88e827ed
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53753 Accepted
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53750 [200]: GET /assets/img/pouch-syrian.webp?v=49d1be42
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53747 Closing
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53753 [200]: GET /assets/img/pouch-white.webp?v=ba7fb98a
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53748 Closing
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53749 Closing
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53750 Closing
+[Fri Jan  1 02:54:09 2027] 127.0.0.1:53753 Closing
+[Fri Jan  1 02:54:22 2027] 127.0.0.1:53865 Accepted
+[Fri Jan  1 02:54:22 2027] 127.0.0.1:53866 Accepted
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53865 Closing
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53866 Closing
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53872 Accepted
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53873 Accepted
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53872 [200]: GET /assets/img/pouch-wood.webp?v=7d9a7a00
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53874 Accepted
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53873 [200]: GET /assets/img/pouch-white.webp?v=ba7fb98a
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53875 Accepted
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53874 [200]: GET /assets/img/pouch-syrian.webp?v=49d1be42
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53872 Closing
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53875 [200]: GET /assets/img/pouch-super.webp?v=88e827ed
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53873 Closing
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53874 Closing
+[Fri Jan  1 02:54:24 2027] 127.0.0.1:53875 Closing
+[Fri Jan  1 02:54:38 2027] 127.0.0.1:53964 Accepted
+[Fri Jan  1 02:54:39 2027] 127.0.0.1:53964 Closing
+[Fri Jan  1 02:54:45 2027] 127.0.0.1:54009 Accepted
+[Fri Jan  1 02:54:46 2027] 127.0.0.1:54009 Closing
+[Fri Jan  1 02:55:04 2027] 127.0.0.1:54278 Accepted
+[Fri Jan  1 02:55:04 2027] 127.0.0.1:54278 Closing
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54328 Accepted
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54328 Closing
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54330 Accepted
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54331 Accepted
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54330 [200]: GET /assets/img/pouch-wood.webp?v=7d9a7a00
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54332 Accepted
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54331 [200]: GET /assets/img/pouch-super.webp?v=88e827ed
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54333 Accepted
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54332 [200]: GET /assets/img/pouch-syrian.webp?v=49d1be42
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54330 Closing
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54333 [200]: GET /assets/img/pouch-white.webp?v=ba7fb98a
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54331 Closing
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54332 Closing
+[Fri Jan  1 02:55:08 2027] 127.0.0.1:54333 Closing
+[Fri Jan  1 02:55:14 2027] 127.0.0.1:54357 Accepted
+[Fri Jan  1 02:55:14 2027] 127.0.0.1:54357 Closing
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54359 Accepted
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54360 Accepted
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54359 [200]: GET /assets/img/pouch-white.webp?v=ba7fb98a
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54361 Accepted
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54360 [200]: GET /assets/img/pouch-wood.webp?v=7d9a7a00
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54362 Accepted
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54361 [200]: GET /assets/img/pouch-syrian.webp?v=49d1be42
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54359 Closing
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54362 [200]: GET /assets/img/pouch-super.webp?v=88e827ed
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54360 Closing
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54361 Closing
+[Fri Jan  1 02:55:15 2027] 127.0.0.1:54362 Closing
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54470 Accepted
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54470 Closing
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54472 Accepted
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54473 Accepted
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54472 [200]: GET /assets/img/pouch-super.webp?v=88e827ed
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54475 Accepted
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54473 [200]: GET /assets/img/pouch-syrian.webp?v=49d1be42
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54476 Accepted
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54475 [200]: GET /assets/img/pouch-white.webp?v=ba7fb98a
+[Fri Jan  1 02:55:32 2027] 127.0.0.1:54472 Closing
+[Fri Jan  1 02:55:33 2027] 127.0.0.1:54476 [200]: GET /assets/img/pouch-wood.webp?v=7d9a7a00
+[Fri Jan  1 02:55:33 2027] 127.0.0.1:54473 Closing
+[Fri Jan  1 02:55:33 2027] 127.0.0.1:54475 Closing
+[Fri Jan  1 02:55:33 2027] 127.0.0.1:54476 Closing
+[Fri Jan  1 02:55:36 2027] 127.0.0.1:54489 Accepted
+[Fri Jan  1 02:55:37 2027] 127.0.0.1:54489 Closing
+[Fri Jan  1 02:55:37 2027] 127.0.0.1:54492 Accepted
+[Fri Jan  1 02:55:37 2027] 127.0.0.1:54493 Accepted
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54492 [200]: GET /assets/img/pouch-wood.webp?v=7d9a7a00
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54494 Accepted
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54493 [200]: GET /assets/img/pouch-white.webp?v=ba7fb98a
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54495 Accepted
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54494 [200]: GET /assets/img/pouch-syrian.webp?v=49d1be42
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54492 Closing
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54495 [200]: GET /assets/img/pouch-super.webp?v=88e827ed
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54493 Closing
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54494 Closing
+[Fri Jan  1 02:55:38 2027] 127.0.0.1:54495 Closing
+[Fri Jan  1 02:55:48 2027] 127.0.0.1:54560 Accepted
+[Fri Jan  1 02:55:48 2027] 127.0.0.1:54560 Closing
+[Fri Jan  1 02:56:46 2027] 127.0.0.1:54884 Accepted
+[Fri Jan  1 02:56:46 2027] 127.0.0.1:54884 Closing
+[Fri Jan  1 02:57:22 2027] 127.0.0.1:55089 Accepted
+[Fri Jan  1 02:57:22 2027] 127.0.0.1:55089 Closing
+[Fri Jan  1 02:57:29 2027] 127.0.0.1:55183 Accepted
+[Fri Jan  1 02:57:30 2027] 127.0.0.1:55183 Closing
+[Fri Jan  1 02:57:30 2027] 127.0.0.1:55189 Accepted
+[Fri Jan  1 02:57:31 2027] 127.0.0.1:55189 Closing
+[Fri Jan  1 02:57:35 2027] 127.0.0.1:55272 Accepted
+[Fri Jan  1 02:57:35 2027] 127.0.0.1:55272 Closing
+[Fri Jan  1 02:57:44 2027] 127.0.0.1:55384 Accepted
+[Fri Jan  1 02:57:44 2027] 127.0.0.1:55384 Closing
+[Fri Jan  1 02:58:06 2027] 127.0.0.1:55714 Accepted
+[Fri Jan  1 02:58:06 2027] 127.0.0.1:55714 Closing
+[Fri Jan  1 02:59:17 2027] 127.0.0.1:56462 Accepted
+[Fri Jan  1 02:59:17 2027] 127.0.0.1:56462 Closing
+[Fri Jan  1 02:59:18 2027] 127.0.0.1:56465 Accepted
+[Fri Jan  1 02:59:18 2027] 127.0.0.1:56465 Closing
+[Fri Jan  1 02:59:24 2027] 127.0.0.1:56504 Accepted
+[Fri Jan  1 02:59:24 2027] 127.0.0.1:56504 Closing
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56506 Accepted
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56507 Accepted
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56508 Accepted
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56509 Accepted
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56506 [200]: GET /assets/img/pouch-syrian.webp?v=49d1be42
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56507 [200]: GET /assets/img/pouch-super.webp?v=88e827ed
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56508 [200]: GET /assets/img/pouch-wood.webp?v=7d9a7a00
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56509 [200]: GET /assets/img/pouch-white.webp?v=ba7fb98a
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56506 Closing
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56507 Closing
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56508 Closing
+[Fri Jan  1 02:59:25 2027] 127.0.0.1:56509 Closing
+[Fri Jan  1 02:59:30 2027] 127.0.0.1:56538 Accepted
+[Fri Jan  1 02:59:30 2027] 127.0.0.1:56538 Closing
+[Fri Jan  1 02:59:34 2027] 127.0.0.1:56565 Accepted
+[Fri Jan  1 02:59:34 2027] 127.0.0.1:56565 Closing
+[Fri Jan  1 02:59:47 2027] 127.0.0.1:56735 Accepted
+[Fri Jan  1 02:59:47 2027] 127.0.0.1:56735 Closing
+[Fri Jan  1 03:00:11 2027] 127.0.0.1:57087 Accepted
+[Fri Jan  1 03:00:12 2027] 127.0.0.1:57087 Closing
+[Fri Jan  1 03:00:12 2027] 127.0.0.1:57090 Accepted
+[Fri Jan  1 03:00:12 2027] 127.0.0.1:57090 Closing
+[Fri Jan  1 03:00:12 2027] 127.0.0.1:57095 Accepted
+[Fri Jan  1 03:00:12 2027] 127.0.0.1:57095 Closing
+[Fri Jan  1 03:00:12 2027] 127.0.0.1:57096 Accepted
+[Fri Jan  1 03:00:12 2027] 127.0.0.1:57096 Closing
+[Fri Jan  1 03:00:12 2027] 127.0.0.1:57098 Accepted
+[Fri Jan  1 03:00:12 2027] 127.0.0.1:57098 Closing
+[Fri Jan  1 03:00:17 2027] 127.0.0.1:57178 Accepted
+[Fri Jan  1 03:00:17 2027] 127.0.0.1:57178 Closing
+[Fri Jan  1 03:00:21 2027] 127.0.0.1:57244 Accepted
+[Fri Jan  1 03:00:21 2027] 127.0.0.1:57244 Closing
+[Fri Jan  1 03:00:26 2027] 127.0.0.1:57320 Accepted
+[Fri Jan  1 03:00:26 2027] 127.0.0.1:57320 Closing
+[Fri Jan  1 03:00:29 2027] 127.0.0.1:57356 Accepted
+[Fri Jan  1 03:00:29 2027] 127.0.0.1:57356 Closing
+[Fri Jan  1 03:00:34 2027] 127.0.0.1:57438 Accepted
+[Fri Jan  1 03:00:34 2027] 127.0.0.1:57438 Closing
+[Fri Jan  1 03:00:39 2027] 127.0.0.1:57478 Accepted
+[Fri Jan  1 03:00:39 2027] 127.0.0.1:57478 Closing
+[Fri Jan  1 03:01:11 2027] 127.0.0.1:57666 Accepted
+[Fri Jan  1 03:01:11 2027] 127.0.0.1:57666 Closing
