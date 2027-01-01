@@ -211,8 +211,9 @@ function draw() {
   const f = 0.85 + 0.15 * Math.sin(time * 17) * Math.sin(time * 11.3); under.intensity = heat * 70 * f; glow.intensity = heat * 110 * f; scene.userData.plate.material.emissiveIntensity = heat * 3.2 * f + Math.max(0, temp - 160) * 0.004; root.style.setProperty('--h', (heat * f).toFixed(3));
   scene.position.set((Math.random() - 0.5) * shake * 0.22, (Math.random() - 0.5) * shake * 0.22, 0); txt('deg', Math.round(temp) + '°'); if (phase !== 'got') txt('say', stageOf(temp)); $('bar').style.setProperty('--p', pos(temp).toFixed(4)); R.render(scene, cam);
 }
-function frame(now) { if (!run) return; const el = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; slow = slow * 0.95 + (el > 0.027 ? 0.05 : 0); if (slow > 0.6 && dpr > 1.1) { dpr = Math.max(1, dpr * 0.8); R.setPixelRatio(dpr); size(); slow = 0; } acc = Math.min(acc + el, 0.05); while (acc >= 1 / 60) { sim(1 / 60); acc -= 1 / 60; } draw(); if (!seen || document.hidden) { run = false; return; } requestAnimationFrame(frame); }
-function wake() { if (!run && seen && !document.hidden && !window.__hold) { run = true; last = performance.now(); requestAnimationFrame(frame); } }
+function frame(now) { if (!run) return; const el = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; slow = slow * 0.95 + (el > 0.027 ? 0.05 : 0); if (slow > 0.6 && dpr > 1.1) { dpr = Math.max(1, dpr * 0.8); R.setPixelRatio(dpr); size(); slow = 0; } acc = Math.min(acc + el, 0.05); while (acc >= 1 / 60) { sim(1 / 60); acc -= 1 / 60; } draw(); idle = phase === 'play' && !holding && temp < 26 && P.count() >= N ? idle + el : 0; if (!seen || document.hidden || idle > 6) { run = false; return; } requestAnimationFrame(frame); } // ساكنة وباردة: نوقف ونوفر البطارية
+let idle = 0;
+function wake() { idle = 0; if (!run && seen && !document.hidden && !window.__hold) { run = true; last = performance.now(); requestAnimationFrame(frame); } }
 new ResizeObserver(size).observe(canvas); new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (!seen) stop(); wake(); }).observe(canvas); document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); wake(); });
 fresh(); size();
 window.__c = { step: (k) => { for (let i = 0; i < k; i++) sim(1 / 60); draw(); }, start, stop, grind, fresh, get t() { return temp; }, get phase() { return phase; }, R, P };

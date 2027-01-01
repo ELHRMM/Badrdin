@@ -183,3 +183,47 @@ function media_migrate(): void
     }
     @file_put_contents($marker, (string) time());
 }
+
+/** نسخة البطاقة: صورة صغيرة جنب الأصل، والأصل مابيتلمسش. */
+function media_card(string $file): string
+{
+    return preg_replace('/\.webp$/', '-t.webp', $file) ?? $file;
+}
+
+/** بيجهز نسخ البطاقات الناقصة لصور المنتجات. بيرجع عدد اللي اتعمل. */
+function media_cards_build(int $limit = 60): int
+{
+    if (!function_exists('imagewebp')) {
+        return 0;
+    }
+    $made = 0;
+    foreach (all("SELECT DISTINCT image FROM products WHERE image LIKE 'u:%.webp'") as $row) {
+        $file = basename(substr((string) $row['image'], 2));
+        $card = media_card($file);
+        if (!media_has($file) || media_has($card)) {
+            continue;
+        }
+        $src = image_open(media_dir() . '/' . $file, IMAGETYPE_WEBP);
+        if ($src === false) {
+            continue;
+        }
+        $small = image_resize($src, 420);
+        // ملف مؤقت وبعدين نقل، علشان محدش يستلم نص صورة
+        $tmp = media_dir() . '/' . $card . '.tmp';
+        if (@imagewebp($small, $tmp, 80) && filesize($tmp) > 0) {
+            @chmod($tmp, 0644);
+            @rename($tmp, media_dir() . '/' . $card);
+            $made++;
+        } else {
+            @unlink($tmp);
+        }
+        if ($small !== $src) {
+            imagedestroy($small);
+        }
+        imagedestroy($src);
+        if ($made >= $limit) {
+            break;
+        }
+    }
+    return $made;
+}

@@ -65,7 +65,7 @@ function money_short(int $piastres): string
 function url(string $path = '/'): string
 {
     $path = ltrim($path, '/');
-    // الملفات الثابتة بتاخد رقم نسخة من تاريخ الملف، علشان التحديث يوصل للناس على طول
+    // الملفات الثابتة بتاخد رقم نسخة من محتوى الملف: اللي اتغير بس هو اللي بينزل تاني
     if (str_starts_with($path, 'assets/') && !str_contains($path, '?')) {
         static $stamps = [];
         if (!array_key_exists($path, $stamps)) {
@@ -73,7 +73,7 @@ function url(string $path = '/'): string
             if (!is_file($file)) {
                 $file = dirname(__DIR__) . '/' . $path;      // تركيب public_html
             }
-            $stamps[$path] = is_file($file) ? '?v=' . filemtime($file) : '';
+            $stamps[$path] = is_file($file) ? '?v=' . hash_file('crc32b', $file) : '';
         }
         $path .= $stamps[$path];
     }
@@ -432,6 +432,24 @@ function image_fit(array $product): string
         return 'is-pouch';
     }
     return ($product['unit'] ?? 'kg') === 'piece' ? 'is-pack' : 'is-box';
+}
+
+/** صورة المنتج في البطاقات والسلة: النسخة الصغيرة لو جاهزة، وإلا الأصل. */
+function product_card_image(array $product): ?string
+{
+    $img = (string) ($product['image'] ?? '');
+    if (str_starts_with($img, 'u:')) {
+        $card = media_card(substr($img, 2));
+        if ($card !== substr($img, 2) && media_has($card)) {
+            return media_url($card);
+        }
+    }
+    // أكياس اللب اللي جاية مع الموقع
+    if (preg_match('/^pouch-[a-z0-9-]+\.webp$/', $img) === 1) {
+        $small = url('assets/img/' . media_card($img));
+        return str_contains($small, '?v=') ? $small : product_image($product);
+    }
+    return product_image($product);
 }
 
 function product_image(array $product): ?string

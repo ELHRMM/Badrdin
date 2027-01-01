@@ -22,7 +22,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
 <div class="cart">
   <form class="cart-items" method="post" action="<?= e(r('cart.update')) ?>">
     <?= csrf_field() ?>
-    <?php foreach ($lines as $line): $p = $line['product']; $img = product_image($p); ?>
+    <?php foreach ($lines as $line): $p = $line['product']; $img = product_card_image($p); ?>
       <article class="line">
         <a class="line-art <?= image_fit($p) ?>" href="<?= e(r('product', ['slug' => $p['slug']])) ?>" tabindex="-1" aria-hidden="true">
           <?php if ($img !== null): ?>
@@ -99,7 +99,7 @@ $freeNow   = $freeOver > 0 && $afterCut >= $freeOver;
       <h2 id="with-it-h"><?= e(t('ناس كتير بتاخد معاه', 'People also add')) ?></h2>
       <ul class="wi-list">
         <?php foreach (array_slice($withIt, 0, 6) as $p): ?>
-          <?php $qty = default_qty($p); $img = product_image($p); ?>
+          <?php $qty = default_qty($p); $img = product_card_image($p); ?>
           <li class="wi-row">
             <a class="wi-thumb <?= image_fit($p) ?>" href="<?= e(r('product', ['slug' => $p['slug']])) ?>" tabindex="-1" aria-hidden="true">
               <?php if ($img !== null): ?>

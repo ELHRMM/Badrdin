@@ -248,6 +248,10 @@ function admin_product_save(): void
         audit((string) $user['username'], 'product_create', $name);
     }
 
+    if ($image !== null) {
+        media_cards_build(5);
+    }
+
     // الأسعار والمتاح لكل فرع
     $told = 0;
     foreach (array_keys(branches()) as $b) {

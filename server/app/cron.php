@@ -29,6 +29,7 @@ try {
     // الموقع مقفول (عداد الافتتاح أو صيانة): مفيش طلبات ولا إشعارات
     $closed = soon_on() || setting_int('maintenance', 0) === 1;
     $r = $closed ? [0, 0, 0] : [sub_remind_run(), sub_run(), low_run()];
+    media_cards_build(200);
     setting_set('cron_last', (string) now());
     setting_set('cron_last_result', ($closed ? 'مقفول' : 'تمام') . ' — تذكير ' . $r[0] . '، طلبات اشتراك ' . $r[1] . '، «قرب يخلص» ' . $r[2]);
 } catch (Throwable $e) {

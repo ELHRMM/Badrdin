@@ -546,7 +546,7 @@
     if (b) { b.hidden = true; }
   }
   hideSubmit();
-  new MutationObserver(hideSubmit).observe(document.body, { childList: true, subtree: true });
+  if (document.querySelector('.cart-items')) { new MutationObserver(hideSubmit).observe(document.querySelector('main') || document.body, { childList: true, subtree: true }); }
 
   // تغيير الطحن من السلة
   document.addEventListener('change', function (ev) {

@@ -141,7 +141,10 @@
     if (word && fine) {
       root.style.setProperty('--wx', (tilt.ry * -1.1).toFixed(1) + 'px');
     }
-    kick();
+    // الكيس ثابت ومفيش لب بيمطر: نوقف لحد ما حد يلمسه
+    var rest = (reduce || root.classList.contains('has-pile')) && !dragging && Math.abs(dragOffset) < 0.05 &&
+      ['rx', 'ry', 'sc', 'lift'].every(function (k) { return Math.abs(target[k] - tilt[k]) < 0.004; });
+    if (!rest) { kick(); }
   }
 
   var visible = true;

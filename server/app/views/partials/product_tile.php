@@ -1,6 +1,6 @@
 <?php
 /** بطاقة منتج على الرف. @var array $p */
-$img  = product_image($p);
+$img  = product_card_image($p);
 $out  = (int) $p['grams'] <= 0;
 $inCart = (int) (cart_raw()[(int) $p['id']] ?? 0);
 // صور المحمصة (العلب) بتملى المربع، وصور المنتجات المغلفة والأكياس بتبان كاملة
