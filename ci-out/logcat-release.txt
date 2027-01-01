@@ -1,0 +1,410 @@
+--------- beginning of main
+01-01 02:55:31.496   523   804 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10194, mPackageName='com.badralden.app, mAppProcessToken='null'}
+01-01 02:55:31.504   838   862 I PermissionControllerServiceImpl: Updating user sensitive for uid 10194
+01-01 02:55:31.512   523   625 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+01-01 02:55:31.516  5163  5305 I Icing   : Indexing done com.google.android.gms-apps
+--------- beginning of system
+01-01 02:55:31.521   523   523 I AppsFilter: interaction: PackageSetting{6004d84 com.badralden.app.staging.test/10193} -> PackageSetting{dd7696d com.badralden.app/10194} BLOCKED
+01-01 02:55:31.529   836   912 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+01-01 02:55:31.529   836   912 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+01-01 02:55:31.537   523   942 W ProcessStats: Tracking association SourceState{c5243c8 com.google.android.gms/10131 BFgs #13431} whose proc state 4 is better than process ProcessState{a9d2cd9 com.google.process.gservices/10131 pkg=com.google.android.gsf} proc state 13 (263 skipped)
+01-01 02:55:31.543   523   606 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10194; state: ENABLED
+01-01 02:55:31.543   523   606 D CompatibilityChangeReporter: Compat change id reported: 262645982; UID 10194; state: ENABLED
+01-01 02:55:31.548   836   912 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+01-01 02:55:31.550   836   912 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+01-01 02:55:31.553  5163  5305 I PinnedContentDownloader: Finished downloading pinned content.
+01-01 02:55:31.556   523   942 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10194; state: DISABLED
+01-01 02:55:31.556   523   942 W ActivityTaskManager: callingPackage for (uid=2000, pid=6725) has no WPC
+01-01 02:55:31.556   523   942 D CompatibilityChangeReporter: Compat change id reported: 244637991; UID 2000; state: ENABLED
+01-01 02:55:31.557   523   942 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10194; state: DISABLED
+01-01 02:55:31.557   523   942 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10194; state: DISABLED
+01-01 02:55:31.557   523   942 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10194; state: DISABLED
+01-01 02:55:31.558   523   942 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10194; state: DISABLED
+01-01 02:55:31.558   523   942 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10194; state: DISABLED
+01-01 02:55:31.558   523   942 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10194; state: DISABLED
+01-01 02:55:31.558   523   942 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10194; state: DISABLED
+01-01 02:55:31.558   523   942 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10194; state: DISABLED
+01-01 02:55:31.558   523   942 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10194; state: DISABLED
+01-01 02:55:31.558   523   942 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10194; state: DISABLED
+01-01 02:55:31.559   523   942 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10194; state: DISABLED
+01-01 02:55:31.559   523   942 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10194; state: DISABLED
+01-01 02:55:31.559   523   942 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10194; state: DISABLED
+01-01 02:55:31.559   523   942 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10194; state: DISABLED
+01-01 02:55:31.559   523   942 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10194; state: DISABLED
+01-01 02:55:31.559   523   942 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10194; state: DISABLED
+01-01 02:55:31.559   523   942 I incfs-mounts: [incfs] Loaded incremental-fs mount info: 1 instances, 2 mount points
+01-01 02:55:31.561   523   942 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10194; state: ENABLED
+01-01 02:55:31.567   523   942 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10194; state: DISABLED
+01-01 02:55:31.568   523   942 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10194; state: DISABLED
+01-01 02:55:31.568   523   942 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10194; state: ENABLED
+01-01 02:55:31.569   523   942 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10194; state: ENABLED
+01-01 02:55:31.572   523   942 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.badralden.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-01 02:55:31.589   836   909 I incfs   : Initial API level of the device: 34
+01-01 02:55:31.594   836   882 V WindowManagerShell: Transition requested: android.os.BinderProxy@846996e TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=16 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.badralden.app/.MainActivity } baseActivity=ComponentInfo{com.badralden.app/com.badralden.app.MainActivity} topActivity=ComponentInfo{com.badralden.app/com.badralden.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.badralden.app/com.badralden.app.MainActivity} numActivities=1 lastActiveTime=384499 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@1e3080f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{4b9309c com.badralden.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+--------- beginning of kernel
+01-01 02:55:31.788     0     0 W audit   : audit_lost=4 audit_rate_limit=5 audit_backlog_limit=64
+01-01 02:55:31.796     0     0 E audit   : rate limit exceeded
+01-01 02:55:31.602   836   909 W libc    : Access denied finding property "ro.incremental.enable"
+01-01 02:55:31.602   836   909 I incfs   : ro.incremental.enable: on
+01-01 02:55:31.602   836   909 I incfs   : IncFs_Features: v2
+01-01 02:55:31.603   836   909 I incfs-mounts: [incfs] Loaded incremental-fs mount info: 1 instances, 2 mount points
+01-01 02:55:31.613   836   882 W Looper  : Slow dispatch took 41ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@2f3495d m=0
+01-01 02:55:31.613   836   882 W Looper  : Slow delivery took 39ms wmshell.main h=android.os.Handler c=null m=16
+01-01 02:55:31.627   836   912 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+01-01 02:55:31.629   838  6673 I PermissionControllerServiceImpl: Updating user sensitive for uid 10194
+01-01 02:55:31.638   836   910 D SplashScreenView: Build android.window.SplashScreenView{8201e59 V.E...... ......ID 0,0-0,0}
+01-01 02:55:31.638   836   910 D SplashScreenView: Icon: view: android.widget.ImageView{c23a1e V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@19c12ff size: 504
+01-01 02:55:31.638   836   910 D SplashScreenView: Branding: view: android.view.View{d77f8cc G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+01-01 02:55:31.641   402   402 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+01-01 02:55:31.643  1052  1052 D CarrierSvcBindHelper: onPackageModified: com.badralden.app
+01-01 02:55:31.643  1052  1052 D CarrierSvcBindHelper: No carrier app for: 0
+01-01 02:55:31.651  1052  1394 D ImsResolver: maybeAddedImsService, packageName: com.badralden.app
+01-01 02:55:31.652   836   912 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+01-01 02:55:31.652   836   912 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+01-01 02:55:31.652  1028  1028 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+01-01 02:55:31.653  1028  1028 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+01-01 02:55:31.656   836   912 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+01-01 02:55:31.657  5163  5304 I ContentMaintenance: Internal cache bytes used: 0; limit: 100000000; download size: 0
+01-01 02:55:31.664   836   912 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+01-01 02:55:31.688  1099  2018 D EGL_emulation: app_time_stats: avg=894.51ms min=24.38ms max=9029.10ms count=11
+01-01 02:55:31.692   836   912 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+01-01 02:55:31.697   523   545 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10194; state: DISABLED
+01-01 02:55:31.723   523   625 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+01-01 02:55:31.736   523   554 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10194; state: ENABLED
+01-01 02:55:31.740   523   606 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10194; state: ENABLED
+01-01 02:55:31.741   836   882 W Looper  : Drained
+01-01 02:55:31.805   337   337 D Zygote  : Forked child process 6729
+01-01 02:55:31.812  6729  6729 I m.badralden.app: Using CollectorTypeCC GC.
+01-01 02:55:31.816  6729  6729 W m.badralden.app: Unexpected CPU variant for x86: x86_64.
+01-01 02:55:31.816  6729  6729 W m.badralden.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-01 02:55:31.819   523   554 W ActivityManager: Slow operation: 122ms so far, now at startProcess: returned from zygote!
+01-01 02:55:31.819   523   554 W ActivityManager: Slow operation: 122ms so far, now at startProcess: done updating battery stats
+01-01 02:55:31.819   523   554 W ActivityManager: Slow operation: 122ms so far, now at startProcess: building log message
+01-01 02:55:31.819   523   554 I ActivityManager: Start proc 6729:com.badralden.app/u0a194 for next-top-activity {com.badralden.app/com.badralden.app.MainActivity}
+01-01 02:55:31.819   523   554 W ActivityManager: Slow operation: 123ms so far, now at startProcess: starting to update pids map
+01-01 02:55:31.822   836   912 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+01-01 02:55:31.825  6729  6729 E m.badralden.app: Not starting debugger since process cannot load the jdwp agent.
+01-01 02:55:31.827   836   912 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+01-01 02:55:31.828   836   912 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+01-01 02:55:31.828   836   912 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+01-01 02:55:31.829   836   912 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+01-01 02:55:31.829   836   912 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+01-01 02:55:31.830   836   912 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+01-01 02:55:31.830   836   912 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+01-01 02:55:31.831   836   912 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+01-01 02:55:31.832   836   912 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+01-01 02:55:31.833   836   912 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+01-01 02:55:31.839   523   554 W ActivityManager: Slow operation: 142ms so far, now at startProcess: done updating pids map
+01-01 02:55:31.850  5163  5304 I RealtimeCacheCleanup: Beginning Realtime garbage collection.
+01-01 02:55:31.851  5163  5304 I RealtimeCacheCleanup: Finished Realtime garbage collection.
+01-01 02:55:31.854   523  1089 W ActivityTaskManager: takeTaskSnapshot: taskId=16 not found or not visible
+01-01 02:55:31.859   523   566 I incfs-dataloaderconnector: Reported status back to IncrementalService. DataLoaderId=1, status=0
+01-01 02:55:31.877  6729  6729 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10194; state: ENABLED
+01-01 02:55:31.877  6729  6729 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10194; state: ENABLED
+01-01 02:55:31.879   523  2333 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10194; state: ENABLED
+01-01 02:55:31.882  6729  6729 W ziparchive: Unable to open '/data/app/~~EXmde44H-bcyG9Y-TatY9w==/com.badralden.app-i7W9kmxLHvy_ZBDXGEg1rw==/base.dm': No such file or directory
+01-01 02:55:31.882  6729  6729 W ziparchive: Unable to open '/data/app/~~EXmde44H-bcyG9Y-TatY9w==/com.badralden.app-i7W9kmxLHvy_ZBDXGEg1rw==/base.dm': No such file or directory
+01-01 02:55:31.909   523   614 I RoleService: Granting default roles...
+01-01 02:55:31.951  6729  6729 D nativeloader: Configuring clns-6 for other apk /data/app/~~EXmde44H-bcyG9Y-TatY9w==/com.badralden.app-i7W9kmxLHvy_ZBDXGEg1rw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~EXmde44H-bcyG9Y-TatY9w==/com.badralden.app-i7W9kmxLHvy_ZBDXGEg1rw==/lib/x86_64:/data/app/~~EXmde44H-bcyG9Y-TatY9w==/com.badralden.app-i7W9kmxLHvy_ZBDXGEg1rw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.badralden.app
+01-01 02:55:31.951   523   542 V WindowManager: Sent Transition #21 createdAt=01-01 02:55:31.561 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=16 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.badralden.app/.MainActivity } baseActivity=ComponentInfo{com.badralden.app/com.badralden.app.MainActivity} topActivity=ComponentInfo{com.badralden.app/com.badralden.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.badralden.app/com.badralden.app.MainActivity} numActivities=1 lastActiveTime=384499 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{feb4fe0 Task{c6362a1 #16 type=standard A=10194:com.badralden.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{c77299 com.badralden.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-01 02:55:31.958   836   882 V WindowManagerShell: onTransitionReady android.os.BinderProxy@846996e: {id=21 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@76a9564} m=OPEN f=NONE leash=Surface(name=Task=16)/@0xd863f91 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@13e43cd} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x4ad6ef6 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) d=0}]}
+01-01 02:55:31.959   523   542 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+01-01 02:55:31.959   523   542 V WindowManager:     info={id=21 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{feb4fe0 Task{c6362a1 #16 type=standard A=10194:com.badralden.app}}} m=OPEN f=NONE leash=Surface(name=Task=16)/@0x2a5ae12 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) d=0},{WCT{RemoteToken{c8ecd6f Task{4488924 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x55d61ab sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) d=0}]}
+01-01 02:55:31.960   836   882 V WindowManagerShell: Playing animation for (#21)android.os.BinderProxy@846996e@0
+01-01 02:55:31.964   836   882 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@8cca152
+01-01 02:55:31.964   836   882 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@2b99520
+01-01 02:55:31.965   836   882 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@b346ed9
+01-01 02:55:31.965   836   882 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@3ef809e
+01-01 02:55:31.965   836   882 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+01-01 02:55:31.965   836   882 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@e5e177f
+01-01 02:55:31.965   836   882 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@472e34c
+01-01 02:55:31.965   836   882 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@ef41f95
+01-01 02:55:31.965   836   882 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=21 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@76a9564} m=OPEN f=NONE leash=Surface(name=Task=16)/@0xd863f91 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@13e43cd} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x4ad6ef6 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) d=0}]}
+01-01 02:55:31.965   836   882 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@1d2119f, appThread = android.app.IApplicationThread$Stub$Proxy@7ca22ec, debugName = LauncherToDream }}
+01-01 02:55:31.965   836   882 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@63cf6b5, appThread = android.app.IApplicationThread$Stub$Proxy@1e614a, debugName = QuickstepLaunchHome }}
+01-01 02:55:31.965   836   882 V WindowManagerShell:  Delegate animation for #21 to null
+01-01 02:55:31.966   836   882 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@884fe4
+01-01 02:55:31.966   836   882 V WindowManagerShell: start default transition animation, info = {id=21 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@76a9564} m=OPEN f=NONE leash=Surface(name=Task=16)/@0xd863f91 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@13e43cd} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x4ad6ef6 sb=Rect(0, 0 - 1080, 1920) eb=Rect(0, 0 - 1080, 1920) d=0}]}
+01-01 02:55:31.971   836   882 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@ce93793 animAttr=0x13 type=OPEN isEntrance=false
+01-01 02:55:31.973   836   836 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+01-01 02:55:31.982   836   882 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@be5b9ef animAttr=0x12 type=OPEN isEntrance=true
+01-01 02:55:31.985   836   882 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@884fe4
+01-01 02:55:31.986   836   836 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+01-01 02:55:32.000  6729  6729 V GraphicsEnvironment: Currently set values for:
+01-01 02:55:32.000  6729  6729 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+01-01 02:55:32.000  6729  6729 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+01-01 02:55:32.000  6729  6729 V GraphicsEnvironment: ANGLE GameManagerService for com.badralden.app: false
+01-01 02:55:32.000  6729  6729 V GraphicsEnvironment: com.badralden.app is not listed in per-application setting
+01-01 02:55:32.000  6729  6729 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+01-01 02:55:32.010  1757  1757 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 (has extras) }
+01-01 02:55:32.055   523   534 I system_server: Background concurrent copying GC freed 273941(12MB) AllocSpace objects, 15(320KB) LOS objects, 45% free, 28MB/52MB, paused 78us,57us total 606.359ms
+01-01 02:55:32.077  6729  6729 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10194; state: ENABLED
+01-01 02:55:32.082  5150  6687 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+01-01 02:55:32.086  6729  6729 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+01-01 02:55:32.112   836   836 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-01 02:55:32.131   523  2016 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10194; state: DISABLED
+01-01 02:55:32.137  5150  5214 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-01 02:55:32.149  5163  6331 I incfs   : Initial API level of the device: 34
+01-01 02:55:32.152  5163  5163 W lowpool[4]: type=1400 audit(0.0:77): avc:  denied  { read } for  name="u:object_r:incremental_prop:s0" dev="tmpfs" ino=204 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:incremental_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+01-01 02:55:32.213  5150  6686 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+01-01 02:55:32.215  5163  6331 W libc    : Access denied finding property "ro.incremental.enable"
+01-01 02:55:32.232   523  1678 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10194. pid: 6729
+01-01 02:55:32.235  5163  6331 I incfs   : ro.incremental.enable: on
+01-01 02:55:32.236  5163  5163 W lowpool[4]: type=1400 audit(0.0:78): avc:  denied  { read } for  name="filesystems" dev="proc" ino=4026532076 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:proc_filesystems:s0 tclass=file permissive=0 app=com.google.android.gms
+01-01 02:55:32.280   836   907 W Looper  : Slow delivery took 36ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@53df3a m=0
+01-01 02:55:32.282  5163  6331 I incfs   : IncFs_Features: v2
+01-01 02:55:32.283  5163  6331 I incfs-mounts: [incfs] Loaded incremental-fs mount info: 1 instances, 2 mount points
+01-01 02:55:32.290   836   882 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#21)android.os.BinderProxy@846996e@0
+01-01 02:55:32.304  5150  5214 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-01 02:55:32.369  5150  6686 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.badralden.app
+01-01 02:55:32.369  6729  6759 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-01 02:55:32.371  6729  6759 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-01 02:55:32.371  5150  6694 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+01-01 02:55:32.371  5150  6694 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+01-01 02:55:32.372  5150  6686 I incfs   : Initial API level of the device: 34
+01-01 02:55:32.372  5150  6686 W libc    : Access denied finding property "ro.incremental.enable"
+01-01 02:55:32.373  5150  6686 I incfs   : ro.incremental.enable: on
+01-01 02:55:32.373  5150  6686 I incfs   : IncFs_Features: v2
+01-01 02:55:32.373  5150  6686 I incfs-mounts: [incfs] Loaded incremental-fs mount info: 1 instances, 2 mount points
+01-01 02:55:32.388  6729  6759 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-01 02:55:32.368  5150  5150 W n.PACKAGE_ADDED: type=1400 audit(0.0:79): avc:  denied  { read } for  name="u:object_r:incremental_prop:s0" dev="tmpfs" ino=204 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:incremental_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+01-01 02:55:32.372  5150  5150 W n.PACKAGE_ADDED: type=1400 audit(0.0:80): avc:  denied  { read } for  name="filesystems" dev="proc" ino=4026532076 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:proc_filesystems:s0 tclass=file permissive=0 app=com.google.android.gms
+01-01 02:55:32.414   523  2016 W system_server: Long monitor contention with owner binder:523_10 (1834) at android.app.ContentProviderHolder com.android.server.am.ContentProviderHelper.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int)(ContentProviderHelper.java:614) waiters=1 in void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int) for 109ms
+01-01 02:55:32.420   523   542 V WindowManager: Finish Transition #21: created at 01-01 02:55:31.561 collect-started=0.016ms request-sent=10.126ms started=51.316ms ready=290.49ms sent=388.964ms finished=853.353ms
+01-01 02:55:32.436   836   882 V WindowManagerShell: Track 0 became idle
+01-01 02:55:32.437   836   882 V WindowManagerShell: All active transition animations finished
+01-01 02:55:32.437   836   882 W Looper  : Slow dispatch took 146ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@4021ce8 m=0
+01-01 02:55:32.437   836   882 W Looper  : Slow delivery took 69ms wmshell.main h=android.os.Handler c=null m=19
+01-01 02:55:32.437   836   882 W Looper  : Drained
+01-01 02:55:32.461  5163  6700 I Auth    : [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+01-01 02:55:32.464  5150  6686 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+01-01 02:55:32.509  5163  6700 I Dck     : doesDeviceHaveSupportedWirelessCapabilities: wccSysProp:0, wccMendel:3, deviceWccOverride:false [CONTEXT service_id=289 ]
+01-01 02:55:32.509  5163  6700 I Dck     : isDckModuleEligible: isAtLeastR:true, hasWccSupport:false, downloadAllowed:false [CONTEXT service_id=289 ]
+01-01 02:55:32.509  5163  6700 W Dck     : Dck module not eligible for asynchronous downloading [CONTEXT service_id=289 ]
+01-01 02:55:32.525  5163  6705 I BlockstoreStorage: Clearing Blockstore Data for package com.badralden.app [CONTEXT service_id=258 ]
+01-01 02:55:32.526  5163  6705 I BlockstoreStorage: Keyless data not found or its IsLastInstallationData = false. [CONTEXT service_id=258 ]
+01-01 02:55:32.530   336  6761 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10194 0}
+01-01 02:55:32.532   523   613 D ActivityManager: freezing 5877 com.badralden.app.staging.test
+01-01 02:55:32.533  5163  5163 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+01-01 02:55:32.533  5163  5163 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+01-01 02:55:32.535   336  6763 I resolv  : res_nmkquery: (QUERY, IN, A)
+01-01 02:55:32.536  5150  6687 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+01-01 02:55:32.536   336  6762 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+01-01 02:55:32.540  5163  5163 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+01-01 02:55:32.546   336  6763 I resolv  : res_nsend: used send_dg 182 terrno: 0
+01-01 02:55:32.546   336  6763 I resolv  : doQuery: rcode=0, ancount=8, return value=182
+01-01 02:55:32.548   836   913 D EGL_emulation: app_time_stats: avg=573.15ms min=3.85ms max=8388.75ms count=16
+01-01 02:55:32.553   836   913 D EGL_emulation: app_time_stats: avg=2097.08ms min=4.34ms max=10066.14ms count=5
+01-01 02:55:32.563   336  6762 I resolv  : res_nsend: used send_dg 278 terrno: 0
+01-01 02:55:32.563   336  6762 I resolv  : doQuery: rcode=0, ancount=8, return value=278
+01-01 02:55:32.564  6729  6760 D TrafficStats: tagSocket(70) with statsTag=0x8001, statsUid=-1
+01-01 02:55:32.581  6729  6729 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10194; state: DISABLED
+01-01 02:55:32.581  6729  6729 W OpenGLRenderer: Unknown dataspace 0
+01-01 02:55:32.598  6729  6729 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+01-01 02:55:32.598   523  1679 D CoreBackPreview: Window{53639 u0 com.badralden.app/com.badralden.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@85a5a2c, mPriority=-1, mIsAnimationCallback=false}
+01-01 02:55:32.630  5150  5207 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-01 02:55:32.654  5150  5207 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-01 02:55:32.661  5150  5150 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.nearby.exposurenotification.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+01-01 02:55:32.662  5150  5150 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.nearby.exposurenotification.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+01-01 02:55:32.663   838  6679 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+01-01 02:55:32.666   838  6679 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+01-01 02:55:32.666   838  6679 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+01-01 02:55:32.667   838  6679 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+01-01 02:55:32.717  5163  5224 D nativeloader: Configuring clns-10 for other apk . target_sdk_version=33, uses_libraries=ALL, library_path=/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/x86_64:/data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand
+01-01 02:55:32.730   402   417 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10194 pid=0
+01-01 02:55:32.730   402   417 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10194 => denied (224 us)
+01-01 02:55:32.730   402  1085 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10194 pid=6729
+01-01 02:55:32.730   402  1085 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10194 => denied (495 us)
+01-01 02:55:32.730   402   417 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10194 pid=0
+01-01 02:55:32.730   402   417 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10194 => denied (641 us)
+01-01 02:55:32.731   402   417 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10194 pid=0
+01-01 02:55:32.731   402   417 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10194 => denied (380 us)
+01-01 02:55:32.731   402  1085 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10194 pid=6729
+01-01 02:55:32.732   402  1085 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10194 => denied (1569 us)
+01-01 02:55:32.736  6729  6756 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-01 02:55:32.762  5150  5214 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-01 02:55:32.764  5150  5214 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-01 02:55:32.766   523  1679 D ConnectivityService: requestNetwork for uid/pid:10131/5163 activeRequest: null callbackRequest: 155 [NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-01 02:55:32.768   523   766 D ConnectivityService: NetReassign [156 : null → 100] [c 1] [a 0] [i 1]
+01-01 02:55:32.774   523   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]
+01-01 02:55:32.774   523   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]
+01-01 02:55:32.774   523   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]
+01-01 02:55:32.774   523   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]
+01-01 02:55:32.782   523   766 D ConnectivityService: NetReassign [no changes] [c 1] [a 0] [i 1]
+01-01 02:55:32.800   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-01 02:55:32.995     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-01 02:55:32.801  6729  6756 I Gralloc4: mapper 4.x is not supported
+01-01 02:55:32.802  5163  5224 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+01-01 02:55:32.855  5163  5304 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+01-01 02:55:32.862   336  6779 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+01-01 02:55:32.868   336  6785 I resolv  : res_nmkquery: (QUERY, IN, A)
+01-01 02:55:32.868   336  6784 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+01-01 02:55:32.869   336  6783 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10194 0}
+01-01 02:55:32.869   523  1834 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-01 02:55:32.875   336  6787 I resolv  : res_nmkquery: (QUERY, IN, A)
+01-01 02:55:32.878  5163  5304 I Icing   : Indexing done com.google.android.gms-apps
+01-01 02:55:32.878   336  6786 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+01-01 02:55:32.880   336  6784 I resolv  : res_nsend: used send_dg 272 terrno: 0
+01-01 02:55:32.880   336  6784 I resolv  : doQuery: rcode=0, ancount=8, return value=272
+01-01 02:55:32.882  5163  5304 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+01-01 02:55:32.887   336  6785 I resolv  : res_nsend: used send_dg 176 terrno: 0
+01-01 02:55:32.887   336  6785 I resolv  : doQuery: rcode=0, ancount=8, return value=176
+01-01 02:55:32.889  5163  6771 D TrafficStats: tagSocket(176) with statsTag=0x8004901, statsUid=10131
+01-01 02:55:32.892  5163  5304 I Icing   : Indexing done com.google.android.gms-apps
+01-01 02:55:32.903  1099  1099 D Launcher.Model: package removed received com.badralden.app.staging
+01-01 02:55:32.903  1099  1155 D PackageUpdatedTask: Removing app iconcom.badralden.app.staging
+01-01 02:55:32.905  1728  1728 I AiAiEcho: AppFetcherImplV2 onPackageRemoved com.badralden.app.staging.
+01-01 02:55:32.909  1728  2072 I incfs   : Initial API level of the device: 34
+01-01 02:55:32.909  1728  2072 I incfs   : ro.incremental.enable: yes
+01-01 02:55:32.908  1728  1728 W aiai-normal-sha: type=1400 audit(0.0:81): avc:  denied  { read } for  name="filesystems" dev="proc" ino=4026532076 scontext=u:r:priv_app:s0:c512,c768 tcontext=u:object_r:proc_filesystems:s0 tclass=file permissive=0 app=com.google.android.as
+01-01 02:55:32.916  1728  2072 I incfs   : IncFs_Features: v2
+01-01 02:55:32.916  1728  2072 I incfs-mounts: [incfs] Loaded incremental-fs mount info: 1 instances, 2 mount points
+01-01 02:55:32.920  6640  6640 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+01-01 02:55:32.920  6640  6640 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+01-01 02:55:32.923  6640  6640 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+01-01 02:55:33.117     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+01-01 02:55:33.120     0     0 I servicemanager: Unregistering artd
+01-01 02:55:33.120     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+01-01 02:55:33.128     0     0 I init    : Service 'artd' (pid 6640) exited with status 0 oneshot service took 2.285000 seconds in background
+01-01 02:55:33.130     0     0 I init    : Sending signal 9 to service 'artd' (pid 6640) process group...
+01-01 02:55:33.132     0     0 I libprocessgroup: Successfully killed process cgroup uid 1082 pid 6640 in 0ms
+01-01 02:55:32.944  1099  1155 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[com.badralden.app.staging] removedComponents=[]]
+01-01 02:55:32.947  1728  1918 I AiAiEcho: [pnb-agg] Reload pnb aggregation on events deleted
+01-01 02:55:32.947  1728  1918 I AiAiEcho: [pnb-agg] pnb aggregation disabled.
+01-01 02:55:32.952  5163  6771 D TrafficStats: tagSocket(176) with statsTag=0x8004901, statsUid=10131
+01-01 02:55:32.953  1728  2180 W ogle.android.as: Long monitor contention with owner aiai-vc-0 (2840) at java.lang.Object erb.b()(PG:2) waiters=0 in java.lang.Object erb.b() for 492ms
+01-01 02:55:32.955   336  6786 I resolv  : res_nsend: used send_dg 87 terrno: 0
+01-01 02:55:32.955   336  6786 I resolv  : doQuery: rcode=0, ancount=2, return value=87
+01-01 02:55:32.960   336  6787 I resolv  : res_nsend: used send_dg 63 terrno: 0
+01-01 02:55:32.960   336  6787 I resolv  : doQuery: rcode=0, ancount=2, return value=63
+01-01 02:55:32.961  6729  6776 D TrafficStats: tagSocket(89) with statsTag=0xffffffff, statsUid=-1
+01-01 02:55:32.977  5163  6771 D TrafficStats: tagSocket(176) with statsTag=0x8004901, statsUid=10131
+01-01 02:55:32.982  5163  6771 D TrafficStats: tagSocket(176) with statsTag=0x8004901, statsUid=10131
+01-01 02:55:32.985  5163  6771 D TrafficStats: tagSocket(176) with statsTag=0x8004901, statsUid=10131
+01-01 02:55:32.994  5163  6771 D TrafficStats: tagSocket(176) with statsTag=0x8004901, statsUid=10131
+01-01 02:55:32.998  5163  6771 D TrafficStats: tagSocket(176) with statsTag=0x8004901, statsUid=10131
+01-01 02:55:33.004  5163  6771 D TrafficStats: tagSocket(176) with statsTag=0x8004901, statsUid=10131
+01-01 02:55:33.012  5163  6771 D TrafficStats: tagSocket(176) with statsTag=0x8004901, statsUid=10131
+01-01 02:55:33.018   523   552 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-01 02:55:33.023   523   552 W PackageManager: Failed registering loading progress callback. Package is fully loaded.
+01-01 02:55:33.024  1728  1728 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.badralden.app], userId:[0], reason:[package is added.].
+01-01 02:55:33.025   523   552 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-01 02:55:33.027  1099  1155 I incfs   : Initial API level of the device: 34
+01-01 02:55:33.030  1099  1155 I incfs   : ro.incremental.enable: yes
+01-01 02:55:33.229     0     0 W audit   : audit_lost=6 audit_rate_limit=5 audit_backlog_limit=64
+01-01 02:55:33.230     0     0 E audit   : rate limit exceeded
+01-01 02:55:33.033  1728  1728 I AiAiEcho: AppFetcherImpl onPackageChanged com.badralden.app.
+01-01 02:55:33.035  1728  6790 I AiAiEcho: AppIndexer Package:[com.badralden.app] UserProfile:[0] Enabled:[true].
+01-01 02:55:33.035  1728  6790 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.badralden.app], userId:[0], reason:[package is updated.].
+01-01 02:55:33.037   836   836 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}(0)
+01-01 02:55:33.040  1099  1155 I incfs   : IncFs_Features: v2
+01-01 02:55:33.041  1099  1155 I incfs-mounts: [incfs] Loaded incremental-fs mount info: 1 instances, 2 mount points
+01-01 02:55:33.058  1728  2180 I AiAiStatsd: Successfully logged feature enablement for HYBRID_HOTSEAT.
+01-01 02:55:33.065  1728  2180 I AiAiStatsd: Successfully logged feature enablement for ECHO_ALL_APPS.
+01-01 02:55:33.071  1728  2072 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package removed for userId: 0]
+01-01 02:55:33.083  5163  6771 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@ccb6dcd
+01-01 02:55:33.087  5150  5551 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+01-01 02:55:33.087  5150  5551 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+01-01 02:55:33.091   523  1679 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10194; state: ENABLED
+01-01 02:55:33.098  5150  5551 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+01-01 02:55:33.099  5150  5551 I FontLog : Pulling font file for id = 5, cache size = 5 [CONTEXT service_id=132 ]
+01-01 02:55:33.102  1728  2072 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package added for userId: 0]
+01-01 02:55:33.104  5150  5551 I FontLog : Pulling font file for id = 5, cache size = 5 [CONTEXT service_id=132 ]
+01-01 02:55:33.573   523  1834 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10194 pid=0
+01-01 02:55:33.574   523  1834 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10194 => denied (1135 us)
+01-01 02:55:33.574   523  1834 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10194 pid=0
+01-01 02:55:33.574   523  1834 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10194 => denied (44 us)
+01-01 02:55:33.574   523  1834 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10194 pid=0
+01-01 02:55:33.574   523  1834 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10194 => denied (16 us)
+01-01 02:55:33.584   523   542 W ziparchive: Unable to open '/data/app/~~EXmde44H-bcyG9Y-TatY9w==/com.badralden.app-i7W9kmxLHvy_ZBDXGEg1rw==/base.dm': No such file or directory
+01-01 02:55:33.584   523   542 I ActivityTaskManager: Displayed com.badralden.app/.MainActivity for user 0: +2s26ms
+01-01 02:55:33.640   836   882 W Looper  : Slow delivery took 57ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda6@61f2b83 m=0
+01-01 02:55:33.659   836   882 W Looper  : Drained
+01-01 02:55:33.662   523   942 W InputManager-JNI: Input channel object '9b6376 Splash Screen com.badralden.app (client)' was disposed without first being removed with the input manager!
+01-01 02:55:33.665  1099  1154 I ImeTracker: com.google.android.apps.nexuslauncher:310b334: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+01-01 02:55:33.672  1879  2908 W SearchServiceCore: Abort, client detached.
+01-01 02:55:33.684  1879  3266 I PBSessionCacheImpl: Deleted sessionId[8265728166155344] from persistence.
+01-01 02:55:33.690  1099  2265 D OneSearchSuggestProvider: Shut down the binder channel
+01-01 02:55:33.690  1099  1117 I IPCThreadState: oneway function results for code 2 on binder at 0x7deaba69b960 will be dropped but finished with status UNKNOWN_TRANSACTION
+01-01 02:55:33.691   523  1834 I ImeTracker: com.google.android.apps.nexuslauncher:310b334: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 02:55:33.703   836   913 D EGL_emulation: app_time_stats: avg=575.24ms min=13.93ms max=1136.55ms count=2
+01-01 02:55:34.353  1590  1680 I incfs   : Initial API level of the device: 34
+01-01 02:55:34.353  1590  1680 I incfs   : ro.incremental.enable: yes
+01-01 02:55:34.353  1590  1680 I incfs   : IncFs_Features: v2
+01-01 02:55:34.354  1590  1680 I incfs-mounts: [incfs] Loaded incremental-fs mount info: 1 instances, 2 mount points
+01-01 02:55:34.352  1590  1590 W com.google.android.apps.wellbeing: type=1400 audit(0.0:83): avc:  denied  { read } for  comm=424720546872656164202333 name="filesystems" dev="proc" ino=4026532076 scontext=u:r:priv_app:s0:c512,c768 tcontext=u:object_r:proc_filesystems:s0 tclass=file permissive=0 app=com.google.android.apps.wellbeing
+01-01 02:55:34.421   523   942 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10194; state: ENABLED
+01-01 02:55:34.421   523   942 I ImeTracker: com.badralden.app:7cee964c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-01 02:55:34.421   523   942 I ImeTracker: com.badralden.app:7cee964c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-01 02:55:34.430  6729  6729 I Choreographer: Skipped 46 frames!  The application may be doing too much work on its main thread.
+01-01 02:55:34.433  1581  1581 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+01-01 02:55:34.433  1581  1581 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-01 02:55:34.434  1581  1581 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.badralden.app fieldId=0 fieldName=null extras=null}, false)
+01-01 02:55:34.434  1581  1581 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-01 02:55:34.434  1581  1581 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-01 02:55:34.527   523   766 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
+01-01 02:55:34.536  6729  6740 I OpenGLRenderer: Davey! duration=1086ms; Flags=0, FrameTimelineVsyncId=64094, IntendedVsync=386219813032, Vsync=386486479688, InputEventId=0, HandleInputStart=386506610294, AnimationStart=386506610805, PerformTraversalsStart=386534535044, DrawStart=386534863478, FrameDeadline=386536479686, FrameInterval=386501625520, FrameStartTime=16666666, SyncQueued=386556095060, SyncStart=386573070210, IssueDrawCommandsStart=386573183972, SwapBuffers=387241939898, FrameCompleted=387323283902, DequeueBufferDuration=2705, QueueBufferDuration=313296, GpuCompleted=387323222938, SwapBuffersCompleted=387323283902, DisplayPresentTime=20401094660746, CommandSubmissionCompleted=387241939898, 
+01-01 02:55:34.556  6729  6815 D TrafficStats: tagSocket(101) with statsTag=0xffffffff, statsUid=-1
+01-01 02:55:34.561  6729  6816 D TrafficStats: tagSocket(102) with statsTag=0xffffffff, statsUid=-1
+01-01 02:55:34.561  6729  6814 D TrafficStats: tagSocket(105) with statsTag=0xffffffff, statsUid=-1
+01-01 02:55:34.577   523  3274 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-01 02:55:34.586  6729  6820 D TrafficStats: tagSocket(110) with statsTag=0xffffffff, statsUid=-1
+01-01 02:55:34.587  6729  6819 D TrafficStats: tagSocket(111) with statsTag=0xffffffff, statsUid=-1
+01-01 02:55:34.768  6729  6741 I OpenGLRenderer: Davey! duration=950ms; Flags=0, FrameTimelineVsyncId=64168, IntendedVsync=386586479684, Vsync=387353146320, InputEventId=0, HandleInputStart=387363618470, AnimationStart=387363618851, PerformTraversalsStart=387368315296, DrawStart=387368339111, FrameDeadline=387669812974, FrameInterval=387358749763, FrameStartTime=16666666, SyncQueued=387511885814, SyncStart=387644832601, IssueDrawCommandsStart=387645000585, SwapBuffers=387645792405, FrameCompleted=387669952462, DequeueBufferDuration=1518380, QueueBufferDuration=855418, GpuCompleted=387669952462, SwapBuffersCompleted=387664105417, DisplayPresentTime=31327491464282, CommandSubmissionCompleted=387645792405, 
+01-01 02:55:35.048  6729  6836 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-01 02:55:35.504  6729  6756 D EGL_emulation: app_time_stats: avg=214.29ms min=22.61ms max=825.97ms count=9
+01-01 02:55:35.769   523  1679 D OomAdjuster: Not killing cached processes
+01-01 02:55:37.969   336   374 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.05ms>
+01-01 02:55:37.970   336   374 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.01ms>
+01-01 02:55:37.970   336   374 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.02ms>
+01-01 02:55:37.970   336   374 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.01ms>
+01-01 02:55:38.338  6729  6842 D ProfileInstaller: Installing profile for com.badralden.app
+01-01 02:55:38.407  5163  5163 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+01-01 02:55:39.738  1028  1322 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+01-01 02:55:39.738  1028  1322 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+01-01 02:55:39.767  6729  6756 D EGL_emulation: app_time_stats: avg=1065.29ms min=27.14ms max=3909.06ms count=4
+01-01 02:55:40.905     0     0 I logd    : start watching /data/system/packages.list ...
+01-01 02:55:40.906     0     0 I logd    : ReadPackageList, total packages: 201
+01-01 02:55:40.864   523   613 D ActivityManager: freezing 5083 com.android.chrome
+01-01 02:55:40.932   523   828 W FileUtils: Failed to chmod(AtomicFile[/data/system_de/0/system/game-manager-service.xml]): android.system.ErrnoException: chmod failed: ENOENT (No such file or directory)
+01-01 02:55:40.986   523   613 D ActivityManager: freezing 2926 com.google.android.documentsui
+01-01 02:55:41.142   523   613 D ActivityManager: freezing 2250 android.process.media
+01-01 02:55:41.396  2556  5707 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+01-01 02:55:41.397  2556  2556 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:106 Retry limit for com.android.voicemail.impl.ActivationTask@3da1ee6 reached [CONTEXT enable_persistent_logger=true ]
+01-01 02:55:41.397  2556  2556 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:108 committing deferred status [CONTEXT enable_persistent_logger=true ]
+01-01 02:55:41.397  2556  2556 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+01-01 02:55:41.398  2556  6843 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+01-01 02:55:41.398  2556  6843 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+01-01 02:55:41.401  2556  6844 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+01-01 02:55:41.402  2556  6844 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+01-01 02:55:41.406  2556  6844 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+01-01 02:55:41.410  2556  6844 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+01-01 02:55:41.410  2556  6844 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@5cbbd7c4
+01-01 02:55:41.860   523   818 D OomAdjuster: Not killing cached processes
+01-01 02:55:41.999   157  6643 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+01-01 02:55:44.785  6729  6756 D EGL_emulation: app_time_stats: avg=623.09ms min=25.13ms max=4591.46ms count=8
+01-01 02:55:46.403  2556  2556 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.lambda$new$0:152 Stopping service [CONTEXT enable_persistent_logger=true ]
+01-01 02:55:46.403  2556  2556 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.finishJobAsync:461 finishing Job [CONTEXT enable_persistent_logger=true ]
+01-01 02:55:46.404  2556  2556 I DialerTaskSchedulerJobService: com.android.voicemail.impl.scheduling.TaskSchedulerJobService.finishAsync:195 finishing job [CONTEXT enable_persistent_logger=true ]
+01-01 02:55:46.406  2556  2556 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$JobFinishedPoller.run:189 JobFinishedPoller.run Job finished [CONTEXT enable_persistent_logger=true ]
+01-01 02:55:46.406  2556  2556 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.terminate:287 terminated [CONTEXT enable_persistent_logger=true ]
+01-01 02:55:47.674   523  1679 D OomAdjuster: Not killing cached processes
+01-01 02:55:47.710  5150  5150 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.nearby.exposurenotification.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+01-01 02:55:49.797  6729  6756 D EGL_emulation: app_time_stats: avg=995.97ms min=29.42ms max=4843.27ms count=5
+01-01 02:55:50.132   836   836 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-01 02:55:53.390  1879  1879 E A       : disposing SearchServiceClient after timeout []
+01-01 02:55:53.824  1879  2908 I WorkerManager: dispose()
+01-01 02:55:53.824  1879  2908 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+01-01 02:55:54.812  6729  6756 D EGL_emulation: app_time_stats: avg=832.88ms min=26.54ms max=4830.50ms count=6
+01-01 02:55:55.103   523   942 D OomAdjuster: Not killing cached processes
+01-01 02:55:56.140   836   836 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-01 02:55:56.424   523   613 D ActivityManager: freezing 2556 com.google.android.dialer
+01-01 02:55:57.866   523   613 D ActivityManager: freezing 5163 com.google.android.gms
+01-01 02:55:57.980   523   613 D ActivityManager: freezing 838 com.google.android.permissioncontroller
+01-01 02:55:58.682  6849  6849 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-01 02:55:58.683  6849  6849 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-01 02:55:58.684   402   417 W ServiceManagerCppClient: Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=6849
+01-01 02:55:58.684   402   417 D PermissionCache: checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (155 us)
+01-01 02:55:58.692   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-01 02:55:58.889     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-01 02:55:58.693  6849  6850 I Gralloc4: mapper 4.x is not supported
