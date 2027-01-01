@@ -634,3 +634,26 @@
     }
   });
 }());
+
+/* ====== الصفحة اللي فضلت مفتوحة: رمزها بيتجدد أول ما ترجعلها ====== */
+(function () {
+  'use strict';
+  if (!window.fetch) { return; }
+  var last = Date.now();
+  function fresh(force) {
+    if (!force && Date.now() - last < 15000) { return; }
+    if (!document.querySelector('input[name="_csrf"]')) { return; }
+    last = Date.now();
+    var base = (document.querySelector('meta[name="app-base"]') || {}).content || '/';
+    fetch(base.replace(/\/?$/, '/') + 'index.php?r=token', { credentials: 'same-origin', cache: 'no-store',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) {
+        if (!d.t) { return; }
+        document.querySelectorAll('input[name="_csrf"]').forEach(function (i) { i.value = d.t; });
+      })
+      .catch(function () { /* من غير نت: السيرفر بيتصرف */ });
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { fresh(true); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { fresh(false); } });
+}());

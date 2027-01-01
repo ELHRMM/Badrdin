@@ -319,6 +319,7 @@ return [
     'تمام، حسابك جاهز وطلباتك القديمة ظهرت.' => 'Done — your account is ready and your old orders are showing.',
     'جربت أكواد كتير. استنى شوية.' => 'Too many code attempts. Give it a moment.',
     'حاولت مرات كتير. استنى شوية.' => 'Too many tries. Give it a moment.',
+    'الصفحة كانت مفتوحة من بدري فجددناها. جرب تاني.' => 'This page had been open for a while, so we refreshed it. Please try again.',
     'حدثنا السلة.' => 'Cart updated.',
     'حفظنا بياناتك.' => 'Your details are saved.',
     'خرجت من حسابك.' => 'You are signed out.',

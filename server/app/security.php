@@ -143,11 +143,40 @@ function csrf_field(): string
     return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
 }
 
+/**
+ * هل المتصفح نفسه بيأكد إن الطلب طالع من موقعنا؟
+ * الـOrigin والـSec-Fetch-Site المتصفح بيكتبهم، وموقع تاني مايقدرش يزورهم. الغايب معناه لأ.
+ */
+function same_origin_proof(): bool
+{
+    $o    = parse_url((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if (!is_array($o) || empty($o['host']) || $host === '') {
+        return false;
+    }
+    if (is_https() && ($o['scheme'] ?? '') !== 'https') {
+        return false;
+    }
+    if (strtolower($o['host'] . (isset($o['port']) ? ':' . $o['port'] : '')) !== $host) {
+        return false;
+    }
+    return in_array((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin'), ['same-origin', ''], true);
+}
+
+/** حاجات السلة والفرع بس: لو رمز الصفحة قدم والمتصفح أكد المصدر، بتكمل عادي. */
+const CSRF_SOFT = ['cart.add', 'cart.update', 'cart.remove', 'cart.grind', 'branch.set'];
+
 /** التحقق من رمز CSRF ومن مصدر الطلب. */
 function csrf_check(): void
 {
-    $sent = (string) ($_POST['_csrf'] ?? '');
+    $sent = is_string($_POST['_csrf'] ?? null) ? $_POST['_csrf'] : '';
     if ($sent === '' || !hash_equals(csrf_token(), $sent)) {
+        if (same_origin_proof()) {
+            if (in_array((string) ($_GET['r'] ?? ''), CSRF_SOFT, true)) {
+                return;
+            }
+            csrf_stale();
+        }
         abort(419, t('انتهت صلاحية الصفحة. حدث الصفحة وحاول تاني.'));
     }
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -158,6 +187,36 @@ function csrf_check(): void
             abort(403, t('طلب غير مسموح.'));
         }
     }
+}
+
+/** صفحة قديمة من موقعنا: الطلب مابيتنفذش، وبنرجعه لنفس الصفحة متجددة بدل صفحة الخطأ. */
+function csrf_stale(): never
+{
+    $msg = t('الصفحة كانت مفتوحة من بدري فجددناها. جرب تاني.');
+    if (wants_json()) {
+        json_out(['ok' => false, 'message' => $msg, 'token' => csrf_token()], 419);
+    }
+    $ref  = parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''));
+    $to   = '/';
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if (is_array($ref) && strtolower(($ref['host'] ?? '') . (isset($ref['port']) ? ':' . $ref['port'] : '')) === $host) {
+        $path = ($ref['path'] ?? '/') . (isset($ref['query']) ? '?' . $ref['query'] : '');
+        if (preg_match('#^/(?![/\\\\])[!-~]*$#', $path) === 1 && $path !== (string) ($_SERVER['REQUEST_URI'] ?? '')) {
+            $to = $path;
+        }
+    }
+    flash($msg, 'warn');
+    header('Location: ' . $to, true, 303);
+    exit;
+}
+
+/** رمز متجدد لصفحة مفتوحة من بدري (store.js). الرد مابيتقريش من موقع تاني. */
+function action_token(): void
+{
+    if (!in_array((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin'), ['same-origin', ''], true) || !wants_json()) {
+        abort(404);
+    }
+    json_out(['t' => csrf_token()]);
 }
 
 function client_ip(): string
